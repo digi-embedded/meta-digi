@@ -1,0 +1,37 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Thu, 6 Nov 2025 13:06:41 +0100
+Subject: [PATCH 1/2] qcacld-3.0: replace sched_setscheduler() with
+ sched_set_fifo()
+
+sched_setscheduler() is no longer exported to modules. Replace it with
+the exported helper sched_set_fifo(), which sets SCHED_FIFO at the
+maximum RT priority and preserves the original behavior.
+
+This fixes the modpost error:
+  ERROR: modpost: "sched_setscheduler" [...] undefined!
+
+https://onedigi.atlassian.net/browse/DEL-8986
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Change-Id: Ibcc75bbb5355de527713fb3a7ab097cc33537f59
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ core/cds/src/cds_sched.c | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/core/cds/src/cds_sched.c b/core/cds/src/cds_sched.c
+index 9988b5d7dd..27f0ec5711 100644
+--- a/core/cds/src/cds_sched.c
++++ b/core/cds/src/cds_sched.c
+@@ -727,10 +727,7 @@ static int cds_ol_rx_thread(void *arg)
+ 	bool shutdown = false;
+ 	int status;
+ 
+-	struct sched_param scheduler_params = {0};
+-
+-	scheduler_params.sched_priority = 99;
+-	sched_setscheduler(current, SCHED_FIFO, &scheduler_params);
++	sched_set_fifo(current);
+ 
+ 	qdf_set_wake_up_idle(true);

@@ -1,0 +1,51 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Wed, 5 Nov 2025 17:33:01 +0100
+Subject: [PATCH 1/2] qca-wifi-host-cmn: fix build issue enabling debug for
+ SDIO interface
+
+https://onedigi.atlassian.net/browse/DEL-8986
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Change-Id: I8f02778b021a1e50f2667576f6a3b030e2bd53f8
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ hif/src/sdio/native_sdio/src/dev_quirks.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/hif/src/sdio/native_sdio/src/dev_quirks.c b/hif/src/sdio/native_sdio/src/dev_quirks.c
+index 694502d366..49c338dc1a 100644
+--- a/hif/src/sdio/native_sdio/src/dev_quirks.c
++++ b/hif/src/sdio/native_sdio/src/dev_quirks.c
+@@ -268,6 +268,7 @@ void hif_sdio_quirk_write_cccr(struct hif_softc *ol_sc, struct sdio_func *func)
+ 				err);
+ 		else
+ 			hif_info("%s Write CCCR 0x%02X to 0x%02X OK",
++				 __func__,
+ 				 (unsigned int)writecccr1,
+ 				 writecccr1value);
+ 	}
+@@ -282,6 +283,7 @@ void hif_sdio_quirk_write_cccr(struct hif_softc *ol_sc, struct sdio_func *func)
+ 				err);
+ 		else
+ 			hif_info("%s Write CCCR 0x%02X to 0x%02X OK",
++				 __func__,
+ 				 (unsigned int)writecccr2,
+ 				 (unsigned int)writecccr2value);
+ 	}
+@@ -295,6 +297,7 @@ void hif_sdio_quirk_write_cccr(struct hif_softc *ol_sc, struct sdio_func *func)
+ 				err);
+ 		else
+ 			hif_info("%s Write CCCR 0x%02X to 0x%02X OK",
++				 __func__,
+ 				 (unsigned int)writecccr3,
+ 				 (unsigned int)writecccr3value);
+ 	}
+@@ -308,6 +311,7 @@ void hif_sdio_quirk_write_cccr(struct hif_softc *ol_sc, struct sdio_func *func)
+ 				err);
+ 		else
+ 			hif_info("%s Write CCCR 0x%02X to 0x%02X OK",
++				 __func__,
+ 				 (unsigned int)writecccr4,
+ 				 (unsigned int)writecccr4value);
+ 	}

@@ -1,0 +1,43 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Thu, 6 Nov 2025 13:28:24 +0100
+Subject: [PATCH 2/2] qca-wifi-host-cmn: replace sched_setscheduler() with
+ sched_set_fifo()
+
+sched_setscheduler() is no longer exported to modules. Replace it with
+the exported helper sched_set_fifo(), which sets SCHED_FIFO at the
+maximum RT priority and preserves the original behavior.
+
+This fixes the modpost error:
+  ERROR: modpost: "sched_setscheduler" [...] undefined!
+
+https://onedigi.atlassian.net/browse/DEL-8986
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Change-Id: Idaa72d687e913806aa5c280e3ee97d6cd1bfaf28
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ hif/src/sdio/transfer/mailbox.c | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/hif/src/sdio/transfer/mailbox.c b/hif/src/sdio/transfer/mailbox.c
+index 5b788d2e2f..33396f2dad 100644
+--- a/hif/src/sdio/transfer/mailbox.c
++++ b/hif/src/sdio/transfer/mailbox.c
+@@ -1933,7 +1933,6 @@ QDF_STATUS hif_disable_func(struct hif_sdio_dev *device,
+ QDF_STATUS hif_enable_func(struct hif_softc *ol_sc, struct hif_sdio_dev *device,
+ 			   struct sdio_func *func, bool resume)
+ {
+-	struct sched_param param = {.sched_priority = 99};
+ 	QDF_STATUS ret = QDF_STATUS_SUCCESS;
+ 
+ 	HIF_ENTER();
+@@ -1956,7 +1955,7 @@ QDF_STATUS hif_enable_func(struct hif_softc *ol_sc, struct hif_sdio_dev *device,
+ 			hif_err("Error creating async task");
+ 			return QDF_STATUS_E_FAILURE;
+ 		}
+-		sched_setscheduler(device->async_task, SCHED_FIFO, &param);
++		sched_set_fifo(device->async_task);
+ 		device->is_disabled = false;
+ 		wake_up_process(device->async_task);
+ 	}
