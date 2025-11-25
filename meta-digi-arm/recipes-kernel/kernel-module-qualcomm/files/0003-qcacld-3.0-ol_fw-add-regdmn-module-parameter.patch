@@ -1,0 +1,68 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Tue, 25 Nov 2025 13:33:58 +0100
+Subject: [PATCH] qcacld-3.0: ol_fw: add 'regdmn' module parameter
+
+Define 'regdmn' module parameter to select the regulatory domain
+of the BDF file to load by adding the parameter to the Kernel
+command line.
+
+If 'wlan.regdmn=World' is added, the driver will load
+'bdwlan30_World.bin' from '/lib/firmware/', which include every
+certified regulatory configuration (FCC/IC, CE and Japan).
+This file is not included in the file system by default and must be
+added beforehand.
+
+If the parameter is not added, the driver will load
+'bdwlan30_US.bin' from the same path by default, which includes
+only the FCC/IC regulatory domain configuration.
+
+https://onedigi.atlassian.net/browse/DEL-8360
+https://onedigi.atlassian.net/browse/DEL-8986
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Gonzalo Ruiz <Gonzalo.Ruiz@digi.com>
+(based on qcacld-2.0 ff1a5a76f0cc32f6dc4c3cfccf1b65ecdfc2a1aa)
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+
+---
+ core/bmi/src/ol_fw.c | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/core/bmi/src/ol_fw.c b/core/bmi/src/ol_fw.c
+index 01abe4aca9..838dbb547e 100644
+--- a/core/bmi/src/ol_fw.c
++++ b/core/bmi/src/ol_fw.c
+@@ -58,6 +58,11 @@ static struct hash_fw fw_hash;
+ #include <linux/slab.h>
+ #endif
+ 
++#define MAX_REGDMN_LEN					10
++char wlan_regdmn[MAX_REGDMN_LEN] = "US";
++module_param_string(regdmn, wlan_regdmn, MAX_REGDMN_LEN, 0444);
++MODULE_PARM_DESC(regdmn, "Regulatory domain");
++
+ static uint32_t refclk_speed_to_hz[] = {
+ 	48000000,               /* SOC_REFCLK_48_MHZ */
+ 	19200000,               /* SOC_REFCLK_19_2_MHZ */
+@@ -1443,6 +1448,7 @@ QDF_STATUS ol_download_firmware(struct ol_context *ol_ctx)
+ 	uint32_t target_version = tgt_info->target_version;
+ 	struct bmi_info *bmi_ctx = GET_BMI_CONTEXT(ol_ctx);
+ 	qdf_device_t qdf_dev = ol_ctx->qdf_dev;
++	char bdf_name[PLD_MAX_FILE_NAME];
+ 
+ 	if (0 != pld_get_fw_files_for_target(qdf_dev->dev,
+ 					     &bmi_ctx->fw_files,
+@@ -1452,6 +1458,12 @@ QDF_STATUS ol_download_firmware(struct ol_context *ol_ctx)
+ 		return QDF_STATUS_E_FAILURE;
+ 	}
+ 
++	sprintf(bdf_name, "bdwlan30_%s.bin", wlan_regdmn);
++	strncpy(bmi_ctx->fw_files.board_data, bdf_name, PLD_MAX_FILE_NAME);
++	strncpy(bmi_ctx->fw_files.utf_board_data, bdf_name, PLD_MAX_FILE_NAME);
++	BMI_INFO("%s: Loading files for '%s' regulatory domain\n",
++			__func__, wlan_regdmn);
++
+ 	/* Transfer Board Data from Target EEPROM to Target RAM */
+ 	/* Determine where in Target RAM to write Board Data */
+ 	bmi_read_memory(hif_hia_item_address(target_type,

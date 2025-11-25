@@ -27,6 +27,8 @@ SRC_URI = " \
     git://git.codelinaro.org/clo/le/qcom-opensource/mdm-init.git;protocol=https;branch=${MDM_INIT_SRCBRANCH};destsuffix=mdm-init;name=mdm-init \
     file://0001-qcacld-3.0-replace-sched_setscheduler-with-sched_set.patch \
     file://0002-qcacld-3.0-cfg-try-to-get-MACs-from-device-tree-entr.patch \
+    file://0003-qcacld-3.0-ol_fw-add-regdmn-module-parameter.patch \
+    file://0004-qcacld-3.0-wlan_hdd_main-enable-11d-when-regdmn-Worl.patch \
     file://0001-qca-wifi-host-cmn-fix-build-issue-enabling-debug-for.patch;patchdir=${WORKDIR}/qca-wifi-host-cmn; \
     file://0002-qca-wifi-host-cmn-replace-sched_setscheduler-with-sc.patch;patchdir=${WORKDIR}/qca-wifi-host-cmn; \
 "

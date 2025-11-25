@@ -1,0 +1,54 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Tue, 25 Nov 2025 15:07:43 +0100
+Subject: [PATCH] qcacld-3.0: wlan_hdd_main: enable 11d when regdmn=World
+
+When 'World' regulatory domain is selected, enable 11d by default.
+
+This configuration will override the cfg.ini file configuration for 11d
+support, but can still be overriden by adding Kernel parameter
+'wlan.enable_11d=0' to the Kernel command line.
+
+The configuration priority for 11d will be like this (lower to higher
+priority):
+- cfg.ini file
+- 'regdmn' parameter
+- 'enable_11d' parameter
+
+https://onedigi.atlassian.net/browse/DEL-8360
+https://onedigi.atlassian.net/browse/DEL-8986
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Gonzalo Ruiz <Gonzalo.Ruiz@digi.com>
+(based on qcacld-2.0 8127220dba3dc4e29f6929b6dbc1f7f204ff7862)
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ core/hdd/src/wlan_hdd_main.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/core/hdd/src/wlan_hdd_main.c b/core/hdd/src/wlan_hdd_main.c
+index 8b27694df3..c46ebcf740 100644
+--- a/core/hdd/src/wlan_hdd_main.c
++++ b/core/hdd/src/wlan_hdd_main.c
+@@ -345,6 +345,9 @@ static int enable_11d = -1;
+ static int enable_dfs_chan_scan = -1;
+ static bool is_mode_change_psoc_idle_shutdown;
+ 
++#define MAX_REGDMN_LEN					10
++extern char wlan_regdmn[MAX_REGDMN_LEN];
++
+ #define WLAN_NLINK_CESIUM 30
+ 
+ static qdf_wake_lock_t wlan_wake_lock;
+@@ -14992,6 +14995,11 @@ static void hdd_override_ini_config(struct hdd_context *hdd_ctx)
+ 		hdd_debug("Module enable_dfs_chan_scan set to %d",
+ 			   enable_dfs_chan_scan);
+ 	}
++
++      /* If 'World' regdomain selected, enable 802.11d by default */
++      if (!strcmp(wlan_regdmn, "World"))
++         enable_11d = 1;
++
+ 	if (0 == enable_11d || 1 == enable_11d) {
+ 		status = ucfg_mlme_set_11d_enabled(hdd_ctx->psoc, enable_11d);
+ 		if (!QDF_IS_STATUS_SUCCESS(status))
