@@ -15,6 +15,21 @@ SRC_URI:append:dey = " \
     file://0008-imx95-soc.mak-capture-commands-output-into-a-log-fil.patch \
 "
 
+IMXBOOT_TARGETS:append:ccimx95 = "${@' flash_all' if os.path.exists(d.getVar('CORTEXM_DEFAULT_IMAGE') or '') else ''}"
+IMXBOOT_TARGETS:append:ccimx93 = "${@' flash_singleboot_m33' if os.path.exists(d.getVar('CORTEXM_DEFAULT_IMAGE') or '') else ''}"
+
+do_compile[file-checksums] += "${@'%s:%s' % (img, os.path.exists(img)) if (img := d.getVar('CORTEXM_DEFAULT_IMAGE')) else ''}"
+do_compile:prepend() {
+    case ${SOC_FAMILY} in
+    mx93)
+        [ -f "${CORTEXM_DEFAULT_IMAGE}" ] && cp "${CORTEXM_DEFAULT_IMAGE}" "${BOOT_STAGING}/m33_image.bin"
+        ;;
+    mx95)
+        [ -f "${CORTEXM_DEFAULT_IMAGE}" ] && cp "${CORTEXM_DEFAULT_IMAGE}" "${BOOT_STAGING}/m7_image.bin"
+        ;;
+    esac
+}
+
 # Revert compile_mx8m() to how it was in kirkstone branch of meta-freescale,
 # otherwise, a dead symlink is created in place of the dtb
 compile_mx8m() {
