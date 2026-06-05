@@ -77,6 +77,11 @@ if test -z "${disable_npu}"; then
 	setenv overlays ccimx95_npu.dtbo,${overlays}
 fi
 
+# Apply DVK version overlay
+if test "${board_version}" -eq "2"; then
+	setenv overlays ccimx95-dvk_v2.dtbo,${overlays}
+fi
+
 if test "${dboot_kernel_var}" = "fitimage" && test -z "${temp-fitimg-loaded}"; then
 	# Set temp var to avoid re-loading fitimage
 	setenv temp-fitimg-loaded yes
