@@ -40,6 +40,12 @@ do_install:append:ccimx6sbc() {
 	install -m 0755 ${WORKDIR}/bluetooth-init_atheros ${D}${sysconfdir}/bluetooth-init_atheros
 }
 
+do_install:append() {
+	# Set BT GPIO
+	sed -i -e "s,##BT_GPIO##,${BT_GPIO},g" \
+                ${D}${sysconfdir}/bluetooth-init*
+}
+
 pkg_postinst_ontarget:${PN}:ccimx6sbc() {
 	# Only execute the script on wireless ccimx6 platforms
 	if [ -e "/proc/device-tree/bluetooth/mac-address" ]; then

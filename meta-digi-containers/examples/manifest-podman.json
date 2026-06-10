@@ -1,5 +1,5 @@
 {
-  "name": "flutter-demo",
+  "package_id": "flutter-demo",
   "friendly_name": "Flutter Demo",
   "version": "1.0",
   "runtime": "podman",
@@ -7,19 +7,6 @@
   "registration_defaults": {
     "autostart": true,
     "monitor": true,
-    "drm": {
-      "enabled": true,
-      "stats_sample_interval_s": 30,
-      "stats_list_of_metrics": [
-        "uptime",
-        "cpu",
-        "mem",
-        "net/rx",
-        "net/tx",
-        "disk/read",
-        "disk/write"
-      ]
-    },
     "restart": {
       "enabled": true,
       "max_retries": 3,

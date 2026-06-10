@@ -4,18 +4,28 @@ Yocto layer for Digi container-focused image generation and packaging.
 
 This layer provides:
 
-- `dey-image-container` to generate container artifacts
-- `dey-image-container-manager` to run and manage Podman/LXC containers on target
+- `dey-image-dcp`: generates Digi Container Package (DCP) artifacts
+- `dey-image-containers`: generates a minimal root file system with the Container
+Manager and everything it requires to run and manage containers
 
-`dey-image-container-manager` installs dedicated `lxc-trimmed` and `podman-trimmed`
-recipes, so it does not require `DISTROOVERRIDES` changes in `local.conf`
-and does not affect other DEY images built in the same environment.
+`cc-container-mng` depends on the container runtime packages listed in
+`CONTAINERS_BACKEND_TOOLS`, which defaults to `podman lxc`. Override it to select
+different runtimes or a single engine, for example:
 
-The layer explicitly depends on `meta-virtualization`, and
-`dey-image-container-manager`
-requires `DISTRO_FEATURES:append = " virtualization"` in `local.conf`.
+```bitbake
+CONTAINERS_BACKEND_TOOLS = "podman-trimmed lxc-trimmed"
+CONTAINERS_BACKEND_TOOLS = "podman-trimmed"
+CONTAINERS_BACKEND_TOOLS = "lxc"
+```
 
-The `dey-image-container` workflow produces:
+`dey-image-containers` overrides `CONTAINERS_BACKEND_TOOLS` to install
+the trimmed runtime packages to keep the image smaller.
+
+The layer explicitly depends on `meta-virtualization`.
+`dey-image-dcp` and `dey-image-containers` require
+`DISTRO_FEATURES:append = " virtualization"` in `local.conf`.
+
+The `dey-image-dcp` workflow produces:
 
 - A base rootfs (`tar.xz`)
 - An OCI image output
@@ -68,13 +78,11 @@ The script generates exactly one runtime artifact per execution.
 Notes:
 
 - `--output-dir` is optional. If omitted, the script writes the DCP to the current directory.
-- If the input manifest omits `package_id`, the generator derives the final
-  `package_id` from `name` and appends a unique suffix using the `created_at`
-  timestamp encoded in base36 milliseconds.
-- If the input manifest provides `package_id`, that value is kept unchanged.
-- The output file name is always derived from the generated package ID and
+- The input manifest must provide `package_id`, which becomes the stable target
+  identifier.
+- The output file name is always derived from the package ID and
   manifest fields as:
-  - `<generated_package_id>_artifact_<runtime>_<device_types[0]>.tar.gz`
+  - `<package_id>-<runtime>-<device_types[0]>.tar.gz`
 - For Podman payloads, the final internal payload name is always `payload/image.tar`
 - For LXC payloads, the generator requires a Yocto-style `.tar.gz` bundle, validates its layout,
   and stores it inside the DCP using the original file name and format without re-packaging it.
@@ -94,50 +102,17 @@ python3 meta-digi-containers/scripts/generate-dcp.py \
 
 This generates a bundle named like:
 
-- `./flutter-demo-<base36_created_at_ms>_artifact_podman_ccmp25-dvk.tar.gz`
+- `./flutter-demo-podman-ccmp25-dvk.tar.gz`
 
 In those manifests:
 
-- `name` is the stable logical container name stored on the target.
-- `friendly_name` is the user-facing label shown by DRM and the manager output when available.
-- the final `package_id` is generated automatically from `name` unless the
-  input manifest provides an explicit `package_id`
+- `package_id` is the stable target identifier.
+- `friendly_name` is the user-facing label shown by the manager output when available.
+- the final DCP manifest does not include a second container identifier
+- `registration_defaults` is limited to local manager policy such as `autostart`,
+  `monitor`, and `restart`; this release does not generate DRM-specific defaults
 
-## Digi Remote Manager metrics support
-
-`dey-image-container-manager` includes `cc-container-mng` that has the capability to
-publish container statistics through the local CCCS Python API.
-For generated DCPs, DRM behavior is controlled through `registration_defaults.drm`
-in the artifact manifest.
-Those manifest defaults establish the initial runtime policy on the target.
-After installation, mutable policy such as `autostart`, `monitor`, `restart`, and
-`drm` can be inspected or updated through the container manager `config`
-`get` and `set` operations without regenerating the DCP.
-The image recipe generates the DCP automatically from the following variables:
-
-- `CONTAINER_DRM_ENABLED`
-- `CONTAINER_DRM_STATS_SAMPLE_INTERVAL`
-- `CONTAINER_DRM_STATS_LIST_OF_METRICS`
-
-Example:
-
-```conf
-CONTAINER_DRM_ENABLED = "true"
-CONTAINER_DRM_STATS_SAMPLE_INTERVAL = "30"
-CONTAINER_DRM_STATS_LIST_OF_METRICS = "[\"cpu\", \"mem\"]"
-```
-
-`CONTAINER_DRM_STATS_LIST_OF_METRICS` follows the same semantics as the target
-manager:
-
-- `["all"]` is accepted as a shorthand input for all periodic metrics.
-- `[]` publishes no periodic metrics.
-- any other list publishes only the selected metrics.
-
-Generated manifests and target-side effective configuration use the explicit
-metric list.
-
-`dey-image-container-manager` also overrides the manager persistent base path
+`dey-image-containers` also overrides the manager persistent base path
 through `CC_CONTAINER_PATH`, which defaults to `${ROOT_HOME}/cc-container` in
 the Digi platform defaults. This makes the effective target paths live under
 `/root/cc-container` in DEY images, while the upstream `cc-container-mng`
@@ -147,15 +122,15 @@ project keeps `/opt/cc-container` as its built-in default.
 
 Main recipes:
 
-- `recipes-core/images/dey-image-container.bb`
-- `recipes-core/images/dey-image-container-manager.bb`
+- `recipes-core/images/dey-image-dcp.bb`
+- `recipes-core/images/dey-image-containers.bb`
 
 Recipe includes:
 
-- `dey-image-container-fragments.inc`
-- `dey-image-container-lxc.inc`
-- `dey-image-container-podman.inc`
-- `dey-image-container-artifact.inc`
+- `dey-image-dcp-fragments.inc`
+- `dey-image-dcp-lxc.inc`
+- `dey-image-dcp-podman.inc`
+- `dey-image-dcp-artifact.inc`
 
 Container support files:
 
@@ -186,15 +161,16 @@ Set profile and naming in `conf/local.conf`:
 
 ```conf
 DISTRO_FEATURES:append = " virtualization"
-CONTAINER_TYPE = "webkit"         # or: lvgl, flutter, base, custom profile
-CONTAINER_NAME = "webkit-example"
-# PODMAN_TAG defaults to "${CONTAINER_NAME}-tag"
+DCP_NAME = "webkit-demo"          # or: lvgl-demo, chromium-demo, flutter-demo
+# PODMAN_TAG defaults to "${DCP_NAME}-tag"
 ```
+
+If `DCP_NAME` is not set, `dey-image-dcp` now defaults to `lvgl-demo`.
 
 Build:
 
 ```bash
-bitbake dey-image-container
+bitbake dey-image-dcp
 ```
 
 Outputs are generated in:
@@ -203,43 +179,38 @@ Outputs are generated in:
 
 Final outputs:
 
-- `${CONTAINER_NAME}-<base36_created_at_ms>_artifact_podman_<device_types[0]>.tar.gz`
-- `${CONTAINER_NAME}-<base36_created_at_ms>_artifact_lxc_<device_types[0]>.tar.gz`
+- `${DCP_NAME}-podman-<device_types[0]>.tar.gz`
+- `${DCP_NAME}-lxc-<device_types[0]>.tar.gz`
 
 Notes:
 
-- The generator script derives `package_id` from the input `name` only when the
-  manifest does not provide one explicitly. In that default case it appends a
-  base36-encoded millisecond timestamp suffix, stores the generated `package_id`
-  in the final `manifest.json`, and uses it in the DCP file name.
-- In Yocto builds, `dey-image-container` does not set `package_id`, so the
-  generated value always starts from `${CONTAINER_NAME}` before the generator
-  adds the unique suffix.
+- In Yocto builds, `dey-image-dcp` sets `package_id` to `${DCP_NAME}`.
 
-Intermediate outputs generated during the build (LXC bundle, Podman archive, OCI/rootfs files)
-are removed automatically at the end of artifact creation.
+Intermediate rootfs and OCI outputs are kept available for incremental rebuilds.
+The LXC bundle and Podman archive are generated as temporary payloads while
+creating the final DCP artifacts, then removed at the end of artifact creation.
 
 ## Profiles
 
 Profile-specific behavior is controlled with:
 
-- `CONTAINER_TYPE`
-- `OVERRIDES:append = ":container-${CONTAINER_TYPE}"` (handled in recipe)
+- `DCP_NAME`
+- `OVERRIDES:append = ":container-${DCP_NAME}"` (handled in recipe)
 
 Current built-in profile examples:
 
-- `container-lvgl`
-- `container-flutter`
-- `container-webkit`
+- `container-lvgl-demo`
+- `container-flutter-demo`
+- `container-webkit-demo`
+- `container-chromium-demo`
 
 You can add new profiles by appending variables with `:container-<name>` overrides.
 
-For customer-defined profiles, use:
+To define your own profile, use:
 
 ```conf
-CONTAINER_TYPE = "myprofile"
-CONTAINER_NAME = "myprofile-demo"
-PODMAN_TAG = "myprofile-demo-tag"
+DCP_NAME = "myprofile"
+PODMAN_TAG = "myprofile-tag"
 
 IMAGE_INSTALL:append:container-myprofile = " package-a package-b"
 CONTAINER_INIT_MANAGER:container-myprofile = "/usr/bin/docker-init"
@@ -268,14 +239,14 @@ Notes:
 - Multiple entries are supported (space-separated).
 - `*.sh` files copied from overlay directories are marked executable automatically.
 - If `CONTAINER_ROOTFS_OVERLAY_DIRS` is not set
-  and `containers/${CONTAINER_TYPE}/rootfs_files` exists,
+  and `containers/${DCP_NAME}/rootfs_files` exists,
   it is used automatically.
 
 ## LXC Fragment Configuration
 
 LXC fragments are loaded from:
 
-- `containers/${CONTAINER_TYPE}/configs_lxc/`
+- `containers/${DCP_NAME}/configs_lxc/`
 
 Config file naming:
 
@@ -291,7 +262,7 @@ Supported placeholders in LXC config fragments:
 
 - `@LXC_ARCH@`
 - `@LXC_FOLDER@`
-- `@CONTAINER_NAME@`
+- `@DCP_NAME@`
 - `@CONTAINER_INIT_MANAGER@`
 - `@CONTAINER_INIT_SCRIPT@`
 
@@ -300,7 +271,6 @@ Supported placeholders in LXC config fragments:
 The artifact manifest is generated automatically and includes:
 
 - `package_id`
-- `name` [stable logical container name]
 - `friendly_name` [optional user-facing display name]
 - `version`
 - `runtime`
@@ -322,13 +292,10 @@ The artifact manifest is generated automatically and includes:
 
 Relevant variables:
 
-- `CONTAINER_NAME`
+- `DCP_NAME`
 - `CONTAINER_FRIENDLY_NAME`
 - `CONTAINER_ARTIFACT_VERSION`
 - `CONTAINER_CREATE_ARGS_PODMAN`
-- `CONTAINER_DRM_ENABLED`
-- `CONTAINER_DRM_STATS_SAMPLE_INTERVAL`
-- `CONTAINER_DRM_STATS_LIST_OF_METRICS`
 - `CONTAINER_FIRMWARE_VERSIONS`
 - `CONTAINER_DEVICE_TYPES_JSON`
 - `CONTAINER_ARTIFACT_DESCRIPTION`
@@ -348,7 +315,7 @@ and the template contains `metadata/`, it is copied into final artifact bundles.
 `manifest.json`, `payload/*`, and `checksums/sha256sums.txt` are always generated during
 build time and should not be pre-created in the template.
 
-If `CONTAINER_ARTIFACT_TEMPLATE_DIR` is not set and `containers/${CONTAINER_TYPE}/artifact` exists,
+If `CONTAINER_ARTIFACT_TEMPLATE_DIR` is not set and `containers/${DCP_NAME}/artifact` exists,
 it is used automatically.
 
 ## Container Folder Layout
@@ -357,19 +324,19 @@ Each profile is self-contained under `containers/`:
 
 ```text
 containers/
-  lvgl/
+  lvgl-demo/
     rootfs_files/
     configs_lxc/
     artifact/
-  flutter/
+  chromium-demo/
     rootfs_files/
     configs_lxc/
     artifact/
-  webkit/
+  flutter-demo/
     rootfs_files/
     configs_lxc/
     artifact/
-  custom/
+  webkit-demo/
     rootfs_files/
     configs_lxc/
     artifact/
@@ -379,10 +346,11 @@ To create a new profile:
 
 1. Create `containers/<profile>/configs_lxc/config_lxc_<machine>`.
 2. Optionally add `containers/<profile>/rootfs_files/` for rootfs content.
-3. Set `CONTAINER_TYPE = "<profile>"` in `local.conf`.
+3. Set `DCP_NAME = "<profile>"` in `local.conf`.
 4. Add profile packages with `IMAGE_INSTALL:append:container-<profile> = " ... "`.
 
 ## Notes
 
 - Intermediate container artifacts from the current build are removed at the end of the artifact task.
-- If `dey-image-container` is not found, verify the layer is present in `BBLAYERS`.
+- If `dey-image-dcp` or `dey-image-containers` is not found, verify the layer is present in `BBLAYERS`
+and `DISTRO_FEATURES:append = " virtualization"` is defined in `local.conf`.

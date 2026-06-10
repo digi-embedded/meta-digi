@@ -15,41 +15,13 @@ import sys
 import tarfile
 import tempfile
 
-BASE36_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
-SUPPORTED_STATS_METRICS = (
-    "uptime",
-    "cpu",
-    "mem",
-    "net/rx",
-    "net/tx",
-    "disk/read",
-    "disk/write",
-)
-SUPPORTED_STATS_METRICS_SET = set(SUPPORTED_STATS_METRICS)
-
 
 def fail(message: str) -> "NoReturn":
     raise SystemExit(f"error: {message}")
 
 
-def to_base36(value: int) -> str:
-    if value < 0:
-        fail("cannot convert negative values to base36")
-    if value == 0:
-        return "0"
-    result: list[str] = []
-    while value:
-        value, remainder = divmod(value, 36)
-        result.append(BASE36_ALPHABET[remainder])
-    return "".join(reversed(result))
-
-
 def format_created_at(timestamp: datetime) -> str:
     return timestamp.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-
-
-def build_generated_package_id(base_name: str, *, created_at_ms: int) -> str:
-    return f"{base_name}-{to_base36(created_at_ms)}"
 
 
 def load_manifest(path: Path) -> dict:
@@ -110,40 +82,8 @@ def validate_labels(value: object) -> dict:
     return value
 
 
-def validate_string_list(value: object, *, path: str, allowed: set[str]) -> list[str]:
-    if value is None:
-        return []
-    if not isinstance(value, list):
-        fail(f"invalid manifest: {path} must be an array")
-    result: list[str] = []
-    seen: set[str] = set()
-    for item in value:
-        if not isinstance(item, str) or not item.strip():
-            fail(f"invalid manifest: {path} entries must be non-empty strings")
-        metric = item.strip()
-        if metric not in allowed:
-            fail(f"invalid manifest: {path} contains unsupported metric {metric}")
-        if metric in seen:
-            continue
-        seen.add(metric)
-        result.append(metric)
-    if "all" in result and len(result) > 1:
-        fail(f"invalid manifest: {path} cannot combine all with specific metrics")
-    return result
-
-
-def normalize_drm_stats_metrics(metrics: list[str]) -> list[str]:
-    if "all" in metrics:
-        return list(SUPPORTED_STATS_METRICS)
-    return metrics
-
-
 def validate_manifest(data: dict) -> dict:
-    package_id = data.get("package_id")
-    if package_id is not None:
-        if not isinstance(package_id, str) or not package_id.strip():
-            fail("invalid manifest: package_id must be a non-empty string")
-        package_id = package_id.strip()
+    package_id = validate_string(data, "package_id", path="manifest")
     version = validate_string(data, "version", path="manifest")
     runtime = validate_string(data, "runtime", path="manifest")
     if runtime not in {"lxc", "podman"}:
@@ -156,10 +96,6 @@ def validate_manifest(data: dict) -> dict:
     restart = registration_defaults.get("restart")
     if not isinstance(restart, dict):
         fail("invalid manifest: registration_defaults.restart must be an object")
-    drm = registration_defaults.get("drm", {})
-    if not isinstance(drm, dict):
-        fail("invalid manifest: registration_defaults.drm must be an object")
-
     create_args = data.get("create_args")
     if runtime == "podman":
         if not isinstance(create_args, str) or not create_args.strip():
@@ -179,7 +115,6 @@ def validate_manifest(data: dict) -> dict:
     description = data.get("description", "")
     if description is not None and not isinstance(description, str):
         fail("invalid manifest: description must be a string")
-    name = validate_string(data, "name", path="manifest")
     friendly_name = data.get("friendly_name")
     if friendly_name is not None:
         if not isinstance(friendly_name, str) or not friendly_name.strip():
@@ -188,7 +123,6 @@ def validate_manifest(data: dict) -> dict:
 
     validated = {
         "package_id": package_id,
-        "name": name,
         "friendly_name": friendly_name,
         "version": version,
         "runtime": runtime,
@@ -196,20 +130,6 @@ def validate_manifest(data: dict) -> dict:
         "registration_defaults": {
             "autostart": validate_bool(registration_defaults, "autostart", path="registration_defaults"),
             "monitor": validate_bool(registration_defaults, "monitor", path="registration_defaults"),
-            "drm": {
-                "enabled": validate_bool(drm, "enabled", path="registration_defaults.drm"),
-                "stats_sample_interval_s": validate_int(
-                    drm,
-                    "stats_sample_interval_s",
-                    path="registration_defaults.drm",
-                    minimum=1,
-                ),
-                "stats_list_of_metrics": validate_string_list(
-                    drm.get("stats_list_of_metrics"),
-                    path="registration_defaults.drm.stats_list_of_metrics",
-                    allowed=SUPPORTED_STATS_METRICS_SET | {"all"},
-                ),
-            },
             "restart": {
                 "enabled": validate_bool(restart, "enabled", path="registration_defaults.restart"),
                 "max_retries": validate_int(restart, "max_retries", path="registration_defaults.restart", minimum=0),
@@ -223,9 +143,6 @@ def validate_manifest(data: dict) -> dict:
         "description": description or "",
         "labels": validate_labels(data.get("labels")),
     }
-    validated["registration_defaults"]["drm"]["stats_list_of_metrics"] = normalize_drm_stats_metrics(
-        validated["registration_defaults"]["drm"]["stats_list_of_metrics"]
-    )
     return validated
 
 
@@ -261,7 +178,7 @@ def sha256(path: Path) -> str:
 
 
 def build_output_name(*, package_id: str, runtime: str, device_type: str) -> str:
-    return f"{package_id}_artifact_{runtime}_{device_type}.tar.gz"
+    return f"{package_id}-{runtime}-{device_type}.tar.gz"
 
 
 def ensure_lxc_layout(payload: Path) -> tuple[str, str]:
@@ -329,7 +246,6 @@ def build_final_manifest(
 ) -> dict:
     output = {
         "package_id": package_id,
-        "name": base["name"],
         "friendly_name": base["friendly_name"],
         "version": base["version"],
         "runtime": base["runtime"],
@@ -392,18 +308,10 @@ def main() -> int:
         fail(f"cannot create output directory {output_dir}: {exc}")
 
     created_at_dt = datetime.now(timezone.utc)
-    created_at_ms = int(created_at_dt.timestamp() * 1000)
     created_at = format_created_at(created_at_dt)
-    generated_package_id = (
-        manifest["package_id"]
-        if manifest["package_id"]
-        else build_generated_package_id(
-            manifest["name"],
-            created_at_ms=created_at_ms,
-        )
-    )
+    package_id = manifest["package_id"]
     output_name = build_output_name(
-        package_id=generated_package_id,
+        package_id=package_id,
         runtime=manifest["runtime"],
         device_type=manifest["device_types"][0],
     )
@@ -435,7 +343,7 @@ def main() -> int:
 
         final_manifest = build_final_manifest(
             manifest,
-            package_id=generated_package_id,
+            package_id=package_id,
             artifact_type=artifact_type,
             digest=digest,
             size_bytes=size_bytes,
@@ -449,7 +357,7 @@ def main() -> int:
             lambda dst: write_default_readme(
                 dst,
                 manifest,
-                package_id=generated_package_id,
+                package_id=package_id,
                 created_at=created_at,
                 payload_name=payload_name,
             ),
