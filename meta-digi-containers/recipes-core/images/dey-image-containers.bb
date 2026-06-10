@@ -56,7 +56,6 @@ CORE_TOOLS = " \
 	init-ifupdown \
 	iproute2 \
 	libdigiapix \
-	libdigiapix-python3 \
 	libgpiod \
 	libgpiod-tools \
 	ncurses-terminfo-base \
