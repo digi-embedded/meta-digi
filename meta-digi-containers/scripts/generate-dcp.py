@@ -268,7 +268,11 @@ def build_final_manifest(
 def pack_output(staging_root: Path, output_path: Path) -> None:
     try:
         with tarfile.open(output_path, "w:gz") as tar:
+            manifest = staging_root / "manifest.json"
+            tar.add(manifest, arcname=manifest.name)
             for item in sorted(staging_root.iterdir()):
+                if item == manifest:
+                    continue
                 tar.add(item, arcname=item.name)
     except OSError as exc:
         fail(f"cannot create output archive {output_path}: {exc}")
