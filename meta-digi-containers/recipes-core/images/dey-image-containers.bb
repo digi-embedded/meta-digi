@@ -35,7 +35,6 @@ CORE_ESSENTIALS = " \
 	busybox \
 	busybox-syslog \
 	ca-certificates \
-	cryptodev-module \
 	firmwared \
 	libubootenv-bin \
 	udev \
