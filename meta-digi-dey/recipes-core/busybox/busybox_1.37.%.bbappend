@@ -1,4 +1,4 @@
-# Copyright (C) 2013-2024, Digi International Inc.
+# Copyright (C) 2013-2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
@@ -16,7 +16,6 @@ SRC_URI += "file://standby \
             ${@bb.utils.contains("MACHINE_FEATURES", "mca", "file://poweroff_safe \
                                                              file://reboot_safe \
                                                             ", "", d)} \
-            file://0001-hwclock-add-get-set-parameters-option.patch \
            "
 
 HAS_SYSTEMD = "${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}"
@@ -52,51 +51,51 @@ INITSCRIPT_NAME:${PN}-acpid = "busybox-acpid"
 INITSCRIPT_PARAMS:${PN}-syslog = "defaults 02"
 
 do_install:append() {
-	if grep "CONFIG_NTPD=y" ${WORKDIR}/defconfig; then
-		install -m 0755 ${WORKDIR}/busybox-ntpd ${D}${sysconfdir}/init.d/
+	if grep "CONFIG_NTPD=y" ${UNPACKDIR}/defconfig; then
+		install -m 0755 ${UNPACKDIR}/busybox-ntpd ${D}${sysconfdir}/init.d/
 	fi
-	if grep "CONFIG_HTTPD=y" ${WORKDIR}/defconfig; then
+	if grep "CONFIG_HTTPD=y" ${UNPACKDIR}/defconfig; then
 		install -d ${D}/srv/www/cgi-bin
-		install -m 0755 ${WORKDIR}/nm ${D}/srv/www/cgi-bin/
+		install -m 0755 ${UNPACKDIR}/nm ${D}/srv/www/cgi-bin/
 		if ${HAS_SYSTEMD}; then
 			install -d ${D}${systemd_unitdir}/system
-			sed 's,@sbindir@,${sbindir},g' < ${WORKDIR}/busybox-httpd.service.in \
+			sed 's,@sbindir@,${sbindir},g' < ${UNPACKDIR}/busybox-httpd.service.in \
 				> ${D}${systemd_unitdir}/system/busybox-httpd.service
 		fi
 	fi
 	# Install one standby script or another depending on having systemd or not
 	if ${HAS_SYSTEMD}; then
 		# Install systemd version of 'standby' script
-		install -m 0755 ${WORKDIR}/standby-systemd ${D}${base_bindir}/standby
+		install -m 0755 ${UNPACKDIR}/standby-systemd ${D}${base_bindir}/standby
 		# Install systemd 'standby-actions' hook
 		install -d ${D}${systemd_unitdir}/system-sleep/
-		install -m 0755 ${WORKDIR}/standby-actions ${D}${systemd_unitdir}/system-sleep/
+		install -m 0755 ${UNPACKDIR}/standby-actions ${D}${systemd_unitdir}/system-sleep/
 	else
 		# Install 'standby' script
-		install -m 0755 ${WORKDIR}/standby ${D}${base_bindir}
+		install -m 0755 ${UNPACKDIR}/standby ${D}${base_bindir}
 	fi
 	# Create a symlink called suspend to maintain backward compatibility
 	ln -s standby ${D}${base_bindir}/suspend
-	if grep "CONFIG_ACPID=y" ${WORKDIR}/defconfig; then
-		install -m 0755 ${WORKDIR}/busybox-acpid ${D}${sysconfdir}/init.d/
+	if grep "CONFIG_ACPID=y" ${UNPACKDIR}/defconfig; then
+		install -m 0755 ${UNPACKDIR}/busybox-acpid ${D}${sysconfdir}/init.d/
 		install -d ${D}${sysconfdir}/acpi/
-		install -m 0755 ${WORKDIR}/acpid.map ${D}${sysconfdir}/acpi/
-		install -m 0755 ${WORKDIR}/pswitch-standby ${D}${sysconfdir}/acpi/
-		install -m 0755 ${WORKDIR}/pswitch-poweroff ${D}${sysconfdir}/acpi/
+		install -m 0755 ${UNPACKDIR}/acpid.map ${D}${sysconfdir}/acpi/
+		install -m 0755 ${UNPACKDIR}/pswitch-standby ${D}${sysconfdir}/acpi/
+		install -m 0755 ${UNPACKDIR}/pswitch-poweroff ${D}${sysconfdir}/acpi/
 	fi
 
 	# Install bridgeifupdown script
-	if grep "CONFIG_BRCTL" ${WORKDIR}/defconfig; then
+	if grep "CONFIG_BRCTL" ${UNPACKDIR}/defconfig; then
 		install -d ${D}${sysconfdir}/network/if-pre-up.d/
 		install -d ${D}${sysconfdir}/network/if-post-down.d/
-		install -m 0755 ${WORKDIR}/bridgeifupdown ${D}${sysconfdir}/network/if-pre-up.d/
+		install -m 0755 ${UNPACKDIR}/bridgeifupdown ${D}${sysconfdir}/network/if-pre-up.d/
 		ln -s ../if-pre-up.d/bridgeifupdown ${D}${sysconfdir}/network/if-post-down.d/bridgeifupdown
 	fi
 
 	# install MCA power safe and reboot safe scripts
 	if ${HAS_MCA}; then
-		install -m 0755 ${WORKDIR}/poweroff_safe ${D}${base_bindir}/poweroff_safe
-		install -m 0755 ${WORKDIR}/reboot_safe ${D}${base_bindir}/reboot_safe
+		install -m 0755 ${UNPACKDIR}/poweroff_safe ${D}${base_bindir}/poweroff_safe
+		install -m 0755 ${UNPACKDIR}/reboot_safe ${D}${base_bindir}/reboot_safe
 	fi
 }
 
