@@ -19,7 +19,7 @@ do_image_boot_vfat[depends] += " \
     ${@TRUSTFENCE_BOOTIMAGE_DEPENDS(d)} \
 "
 
-IMAGE_CMD:boot.vfat() {
+IMAGE_CMD:boot-vfat() {
 	BOOTIMG_FILES="$(readlink -e ${DEPLOY_DIR_IMAGE}/${KERNEL_IMAGETYPE}-${MACHINE}.bin)"
 	BOOTIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${KERNEL_IMAGETYPE}-${MACHINE}.bin"
 	# Exclude DTB and DTBO from VFAT image when creating a FIT image
@@ -88,7 +88,7 @@ do_image_boot_ubifs[depends] += " \
     ${@TRUSTFENCE_BOOTIMAGE_DEPENDS(d)} \
 "
 
-IMAGE_CMD:boot.ubifs() {
+IMAGE_CMD:boot-ubifs() {
 	BOOTIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${KERNEL_IMAGETYPE}-${MACHINE}.bin"
 	# Exclude DTB and DTBO from final image, when creating a FIT file
 	if [ "${KERNEL_IMAGETYPE}" != "fitImage" ]; then
@@ -144,7 +144,7 @@ do_image_recovery_vfat[depends] +=  " \
     ${RECOVERY_INITRAMFS_IMAGE}:do_image_complete \
 "
 
-IMAGE_CMD:recovery.vfat() {
+IMAGE_CMD:recovery-vfat() {
 	# Use 'boot.vfat' image as base
 	cp --remove-destination ${IMGDEPLOYDIR}/${IMAGE_NAME}.boot.vfat ${IMGDEPLOYDIR}/${IMAGE_NAME}.recovery.vfat
 
@@ -158,7 +158,7 @@ IMAGE_CMD:recovery.vfat() {
 # Remove the default ".rootfs." suffix for 'recovery.vfat' images
 do_image_recovery_vfat[imgsuffix] = "."
 
-IMAGE_TYPEDEP:recovery.vfat = "boot.vfat"
+IMAGE_TYPEDEP:recovery-vfat = "boot-vfat"
 
 do_image_recovery_ubifs[depends] += " \
     mtd-utils-native:do_populate_sysroot \
@@ -167,7 +167,7 @@ do_image_recovery_ubifs[depends] += " \
     ${RECOVERY_INITRAMFS_IMAGE}:do_image_complete \
 "
 
-IMAGE_CMD:recovery.ubifs() {
+IMAGE_CMD:recovery-ubifs() {
 	if [ "${KERNEL_IMAGETYPE}" = "fitImage" ]; then
 		RECOVERYIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${KERNEL_IMAGETYPE}-${RECOVERY_INITRAMFS_IMAGE}-${MACHINE}-${MACHINE}"
 	else
