@@ -76,6 +76,11 @@ IMAGE_CMD:boot-vfat() {
 		# U-Boot writes 512 bytes sectors so truncate the image at a sector boundary
 		truncate -s $(expr \( \( ${BOOTIMG_FILES_SIZE} + 511 \) / 512 \) \* 512) ${IMGDEPLOYDIR}/${IMAGE_NAME}.boot.vfat
 	fi
+
+	# Create symlink in deploy dir
+	if [ -e "${IMGDEPLOYDIR}/${IMAGE_NAME}.boot.vfat" ]; then
+		ln -sf "${IMAGE_NAME}.boot.vfat" "${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.boot.vfat"
+	fi
 }
 
 # Remove the default ".rootfs." suffix for 'boot.vfat' images
@@ -130,6 +135,11 @@ IMAGE_CMD:boot-ubifs() {
 	# Build UBIFS boot image out of temp folder
 	mkfs.ubifs -r ${TMP_BOOTDIR} -o ${IMGDEPLOYDIR}/${IMAGE_NAME}.boot.ubifs ${MKUBIFS_BOOT_ARGS}
 
+	# Create symlink in deploy dir
+	if [ -e "${IMGDEPLOYDIR}/${IMAGE_NAME}.boot.ubifs" ]; then
+		ln -sf "${IMAGE_NAME}.boot.ubifs" "${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.boot.ubifs"
+	fi
+
 	# Remove the temporary folder
 	rm -rf ${TMP_BOOTDIR}
 }
@@ -152,6 +162,11 @@ IMAGE_CMD:recovery-vfat() {
 	if [ "${KERNEL_IMAGETYPE}" != "fitImage" ]; then
 		# Copy the recovery initramfs into the VFAT image
 		mcopy -i ${IMGDEPLOYDIR}/${IMAGE_NAME}.recovery.vfat -s ${DEPLOY_DIR_IMAGE}/${RECOVERY_INITRAMFS_IMAGE}-${MACHINE}.cpio.gz.u-boot.tf ::/uramdisk-recovery.img
+	fi
+
+	# Create symlink in deploy dir
+	if [ -e "${IMGDEPLOYDIR}/${IMAGE_NAME}.recovery.vfat" ]; then
+		ln -sf "${IMAGE_NAME}.recovery.vfat" "${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.recovery.vfat"
 	fi
 }
 
@@ -212,6 +227,11 @@ IMAGE_CMD:recovery-ubifs() {
 
 	# Build UBIFS recovery image out of temp folder
 	mkfs.ubifs -r ${TMP_RECOVERYDIR} -o ${IMGDEPLOYDIR}/${IMAGE_NAME}.recovery.ubifs ${MKUBIFS_RECOVERY_ARGS}
+
+	# Create symlink in deploy dir
+	if [ -e "${IMGDEPLOYDIR}/${IMAGE_NAME}.recovery.ubifs" ]; then
+		ln -sf "${IMAGE_NAME}.recovery.ubifs" "${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.recovery.ubifs"
+	fi
 
 	# Remove the temporary folder
 	rm -rf ${TMP_RECOVERYDIR}
