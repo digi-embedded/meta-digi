@@ -7,8 +7,8 @@ BBFILES ?= ""
 
 BBLAYERS ?= " \
   ##OEROOT##/meta \
-  ##OEROOT##/meta-poky \
-  ##OEROOT##/meta-yocto-bsp \
+  ##DIGIBASE##/meta-yocto/meta-poky \
+  ##DIGIBASE##/meta-yocto/meta-yocto-bsp \
   ##DIGIBASE##/meta-openembedded/meta-oe \
   ##DIGIBASE##/meta-openembedded/meta-python \
   ##DIGIBASE##/meta-openembedded/meta-multimedia \
@@ -17,9 +17,7 @@ BBLAYERS ?= " \
   ##DIGIBASE##/meta-qt6 \
   ##DIGIBASE##/meta-swupdate \
   ##DIGIBASE##/meta-freescale \
-  ##DIGIBASE##/meta-fsl-demos \
   ##DIGIBASE##/meta-webkit \
-  ##DIGIBASE##/meta-selinux \
   ##DIGIBASE##/meta-timesys \
   ##DIGIBASE##/meta-digi/meta-digi-arm \
   ##DIGIBASE##/meta-digi/meta-digi-dey \

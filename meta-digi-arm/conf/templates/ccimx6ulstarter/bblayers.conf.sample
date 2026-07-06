@@ -7,15 +7,16 @@ BBFILES ?= ""
 
 BBLAYERS ?= " \
   ##OEROOT##/meta \
-  ##OEROOT##/meta-poky \
-  ##OEROOT##/meta-yocto-bsp \
+  ##DIGIBASE##/meta-yocto/meta-poky \
+  ##DIGIBASE##/meta-yocto/meta-yocto-bsp \
+  ##DIGIBASE##/meta-arm/meta-arm \
+  ##DIGIBASE##/meta-arm/meta-arm-toolchain \
   ##DIGIBASE##/meta-openembedded/meta-oe \
   ##DIGIBASE##/meta-openembedded/meta-python \
   ##DIGIBASE##/meta-openembedded/meta-networking \
   ##DIGIBASE##/meta-openembedded/meta-webserver \
   ##DIGIBASE##/meta-swupdate \
   ##DIGIBASE##/meta-freescale \
-  ##DIGIBASE##/meta-fsl-demos \
   ##DIGIBASE##/meta-timesys \
   ##DIGIBASE##/meta-digi/meta-digi-arm \
   ##DIGIBASE##/meta-digi/meta-digi-dey \
