@@ -3,7 +3,7 @@
 #
 #  mkproject.sh
 #
-#  Copyright (C) 2013-2025 by Digi International Inc.
+#  Copyright (C) 2013-2026 by Digi International Inc.
 #  All rights reserved.
 #
 #  This program is free software; you can redistribute it and/or modify it
@@ -37,7 +37,7 @@ if [ "${BASH_SOURCE}" = "${0}" ]; then
 else
 	DEY_INSTALLDIR="%s"
 	cd $(dirname ${BASH_SOURCE})
-	. ${DEY_INSTALLDIR}/sources/poky/oe-init-build-env .
+	. ${DEY_INSTALLDIR}/sources/openembedded-core/oe-init-build-env .
 
 	# Add our own scripts directory to the PATH
 	PATH="$(echo $PATH | sed -e "s,:\?${DEY_INSTALLDIR}/sources/meta-digi/scripts,,g;s,^:,,g")"
@@ -141,7 +141,7 @@ do_license() {
 
 do_mkproject() {
 	export TEMPLATECONF="${TEMPLATECONF:-${MKP_CONFIGPATH}/${MKP_PLATFORM}}"
-	source ${MKP_SCRIPTPATH}/sources/poky/oe-init-build-env .
+	source ${MKP_SCRIPTPATH}/sources/openembedded-core/oe-init-build-env .
 	unset TEMPLATECONF
 
 	# Add our own scripts directory to the PATH
