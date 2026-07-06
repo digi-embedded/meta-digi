@@ -151,6 +151,7 @@ do_image_boot_ubifs[imgsuffix] = "."
 #                               RECOVERY IMAGES                                #
 ################################################################################
 do_image_recovery_vfat[depends] +=  " \
+    ${PN}:do_image_boot_vfat \
     ${RECOVERY_INITRAMFS_IMAGE}:do_image_complete \
 "
 
