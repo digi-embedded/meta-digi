@@ -1,10 +1,10 @@
-# Digi Embedded Yocto (DEY) 5.0
-## Release 5.0-r4
+# Digi Embedded Yocto (DEY) 6.0
+## Release 6.0-r1
 
 This document provides information about Digi Embedded Yocto,
 Digi International's professional embedded Yocto development environment.
 
-Digi Embedded Yocto 5.0 is based on the Yocto Project(TM) 5.0 (Scarthgap) release.
+Digi Embedded Yocto 6.0 is based on the Yocto Project(TM) 6.0 (Wrynose) release.
 
 For a full list of supported features and interfaces please refer to the
 online documentation.
@@ -14,7 +14,6 @@ online documentation.
 The current release has been verified and tested with the following
 OS versions:
 
-* Ubuntu 20.04
 * Ubuntu 22.04
 
 # Supported Platforms
@@ -146,7 +145,7 @@ Software for the following hardware platforms is in production support:
 # Installation
 
 Digi Embedded Yocto is composed of a set of different Yocto layers that work in
-parallel. The layers are specified on a [manifest](https://github.com/digi-embedded/dey-manifest/blob/scarthgap/default.xml) file.
+parallel. The layers are specified on a [manifest](https://github.com/digi-embedded/dey-manifest/blob/wrynose/default.xml) file.
 
 To install, please follow the instructions at the dey-manifest [README](https://github.com/digi-embedded/dey-manifest)
 
@@ -156,137 +155,14 @@ Documentation is available online at https://www.digi.com/resources/documentatio
 
 # Downloads
 
-* Demo images: https://ftp1.digi.com/support/digiembeddedyocto/5.0/r4/images/
-* Software Development Kit (SDK): https://ftp1.digi.com/support/digiembeddedyocto/5.0/r4/sdk/
+* Demo images: https://ftp1.digi.com/support/digiembeddedyocto/6.0/r1/images/
+* Software Development Kit (SDK): https://ftp1.digi.com/support/digiembeddedyocto/6.0/r1/sdk/
 
 # Release Changelog
 
-## 5.0-r4
+## 6.0-r1
 
-* ST-based platforms
-  * Updated BSP
-    * Trusted Firmware ARM v2.10 (based on tag 'v2.10-stm32mp-r3' by ST)
-    * OP-TEE v4.0.0 (based on tag '4.0.0-stm32mp-r3' by ST)
-    * U-Boot v2023.10 (based on tag 'v2023.10-stm32mp-r3' by ST)
-    * Linux kernel v6.6.116 (based on tag 'v6.6-stm32mp-r3' by ST)
-    * Updated X-LINUX-AI software package (based on tag 'v6.2.0' by ST)
-      * Added new face recognition demo
-    * Updated Wifi firmware to 'imx-scarthgap-longma_r1.0' release from Murata
-      * 2FY Wireless chip: v28.10.590.3
-  * Added initial country support to the ConnectCore MP2 World CLM blob file
-  * Fix U-Boot environment encryption support for ConnectCore MP25
-  * Cortex-M4 signing and authentication support for ConnectCore MP15
-  * Encryption support for ConnectCore MP13
-* NXP-based platforms
-  * Added support for ConnectCore 95 SMARC
-  * Updated BSP
-    * Trusted Firmware ARM v2.10 (based on tag 'lf-6.6.52-2.2.2' by NXP)
-    * OP-TEE v4.4.0 (based on tag 'lf-6.6.52-2.2.2' by NXP)
-    * OEI v1.0 (based on tag 'lf-6.6.52-2.2.2' by NXP)
-    * System Manager 2025q3 (based on tag 'lf-6.6.52-2.2.2' by NXP)
-    * U-Boot v2024.04 (based on tag 'lf-6.6.52-2.2.2' by NXP)
-    * Linux kernel v6.6.52 (based on tag 'lf-6.6.52-2.2.2' by NXP)
-    * Updated Wifi firmware to 'imx-scarthgap-longma_r1.0' release from Murata
-      * 2EC Wireless chip: v18.53.546.29
-  * Added WIC support
-  * Added Flutter image support for ConnectCore 95
-* Added Digi Embedded Yocto containers framework through new 'meta-digi-containers' layer
-* Added systemd service to start/mount encrypted folders
-* Added support for customization of boot logos
-* Generation of provisioning QR code in sysinfo
-* Upgrade LVGL version to 9.3
-* TrustFence
-  * Sign installer boot scripts
-  * Improve log messages during artifacts authentication
-* General bug fixing and improvements
-
-## 5.0-r3
-
-* ST-based platforms
-  * Updated BSP
-    * Trusted Firmware ARM v2.10 (based on tag 'v2.10-stm32mp-r2' by ST)
-    * OP-TEE v4.0.0 (based on tag '4.0.0-stm32mp-r2' by ST)
-    * U-Boot v2023.10 (based on tag 'v2023.10-stm32mp-r2' by ST)
-    * Linux kernel v6.6.78 (based on tag 'v6.6-stm32mp-r2' by ST)
-    * Updated X-LINUX-AI software package (based on tag 'v6.1.1' by ST)
-  * Complete TrustFence support for ConnectCore MP25
-  * Added support to sign/encrypt RPROC firmware for ConnectCore MP25
-  * Added VREFBUF internal voltage reference for ADC on ConnectCore MP25
-* NXP-based platforms
-  * Added support for ConnectCore 6/6N and ConnectCore 6 Plus
-  * Added support for ConnectCore 95 (beta)
-  * Updated BSP
-    * Trusted Firmware ARM v2.10 (based on tag 'lf-6.6.52-2.2.1' by NXP)
-    * OP-TEE v4.4.0 (based on tag 'lf-6.6.52-2.2.1' by NXP)
-    * OEI v1.0 (based on tag 'lf-6.6.52-2.2.1' by NXP)
-    * System Manager 2025q2 (based on tag 'lf-6.6.52-2.2.1' by NXP)
-    * U-Boot v2024.04 (based on tag 'lf-6.6.52-2.2.1' by NXP)
-    * Linux kernel v6.6.52 (based on tag 'lf-6.6.52-2.2.1' by NXP)
-  * Added 'dey-image-chromium' image recipe for ConnectCore 95
-  * Added WIC templates for sdcard image generation
-
-## 5.0-r2
-
-* ST-based platforms
-  * Added support to ConnectCore MP13
-  * Added support to ConnectCore MP15
-  * Updated BSP
-    * Trusted Firmware ARM v2.8 (based on tag 'v2.10-stm32mp-r1.2' by ST)
-    * OP-TEE v4.0.0 (based on tag '4.0.0-stm32mp-r1.2' by ST)
-    * U-Boot v2023.10 (based on tag 'v2023.10-stm32mp-r1.2' by ST)
-    * Updated X-LINUX-AI software package (based on tag 'v6.0.1' by ST)
-    * Updated Wifi driver (based on 'v6.1.110-2025_0602' release from Cypress)
-    * Updated Wifi firmware to 'imx-scarthgap-jaculus_r1.1' release from Murata
-      * 2FY Wireless chip: v28.10.387.16
-      * 2AE Wireless chip: v13.10.246.356
-  * Added initial TrustFence support for ConnectCore MP2
-  * Added Qt 6.8.4 support for ConnectCore MP1 platforms
-  * Added support to new countries on ConnectCore MP1 World CLM blob file
-  * Added real-time support
-* NXP-based platforms
-  * Added support to ConnectCore 8M Mini
-  * Added support to ConnectCore 8M Nano
-  * Added real-time support
-  * Updated i.MX GStreamer stack to 1.24.7.imx
-  * Applied certified power limits on ConnectCore 93 and 91
-* TrustFence
-   * Added support to install signed/encrypted images from uuu install script
-* Added support to Flutter framework
-  * Added new image recipe for Flutter graphical applications
-* Removed Crank framework support
-* Added UBI health monitor service (for NAND-based SOMs)
-* BTRFS filesystem support for LXC incremental snapshots
-* Created installer ZIP by default, and not *.sdcard image
-* Enabled SSL/TLS support on vsftpd daemon by default
-* General bug fixing and improvements
-
-## 5.0-r1
-
-* Release based on [Yocto 5.0 (Scarthgap)](https://www.yoctoproject.org/software-overview/downloads) including:
-  * New toolchain based on GLIBC-2.39
-  * Updated bluez5 to v5.72
-  * Updated busybox to v1.36.1
-  * Updated NetworkManager to v1.46.0
-  * Updated gstreamer1.0 to v1.22.12
-  * Updated OpenSSL to v3.2.3
-  * Package upgrades and security fixes
-* ST-based platforms
-  * Added support to ConnectCore MP25
-  * Updated BSP
-    * Updated Trusted Firmware ARM v2.10 (based on tag 'v2.10-stm32mp-r1' by ST)
-    * Updated OP-TEE v4.0.0 (based on tag '4.0.0-stm32mp-r1' by ST)
-    * Updated U-Boot v2023.10 (based on tag 'v2023.10-stm32mp-r1' by ST)
-    * Updated Linux kernel v6.6.48 (based on tag 'v6.6-stm32mp-r1.1' by ST)
-    * Updated Wifi driver (based on 'v6.1.97-2024_1115' release from Cypress)
-    * Updated Wifi firmware to 'imx-scarthgap-jaculus_r1.0' release from Murata
-* NXP-based platforms
-  * Added support to ConnectCore 6UL
-  * Added support to ConnectCore 8X
-  * Added support to ConnectCore 91
-  * Added support to ConnectCore 93
-  * Updated BSP
-    * Updated U-Boot v2024.04 (based on tag 'lf-6.6.52-2.2.0' by NXP)
-    * Updated Linux kernel v6.6.52 (based on tag 'lf-6.6.52-2.2.0' by NXP)
+## TODO
 
 
 # Known Issues and Limitations
