@@ -37,6 +37,7 @@ RDEPENDS:${PN} = "\
     base-files \
     base-passwd \
     bootcount \
+    ${@bb.utils.contains('STORAGE_MEDIA', 'mmc', 'emmc-info mmc-utils', '', d)} \
     connectcore-demo-example \
     ${CCCS_PKGS} \
     dualboot \
