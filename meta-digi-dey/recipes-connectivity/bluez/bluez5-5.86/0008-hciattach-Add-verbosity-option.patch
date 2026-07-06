@@ -9,19 +9,19 @@ Upstream-Status: Inappropriate [DEY specific]
 Signed-off-by: Alex Gonzalez <alex.gonzalez@digi.com>
 Signed-off-by: Jose Diaz de Grenu <Jose.DiazdeGrenu@digi.com>
 ---
- lib/bluetooth.h        |   3 +
- tools/hciattach.c      |  13 ++-
- tools/hciattach_rome.c | 244 ++++++++++++++++++++---------------------
+ lib/bluetooth/bluetooth.h |   3 +
+ tools/hciattach.c         |  13 +-
+ tools/hciattach_rome.c    | 244 +++++++++++++++++++-------------------
  3 files changed, 132 insertions(+), 128 deletions(-)
 
-diff --git a/lib/bluetooth.h b/lib/bluetooth.h
-index af5fbcfbc3df..609eee3f0356 100644
---- a/lib/bluetooth.h
-+++ b/lib/bluetooth.h
-@@ -207,6 +207,9 @@ enum {
- 
- #define BT_ISO_BASE		20
- 
+diff --git a/lib/bluetooth/bluetooth.h b/lib/bluetooth/bluetooth.h
+index f9f22c3f7..160993806 100644
+--- a/lib/bluetooth/bluetooth.h
++++ b/lib/bluetooth/bluetooth.h
+@@ -257,6 +257,9 @@ enum {
+
+ #define BT_SCM_PKT_SEQNUM	0x05
+
 +extern int verbose_on;
 +#define hciprintf(fd, arg...) if (verbose_on) { fprintf(fd, ##arg);} else { do {} while (0);}
 +
@@ -29,37 +29,37 @@ index af5fbcfbc3df..609eee3f0356 100644
  #if __BYTE_ORDER == __LITTLE_ENDIAN
  #define htobs(d)  (d)
 diff --git a/tools/hciattach.c b/tools/hciattach.c
-index cdef3e206931..f5ee540c58f3 100644
+index 92dcd3cf4..6a78cac09 100644
 --- a/tools/hciattach.c
 +++ b/tools/hciattach.c
-@@ -38,6 +38,8 @@
- 
+@@ -39,6 +39,8 @@
+
  #include "hciattach.h"
- 
+
 +int verbose_on = 0;
 +
  struct uart_t {
  	char *type;
  	int  m_id;
-@@ -113,8 +115,6 @@ int read_hci_event(int fd, unsigned char* buf, int size)
+@@ -114,8 +116,6 @@ int read_hci_event(int fd, unsigned char* buf, int size)
  		fprintf(stderr, "%s: Timing out on select for 3 secs.\n", __FUNCTION__);
  		return -1;
  	}
 -	else
 -		fprintf(stderr, "%s: Data(HCI-CMD-COMP-EVENT) available in TTY Serial buffer\n", __FUNCTION__);
- 
+
  	/* The first byte identifies the packet type. For HCI event packets, it
  	 * should be 0x04, so we read until we get to the 0x04. */
-@@ -273,7 +273,7 @@ static int ath3k_pm(int fd, struct uart_t *u, struct termios *ti)
- 
+@@ -274,7 +274,7 @@ static int ath3k_pm(int fd, struct uart_t *u, struct termios *ti)
+
  static int qca(int fd, struct uart_t *u, struct termios *ti)
  {
 -        fprintf(stderr,"qca, bdaddr %s\n", u->bdaddr ? u->bdaddr : "Default");
 +        fprintf(stderr,"qca, bdaddr %s, verbose %d\n", u->bdaddr ? u->bdaddr : "Default", verbose_on);
          return qca_soc_init(fd, u->speed, u->bdaddr, ti);
  }
- 
-@@ -1246,7 +1246,7 @@ static void usage(void)
+
+@@ -1247,7 +1247,7 @@ static void usage(void)
  {
  	printf("hciattach - HCI UART driver initialization utility\n");
  	printf("Usage:\n");
@@ -68,19 +68,19 @@ index cdef3e206931..f5ee540c58f3 100644
  			" <tty> <type | id> [speed] [flow|noflow]"
  			" [sleep|nosleep] [bdaddr]\n");
  	printf("\thciattach -l\n");
-@@ -1269,7 +1269,7 @@ int main(int argc, char *argv[])
+@@ -1270,7 +1270,7 @@ int main(int argc, char *argv[])
  	printpid = 0;
  	raw = 0;
- 
+
 -	while ((opt=getopt(argc, argv, "bnpt:s:lrf:")) != EOF) {
 +	while ((opt=getopt(argc, argv, "bnpt:s:lrf:v")) != EOF) {
  		switch(opt) {
  		case 'b':
  			send_break = 1;
-@@ -1307,6 +1307,9 @@ int main(int argc, char *argv[])
+@@ -1308,6 +1308,9 @@ int main(int argc, char *argv[])
  			fprintf(stderr, "Line_disp val : %d\n", line_disp);
  			break;
- 
+
 +		case 'v':
 +			verbose_on = 1;
 +			break;
@@ -88,7 +88,7 @@ index cdef3e206931..f5ee540c58f3 100644
  			usage();
  			exit(1);
 diff --git a/tools/hciattach_rome.c b/tools/hciattach_rome.c
-index 03727d7935da..9f8e946235be 100644
+index 03727d793..9f8e94623 100644
 --- a/tools/hciattach_rome.c
 +++ b/tools/hciattach_rome.c
 @@ -139,7 +139,7 @@ unsigned char userial_to_tcio_baud(unsigned char cfg_baud, unsigned int *baud)
@@ -97,7 +97,7 @@ index 03727d7935da..9f8e946235be 100644
      unsigned int tcio_baud;
 -    fprintf(stderr, "## userial_vendor_set_baud: %d\n", userial_baud);
 +    hciprintf(stderr, "## userial_vendor_set_baud: %d\n", userial_baud);
- 
+
      if (tcgetattr(vnd_userial.fd, &vnd_userial.termios) < 0) {
              perror("Can't get port settings");
 @@ -201,7 +201,7 @@ int userial_vendor_ioctl(int fd, userial_vendor_ioctl_op_t op, int *p_data)
@@ -107,11 +107,11 @@ index 03727d7935da..9f8e946235be 100644
 -            fprintf(stderr, "## userial_vendor_ioctl: UART Flow On\n ");
 +            hciprintf(stderr, "## userial_vendor_ioctl: UART Flow On\n ");
              ti.c_cflag |= CRTSCTS;
- 
+
              if (err = tcsetattr(fd, TCSANOW, &ti) < 0) {
 @@ -212,7 +212,7 @@ int userial_vendor_ioctl(int fd, userial_vendor_ioctl_op_t op, int *p_data)
              break;
- 
+
          case USERIAL_OP_FLOW_OFF:
 -            fprintf(stderr, "## userial_vendor_ioctl: UART Flow Off\n ");
 +            hciprintf(stderr, "## userial_vendor_ioctl: UART Flow Off\n ");
@@ -121,7 +121,7 @@ index 03727d7935da..9f8e946235be 100644
 @@ -233,51 +233,51 @@ int get_vs_hci_event(unsigned char *rsp)
      int err = 0, soc_id =0;
      unsigned char paramlen = 0;
- 
+
 -    if( (rsp[EVENTCODE_OFFSET] == VSEVENT_CODE) || (rsp[EVENTCODE_OFFSET] == EVT_CMD_COMPLETE))
 -        fprintf(stderr, "%s: Received HCI-Vendor Specific event\n", __FUNCTION__);
 -    else {
@@ -132,7 +132,7 @@ index 03727d7935da..9f8e946235be 100644
          err = -EIO;
          goto failed;
      }
- 
+
 -    fprintf(stderr, "%s: Parameter Length: 0x%x\n", __FUNCTION__, paramlen = rsp[EVT_PLEN]);
 -    fprintf(stderr, "%s: Command response: 0x%x\n", __FUNCTION__, rsp[CMD_RSP_OFFSET]);
 -    fprintf(stderr, "%s: Response type   : 0x%x\n", __FUNCTION__, rsp[RSP_TYPE_OFFSET]);
@@ -140,7 +140,7 @@ index 03727d7935da..9f8e946235be 100644
 +    hciprintf(stderr, "%s: Parameter Length: 0x%x\n", __FUNCTION__, paramlen);
 +    hciprintf(stderr, "%s: Command response: 0x%x\n", __FUNCTION__, rsp[CMD_RSP_OFFSET]);
 +    hciprintf(stderr, "%s: Response type   : 0x%x\n", __FUNCTION__, rsp[RSP_TYPE_OFFSET]);
- 
+
      /* Check the status of the operation */
      switch ( rsp[CMD_RSP_OFFSET] )
      {
@@ -158,14 +158,14 @@ index 03727d7935da..9f8e946235be 100644
                                          rsp[PATCH_PROD_ID_OFFSET+2] << 16 |
                                          rsp[PATCH_PROD_ID_OFFSET+1] << 8 |
                                          rsp[PATCH_PROD_ID_OFFSET]  ));
- 
+
                  /* Patch Version indicates FW patch version */
 -                fprintf(stderr, "\t Current Patch Version\t\t: 0x%04x\n",
 -                    (unsigned short)(rsp[PATCH_PATCH_VER_OFFSET + 1] << 8 |
 +                hciprintf(stderr, "\t Current Patch Version\t\t: 0x%04x\n",
 +                        (unsigned short)(rsp[PATCH_PATCH_VER_OFFSET + 1] << 8 |
                                              rsp[PATCH_PATCH_VER_OFFSET] ));
- 
+
                  /* ROM Build Version indicates ROM build version like 1.0/1.1/2.0 */
 -                fprintf(stderr, "\t Current ROM Build Version\t: 0x%04x\n", rome_ver =
 -                    (int)(rsp[PATCH_ROM_BUILD_VER_OFFSET + 1] << 8 |
@@ -173,7 +173,7 @@ index 03727d7935da..9f8e946235be 100644
 +                rome_ver = (int)(rsp[PATCH_ROM_BUILD_VER_OFFSET + 1] << 8 |
 +                                 rsp[PATCH_ROM_BUILD_VER_OFFSET] );
 +                hciprintf(stderr, "\t Current ROM Build Version\t: 0x%04x\n", rome_ver);
- 
+
                  /* In case rome 1.0/1.1, there is no SOC ID version available */
 -                if (paramlen - 10)
 -                {
@@ -189,7 +189,7 @@ index 03727d7935da..9f8e946235be 100644
 +                                            rsp[PATCH_SOC_VER_OFFSET]);
 +                    hciprintf(stderr, "\t Current SOC Version\t\t: 0x%08x\n", soc_id);
                  }
- 
+
                  /* Rome Chipset Version can be decided by Patch version and SOC version,
 @@ -290,7 +290,7 @@ int get_vs_hci_event(unsigned char *rsp)
                  switch (err = rsp[CMD_STATUS_OFFSET])
@@ -202,7 +202,7 @@ index 03727d7935da..9f8e946235be 100644
                          fprintf(stderr, "%s: Invalid patch length argument passed for EDL PATCH "
 @@ -318,7 +318,7 @@ int get_vs_hci_event(unsigned char *rsp)
          break;
- 
+
          case NVM_ACCESS_CODE:
 -            fprintf(stderr, "%s: NVM Access Code!!!\n", __FUNCTION__);
 +            hciprintf(stderr, "%s: NVM Access Code!!!\n", __FUNCTION__);
@@ -216,21 +216,21 @@ index 03727d7935da..9f8e946235be 100644
 -        fprintf(stderr, "%s: HCI-VS-EVENT available in TTY Serial buffer\n",
 +        hciprintf(stderr, "%s: HCI-VS-EVENT available in TTY Serial buffer\n",
              __FUNCTION__);
- 
+
      return 1;
 @@ -381,7 +381,7 @@ int read_vs_hci_event(int fd, unsigned char* buf, int size)
          return -1;
      }
- 
+
 -    fprintf(stderr, "%s: Wait for HCI-Vendor Specfic Event from SOC\n",
 +    hciprintf(stderr, "%s: Wait for HCI-Vendor Specfic Event from SOC\n",
          __FUNCTION__);
- 
+
      /* Check whether data is available in TTY buffer before calling read() */
 @@ -425,7 +425,7 @@ int read_vs_hci_event(int fd, unsigned char* buf, int size)
      }
      count++;
- 
+
 -    fprintf(stderr, "%s: Wait for HCI-Vendor Specfic Event from SOC, buf[0] - 0x%x\n", __FUNCTION__, buf[0]);
 +    hciprintf(stderr, "%s: Wait for HCI-Vendor Specfic Event from SOC, buf[0] - 0x%x\n", __FUNCTION__, buf[0]);
      /* The next two bytes are the event code and parameter total length. */
@@ -239,7 +239,7 @@ index 03727d7935da..9f8e946235be 100644
 @@ -436,7 +436,7 @@ int read_vs_hci_event(int fd, unsigned char* buf, int size)
              count += r;
      }
- 
+
 -    fprintf(stderr, "%s: Wait for HCI-Vendor Specfic Event from SOC, buf[1] - 0x%x\n", __FUNCTION__, buf[1]);
 +    hciprintf(stderr, "%s: Wait for HCI-Vendor Specfic Event from SOC, buf[1] - 0x%x\n", __FUNCTION__, buf[1]);
      /* Now we read the parameters. */
@@ -248,12 +248,12 @@ index 03727d7935da..9f8e946235be 100644
 @@ -454,7 +454,7 @@ int read_vs_hci_event(int fd, unsigned char* buf, int size)
      if(get_vs_hci_event(buf) != HCI_CMD_SUCCESS)
          return -1;
- 
+
 -    fprintf(stderr, "%s: Wait for HCI-Vendor Specfic Event from SOC, count - 0x%x\n", __FUNCTION__, count);
 +    hciprintf(stderr, "%s: Wait for HCI-Vendor Specfic Event from SOC, count - 0x%x\n", __FUNCTION__, count);
      return count;
  }
- 
+
 @@ -477,7 +477,7 @@ int hci_send_vs_cmd(int fd, unsigned char *cmd, unsigned char *rsp, int size)
              fprintf(stderr, "%s: Failed to get HCI-VS Event from SOC\n", __FUNCTION__);
              goto failed;
@@ -261,7 +261,7 @@ index 03727d7935da..9f8e946235be 100644
 -        fprintf(stderr, "%s: Received HCI-Vendor Specific Event from SOC\n", __FUNCTION__);
 +        hciprintf(stderr, "%s: Received HCI-Vendor Specific Event from SOC\n", __FUNCTION__);
      }
- 
+
  failed:
 @@ -507,8 +507,8 @@ void frame_hci_cmd_pkt(
          case EDL_PATCH_SET_REQ_CMD:
@@ -277,7 +277,7 @@ index 03727d7935da..9f8e946235be 100644
 @@ -522,36 +522,36 @@ void frame_hci_cmd_pkt(
              cmd[9]  = EXTRACT_BYTE(p_base_addr, 3);
              memcpy(&cmd[10], (pdata_buffer + offset), size);
- 
+
 -            fprintf(stderr, "%s: Sending EDL_PATCH_DLD_REQ_CMD: size: %d bytes\n",
 +            hciprintf(stderr, "%s: Sending EDL_PATCH_DLD_REQ_CMD: size: %d bytes\n",
                  __FUNCTION__, size);
@@ -316,7 +316,7 @@ index 03727d7935da..9f8e946235be 100644
 +            hciprintf(stderr, "%s: Sending EDL_PATCH_TLV_REQ_CMD\n", __FUNCTION__);
              /* Parameter Total Length */
              cmd[3] = size +2;
- 
+
              /* TLV Segment Length */
              cmd[5] = size;
 -            fprintf(stderr, "HCI-CMD %d:\t0x%x \t0x%x \t0x%x \t0x%x \t0x%x \t0x%x\n",
@@ -329,7 +329,7 @@ index 03727d7935da..9f8e946235be 100644
 @@ -601,14 +601,13 @@ void rome_extract_patch_header_info(unsigned char *buf)
          rampatch_patch_info.patch_ctrl |=
              (LSH(buf[index + P_CONTROL_OFFSET], (index * 8)));
- 
+
 -    fprintf(stderr, "PATCH_ID\t : 0x%x\n", rampatch_patch_info.patch_id);
 -    fprintf(stderr, "ROM_VERSION\t : 0x%x\n", rampatch_patch_info.patch_ver.rom_version);
 -    fprintf(stderr, "BUILD_VERSION\t : 0x%x\n", rampatch_patch_info.patch_ver.build_version);
@@ -346,7 +346,7 @@ index 03727d7935da..9f8e946235be 100644
 +    hciprintf(stderr, "PATCH_CONTROL\t : 0x%x\n", rampatch_patch_info.patch_ctrl);
 +    hciprintf(stderr, "PATCH_BASE_ADDR\t : 0x%x\n", rampatch_patch_info.patch_base_addr);
  }
- 
+
  int rome_edl_set_patch_request(int fd)
 @@ -636,7 +635,7 @@ int rome_edl_set_patch_request(int fd)
          fprintf(stderr, "%s: Failed to set patch info on Controller\n", __FUNCTION__);
@@ -358,14 +358,14 @@ index 03727d7935da..9f8e946235be 100644
      return err;
  }
 @@ -651,7 +650,7 @@ int rome_edl_patch_download_request(int fd)
- 
+
      no_of_patch_segment = (rampatch_patch_info.patch_length /
          MAX_DATA_PER_SEGMENT);
 -    fprintf(stderr, "%s: %d patch segments to be d'loaded from patch base addr: 0x%x\n",
 +    hciprintf(stderr, "%s: %d patch segments to be d'loaded from patch base addr: 0x%x\n",
          __FUNCTION__, no_of_patch_segment,
      rampatch_patch_info.patch_base_addr);
- 
+
 @@ -663,8 +662,7 @@ int rome_edl_patch_download_request(int fd)
      * segments with a max. size of 239 bytes
      */
@@ -373,7 +373,7 @@ index 03727d7935da..9f8e946235be 100644
 -
 -        fprintf(stderr, "%s: Downloading patch segment: %d\n", __FUNCTION__, index);
 +        hciprintf(stderr, "%s: Downloading patch segment: %d\n", __FUNCTION__, index);
- 
+
          /* Frame the HCI CMD PKT to be sent to Controller*/
          frame_hci_cmd_pkt(cmd, EDL_PATCH_DLD_REQ_CMD, p_base_addr,
 @@ -690,8 +688,9 @@ int rome_edl_patch_download_request(int fd)
@@ -386,22 +386,22 @@ index 03727d7935da..9f8e946235be 100644
 +        hciprintf(stderr, "%s: Successfully downloaded patch segment: %d\n",
 +            __FUNCTION__, index);
      }
- 
+
      /* Check if any pending patch data to be sent */
 @@ -725,8 +724,8 @@ int rome_edl_patch_download_request(int fd)
              goto error;
          }
- 
+
 -        fprintf(stderr, "%s: Successfully downloaded patch segment: %d\n",
 -        __FUNCTION__, index);
 +        hciprintf(stderr, "%s: Successfully downloaded patch segment: %d\n",
 +            __FUNCTION__, index);
      }
- 
+
  error:
 @@ -740,7 +739,7 @@ static int rome_download_rampatch(int fd)
      fprintf(stderr, "%s:\n", __FUNCTION__);
- 
+
      /* Get handle to the RAMPATCH binary file */
 -    fprintf(stderr, "%s: Getting handle to the RAMPATCH binary file from %s\n", __FUNCTION__, ROME_FW_PATH);
 +    hciprintf(stderr, "%s: Getting handle to the RAMPATCH binary file from %s\n", __FUNCTION__, ROME_FW_PATH);
@@ -410,7 +410,7 @@ index 03727d7935da..9f8e946235be 100644
          fprintf(stderr, "%s: Failed to get handle to the RAMPATCH bin file!\n",
 @@ -749,7 +748,7 @@ static int rome_download_rampatch(int fd)
      }
- 
+
      /* Allocate memory for the patch headder info */
 -    fprintf(stderr, "%s: Allocating memory for the patch header\n", __FUNCTION__);
 +    hciprintf(stderr, "%s: Allocating memory for the patch header\n", __FUNCTION__);
@@ -419,7 +419,7 @@ index 03727d7935da..9f8e946235be 100644
          fprintf(stderr, "%s: Failed to allocate memory for patch header\n",
 @@ -760,7 +759,7 @@ static int rome_download_rampatch(int fd)
          phdr_buffer[index] = 0x0;
- 
+
      /* Read 28 bytes of patch header information */
 -    fprintf(stderr, "%s: Reading patch header info\n", __FUNCTION__);
 +    hciprintf(stderr, "%s: Reading patch header info\n", __FUNCTION__);
@@ -428,16 +428,16 @@ index 03727d7935da..9f8e946235be 100644
          c = fgetc (file);
 @@ -768,7 +767,7 @@ static int rome_download_rampatch(int fd)
      } while (index != PATCH_HDR_LEN);
- 
+
      /* Save the patch header info into local structure */
 -    fprintf(stderr, "%s: Saving patch hdr. info\n", __FUNCTION__);
 +    hciprintf(stderr, "%s: Saving patch hdr. info\n", __FUNCTION__);
      rome_extract_patch_header_info((unsigned char *)phdr_buffer);
- 
+
      /* Set the patch header info onto the Controller */
 @@ -779,7 +778,7 @@ static int rome_download_rampatch(int fd)
      }
- 
+
      /* Allocate memory for the patch payload */
 -    fprintf(stderr, "%s: Allocating memory for patch payload\n", __FUNCTION__);
 +    hciprintf(stderr, "%s: Allocating memory for patch payload\n", __FUNCTION__);
@@ -446,7 +446,7 @@ index 03727d7935da..9f8e946235be 100644
      if (pdata_buffer == NULL) {
 @@ -791,7 +790,7 @@ static int rome_download_rampatch(int fd)
          pdata_buffer[index] = 0x0;
- 
+
      /* Read the patch data from Rampatch binary image */
 -    fprintf(stderr, "%s: Reading patch payload from RAMPATCH file\n", __FUNCTION__);
 +    hciprintf(stderr, "%s: Reading patch payload from RAMPATCH file\n", __FUNCTION__);
@@ -456,7 +456,7 @@ index 03727d7935da..9f8e946235be 100644
 @@ -924,7 +923,7 @@ int rome_get_tlv_file(char *file_path, unsigned char * bdaddr)
      unsigned char *nvm_byte_ptr;
      int pcm_value, ibs_value;
- 
+
 -    fprintf(stderr, "File Open (%s)\n", file_path);
 +    hciprintf(stderr, "File Open (%s)\n", file_path);
      pFile = fopen ( file_path , "r" );
@@ -464,7 +464,7 @@ index 03727d7935da..9f8e946235be 100644
          fprintf(stderr, "%s File Open Fail\n", file_path);
 @@ -967,30 +966,30 @@ int rome_get_tlv_file(char *file_path, unsigned char * bdaddr)
      gtlv_dwndcfg = ptlv_header->tlv.patch.dwnd_cfg;
- 
+
      if(ptlv_header->tlv_type == TLV_TYPE_PATCH){
 -        fprintf(stderr, "====================================================\n");
 -        fprintf(stderr, "TLV Type\t\t\t : 0x%x\n", ptlv_header->tlv_type);
@@ -513,7 +513,7 @@ index 03727d7935da..9f8e946235be 100644
 +        hciprintf(stderr, "====================================================\n");
 +        hciprintf(stderr, "TLV Type\t\t\t : 0x%x\n", ptlv_header->tlv_type);
 +        hciprintf(stderr, "Length\t\t\t : %d bytes\n",  nvm_length);
- 
+
          if(nvm_length <= 0)
              return readSize;
 @@ -998,11 +997,11 @@ int rome_get_tlv_file(char *file_path, unsigned char * bdaddr)
@@ -536,47 +536,47 @@ index 03727d7935da..9f8e946235be 100644
 @@ -1058,7 +1057,7 @@ int rome_get_tlv_file(char *file_path, unsigned char * bdaddr)
                  snprintf((char *) data_buf, PRINT_BUF_SIZE, "%s%.02x ",
                      (char *)data_buf, *(nvm_byte_ptr + i));
- 
+
 -            fprintf(stderr, "TAG Data\t\t\t : %s\n", data_buf);
 +            hciprintf(stderr, "TAG Data\t\t\t : %s\n", data_buf);
- 
+
              /* Clear buffer */
              memset(data_buf, 0x0, PRINT_BUF_SIZE);
 @@ -1068,7 +1067,7 @@ int rome_get_tlv_file(char *file_path, unsigned char * bdaddr)
              nvm_byte_ptr +=nvm_ptr->tag_len;
          }
- 
+
 -        fprintf(stderr, "====================================================\n");
 +        hciprintf(stderr, "====================================================\n");
- 
+
      } else {
          fprintf(stderr, "TLV Header type is unknown (%d) \n", ptlv_header->tlv_type);
 @@ -1083,7 +1082,7 @@ int rome_tlv_dnld_segment(int fd, int index, int seg_size, unsigned char wait_cc
      unsigned char cmd[HCI_MAX_CMD_SIZE];
      unsigned char rsp[HCI_MAX_EVENT_SIZE];
- 
+
 -    fprintf(stderr, "%s: Downloading TLV Patch segment no.%d, size:%d wait_cc_evt = 0x%x\n", __FUNCTION__, index, seg_size, wait_cc_evt);
 +    hciprintf(stderr, "%s: Downloading TLV Patch segment no.%d, size:%d wait_cc_evt = 0x%x\n", __FUNCTION__, index, seg_size, wait_cc_evt);
- 
+
      /* Frame the HCI CMD PKT to be sent to Controller*/
      frame_hci_cmd_pkt(cmd, EDL_PATCH_TLV_REQ_CMD, 0, index, seg_size);
 @@ -1109,7 +1108,7 @@ int rome_tlv_dnld_segment(int fd, int index, int seg_size, unsigned char wait_cc
          }
      }
- 
+
 -    fprintf(stderr, "%s: Successfully downloaded patch segment: %d\n", __FUNCTION__, index);
 +    hciprintf(stderr, "%s: Successfully downloaded patch segment: %d\n", __FUNCTION__, index);
      return err;
  }
- 
+
 @@ -1123,7 +1122,7 @@ int rome_tlv_dnld_req(int fd, int tlv_size)
      remain_size = (tlv_size < MAX_SIZE_PER_TLV_SEGMENT)?\
          tlv_size: (tlv_size%MAX_SIZE_PER_TLV_SEGMENT);
- 
+
 -    fprintf(stderr, "%s: TLV size: %d, Total Seg num: %d, remain size: %d\n",
 +    hciprintf(stderr, "%s: TLV size: %d, Total Seg num: %d, remain size: %d\n",
          __FUNCTION__,tlv_size, total_segment, remain_size);
- 
+
      if (gTlv_type == TLV_TYPE_PATCH) {
 @@ -1137,12 +1136,12 @@ int rome_tlv_dnld_req(int fd, int tlv_size)
             case ROME_SKIP_EVT_NONE:
@@ -596,10 +596,10 @@ index 03727d7935da..9f8e946235be 100644
 @@ -1479,14 +1478,14 @@ int rome_1_0_nvm_tag_dnld(int fd)
      };
  #endif
- 
+
 -    fprintf(stderr, "%s: Start sending NVM Tags (ver: 0x%x)\n", __FUNCTION__, (unsigned int) NVM_VERSION);
 +    hciprintf(stderr, "%s: Start sending NVM Tags (ver: 0x%x)\n", __FUNCTION__, (unsigned int) NVM_VERSION);
- 
+
      for (i=0; (i < MAX_TAG_CMD) && (cmds[i][0] != TAG_END); i++)
      {
          /* Write BD Address */
@@ -612,7 +612,7 @@ index 03727d7935da..9f8e946235be 100644
                  cmds[i][TAG_BDADDR_OFFSET + 4], cmds[i][TAG_BDADDR_OFFSET + 5]);
 @@ -1598,7 +1597,7 @@ int rome_set_baudrate_req(int fd, int local_baud_rate,
      flow_control(fd, MSM_DISABLE_FLOW_CTRL);
- 
+
      /* Send the HCI command packet to UART for transmission */
 -    fprintf(stderr, "%s: HCI CMD: 0x%x 0x%x 0x%x 0x%x 0x%x\n", __FUNCTION__, cmd[0], cmd[1], cmd[2], cmd[3],cmd[4]) ;
 +    hciprintf(stderr, "%s: HCI CMD: 0x%x 0x%x 0x%x 0x%x 0x%x\n", __FUNCTION__, cmd[0], cmd[1], cmd[2], cmd[3],cmd[4]) ;
@@ -622,10 +622,10 @@ index 03727d7935da..9f8e946235be 100644
 @@ -1616,7 +1615,7 @@ int rome_set_baudrate_req(int fd, int local_baud_rate,
              goto error;
      }
- 
+
 -    fprintf(stderr, "%s: Received HCI-Vendor Specific Event from SOC\n", __FUNCTION__);
 +    hciprintf(stderr, "%s: Received HCI-Vendor Specific Event from SOC\n", __FUNCTION__);
- 
+
      /* Wait for command complete event */
      err = read_hci_event(fd, rsp, HCI_MAX_EVENT_SIZE);
 @@ -1624,7 +1623,6 @@ int rome_set_baudrate_req(int fd, int local_baud_rate,
@@ -635,19 +635,19 @@ index 03727d7935da..9f8e946235be 100644
 -        fprintf(stderr, "%s\n", __FUNCTION__);
  error:
      return err;
- 
+
 @@ -1639,7 +1637,7 @@ int rome_hci_reset_req(int fd, char baud, int hwfc)
      hci_command_hdr *cmd_hdr;
      int flags;
- 
+
 -    fprintf(stderr, "%s: HCI RESET \n", __FUNCTION__);
 +    hciprintf(stderr, "%s: HCI RESET \n", __FUNCTION__);
- 
+
      memset(cmd, 0x0, HCI_MAX_CMD_SIZE);
- 
+
 @@ -1656,7 +1654,7 @@ int rome_hci_reset_req(int fd, char baud, int hwfc)
          flow_control(fd, MSM_DISABLE_FLOW_CTRL);
- 
+
      /* Send the HCI command packet to UART for transmission */
 -    fprintf(stderr, "%s: HCI CMD: 0x%x 0x%x 0x%x 0x%x\n", __FUNCTION__, cmd[0], cmd[1], cmd[2], cmd[3]);
 +    hciprintf(stderr, "%s: HCI CMD: 0x%x 0x%x 0x%x 0x%x\n", __FUNCTION__, cmd[0], cmd[1], cmd[2], cmd[3]);
@@ -657,10 +657,10 @@ index 03727d7935da..9f8e946235be 100644
 @@ -1768,28 +1766,28 @@ int qca_soc_init(int fd, int speed, char *bdaddr , struct termios * ti)
          goto error;
      }
- 
+
 -    fprintf(stderr, "%s: Rome Version (0x%08x)\n", __FUNCTION__, rome_ver);
 +    hciprintf(stderr, "%s: Rome Version (0x%08x)\n", __FUNCTION__, rome_ver);
- 
+
      switch (rome_ver){
          case ROME_VER_1_0:
              {
@@ -674,7 +674,7 @@ index 03727d7935da..9f8e946235be 100644
                  }
 -                fprintf(stderr, "%s: DOWNLOAD RAMPTACH complete\n", __FUNCTION__);
 +                hciprintf(stderr, "%s: DOWNLOAD RAMPTACH complete\n", __FUNCTION__);
- 
+
                  /* Attach the RAMPATCH */
 -                fprintf(stderr, "%s: Attaching the patches\n", __FUNCTION__);
 +                hciprintf(stderr, "%s: Attaching the patches\n", __FUNCTION__);
@@ -685,12 +685,12 @@ index 03727d7935da..9f8e946235be 100644
                  }
 -                fprintf(stderr, "%s: ATTACH RAMPTACH complete\n", __FUNCTION__);
 +                hciprintf(stderr, "%s: ATTACH RAMPTACH complete\n", __FUNCTION__);
- 
+
                  /* Send Reset */
                  size = (HCI_CMD_IND + HCI_COMMAND_HDR_SIZE + EDL_PATCH_CMD_LEN);
 @@ -1800,7 +1798,7 @@ int qca_soc_init(int fd, int speed, char *bdaddr , struct termios * ti)
                  }
- 
+
                  /* NVM download */
 -                fprintf(stderr, "%s: Downloading NVM\n", __FUNCTION__);
 +                hciprintf(stderr, "%s: Downloading NVM\n", __FUNCTION__);
@@ -700,7 +700,7 @@ index 03727d7935da..9f8e946235be 100644
 @@ -1817,7 +1815,7 @@ int qca_soc_init(int fd, int speed, char *bdaddr , struct termios * ti)
                      }
                  }
- 
+
 -                fprintf(stderr, "HCI Reset is done\n");
 +                hciprintf(stderr, "HCI Reset is done\n");
              }
@@ -712,7 +712,7 @@ index 03727d7935da..9f8e946235be 100644
              }
 -            fprintf(stderr, "%s: Download TLV file successfully \n", __FUNCTION__);
 +            hciprintf(stderr, "%s: Download TLV file successfully \n", __FUNCTION__);
- 
+
              /*
               * Overriding the baud rate value in NVM file with the user
 @@ -1893,7 +1891,7 @@ download:
@@ -721,6 +721,6 @@ index 03727d7935da..9f8e946235be 100644
              }
 -            fprintf(stderr, "HCI Reset is done\n");
 +            hciprintf(stderr, "HCI Reset is done\n");
- 
+
              break;
          case ROME_VER_UNKNOWN:

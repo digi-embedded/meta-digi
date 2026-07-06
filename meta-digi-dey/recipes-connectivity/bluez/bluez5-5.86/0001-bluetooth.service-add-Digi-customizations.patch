@@ -11,32 +11,31 @@ These changes include:
   request. This scenario causes random disconnects in iOS devices unless a trust agent is
   registered in the host to take care of the pairing. Removing the battery plugin at startup
   fixes the issue.
-  
+
 Upstream-Status: Inappropriate [DEY specific]
 
 Signed-off-by: Gabriel Valcazar <gabriel.valcazar@digi.com>
 Signed-off-by: David Escalona <david.escalona@digi.com>
 ---
- src/bluetooth.service.in | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
+ src/bluetooth.service.in | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/src/bluetooth.service.in b/src/bluetooth.service.in
-index beb98ce0c..29048dfe2 100644
+index 8ebe89bec..e1c42d058 100644
 --- a/src/bluetooth.service.in
 +++ b/src/bluetooth.service.in
 @@ -6,7 +6,7 @@ ConditionPathIsDirectory=/sys/class/bluetooth
  [Service]
  Type=dbus
  BusName=org.bluez
--ExecStart=@pkglibexecdir@/bluetoothd
-+ExecStart=@pkglibexecdir@/bluetoothd -P battery
+-ExecStart=@PKGLIBEXECDIR@/bluetoothd
++ExecStart=@PKGLIBEXECDIR@/bluetoothd -P battery
  NotifyAccess=main
  #WatchdogSec=10
  #Restart=on-failure
-@@ -34,5 +34,5 @@ NoNewPrivileges=true
- RestrictRealtime=true
- 
+@@ -35,4 +35,5 @@ RestrictRealtime=true
+
  [Install]
--WantedBy=bluetooth.target
+ WantedBy=bluetooth.target
 +WantedBy=multi-user.target
  Alias=dbus-org.bluez.service

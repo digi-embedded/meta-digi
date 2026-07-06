@@ -29,15 +29,15 @@ SRC_URI:append:ccimx6sbc = " \
 
 do_install:append() {
 	install -d ${D}${sysconfdir}/bluetooth/
-	install -m 0644 ${WORKDIR}/main.conf ${D}${sysconfdir}/bluetooth/
+	install -m 0644 ${UNPACKDIR}/main.conf ${D}${sysconfdir}/bluetooth/
 	sed -i -e "s,##BT_DEVICE_NAME##,${BT_DEVICE_NAME},g" \
 		${D}${sysconfdir}/bluetooth/main.conf
 
 	# Staging bluetooth internal headers and libs to allow other recipes
 	# to link against them
 	install -d ${D}${includedir}/bluetooth-internal/
-	install -m 0644 ${WORKDIR}/bluez-${PV}/src/shared/*.h ${D}${includedir}/bluetooth-internal/
-	install -m 0644 ${WORKDIR}/bluez-${PV}/lib/uuid.h ${D}${includedir}/bluetooth-internal/
+	install -m 0644 ${UNPACKDIR}/bluez-${PV}/src/shared/*.h ${D}${includedir}/bluetooth-internal/
+	install -m 0644 ${UNPACKDIR}/bluez-${PV}/lib/bluetooth/uuid.h ${D}${includedir}/bluetooth-internal/
 	install -m 0644 ${B}/lib/.libs/libbluetooth-internal.a ${D}${libdir}/
 	install -m 0644 ${B}/src/.libs/libshared-mainloop.a ${D}${libdir}/
 	# Fix include path for att-types.h
@@ -45,7 +45,7 @@ do_install:append() {
 }
 
 do_install:append:ccimx6sbc() {
-	install -m 0644 ${WORKDIR}/main.conf_atheros ${D}${sysconfdir}/bluetooth/
+	install -m 0644 ${UNPACKDIR}/main.conf_atheros ${D}${sysconfdir}/bluetooth/
 	sed -i -e "s,##BT_DEVICE_NAME##,${BT_DEVICE_NAME},g" \
 		${D}${sysconfdir}/bluetooth/main.conf_atheros
 }
@@ -65,8 +65,7 @@ pkg_postinst_ontarget:${PN}:ccimx6sbc() {
 	fi
 }
 
-PACKAGECONFIG:append = " health-profiles \
-    mesh \
+PACKAGECONFIG:append = " mesh \
     btpclient \
 "
 

@@ -28,18 +28,18 @@ inherit update-rc.d systemd
 do_install() {
 	# INITSCRIPT
 	install -d ${D}${sysconfdir}/init.d/
-	install -m 0755 ${WORKDIR}/${BT_INIT_FILE} ${D}${sysconfdir}/bluetooth-init
+	install -m 0755 ${UNPACKDIR}/${BT_INIT_FILE} ${D}${sysconfdir}/bluetooth-init
 	ln -sf /etc/bluetooth-init ${D}${sysconfdir}/init.d/bluetooth-init
 	# Set BT UART device
 	sed -i -e "s,##BT_TTY##,dev-${BT_TTY}.device,g" \
-                ${WORKDIR}/bluetooth-init.service
+                ${UNPACKDIR}/bluetooth-init.service
 	# SYSTEMD
 	install -d ${D}${systemd_unitdir}/system/
-	install -m 0644 ${WORKDIR}/bluetooth-init.service ${D}${systemd_unitdir}/system/bluetooth-init.service
+	install -m 0644 ${UNPACKDIR}/bluetooth-init.service ${D}${systemd_unitdir}/system/bluetooth-init.service
 }
 
 do_install:append:ccimx6sbc() {
-	install -m 0755 ${WORKDIR}/bluetooth-init_atheros ${D}${sysconfdir}/bluetooth-init_atheros
+	install -m 0755 ${UNPACKDIR}/bluetooth-init_atheros ${D}${sysconfdir}/bluetooth-init_atheros
 }
 
 do_install:append() {

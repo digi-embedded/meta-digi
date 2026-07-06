@@ -7,21 +7,15 @@ Upstream-Status: Inappropriate [DEY specific]
 Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
 Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
 ---
- test/test-discovery | 12 +++++++-----
- 1 file changed, 7 insertions(+), 5 deletions(-)
+ test/test-discovery | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
 
 diff --git a/test/test-discovery b/test/test-discovery
-index 54fc51403a8a..9aeace414ada 100755
+index 6959e7be9..65dd35ccb 100755
 --- a/test/test-discovery
 +++ b/test/test-discovery
-@@ -1,4 +1,4 @@
--#!/usr/bin/python
-+#!/usr/bin/python3
- # SPDX-License-Identifier: LGPL-2.1-or-later
- 
- from __future__ import absolute_import, print_function, unicode_literals
 @@ -21,7 +21,7 @@ def print_compact(address, properties):
- 
+
  	for key, value in properties.items():
  		if type(value) is dbus.String:
 -			value = unicode(value).encode('ascii', 'replace')
@@ -40,7 +34,7 @@ index 54fc51403a8a..9aeace414ada 100755
  		else:
 @@ -62,6 +62,8 @@ def skip_dev(old_dev, new_dev):
  	return False
- 
+
  def interfaces_added(path, interfaces):
 +	if "org.bluez.Device1" not in interfaces.keys():
 +		return
@@ -48,20 +42,19 @@ index 54fc51403a8a..9aeace414ada 100755
  	if not properties:
  		return
 @@ -71,7 +73,7 @@ def interfaces_added(path, interfaces):
- 
+
  		if compact and skip_dev(dev, properties):
  			return
 -		devices[path] = dict(devices[path].items() + properties.items())
 +		devices[path] = dict(list(devices[path].items()) + list(properties.items()))
  	else:
  		devices[path] = properties
- 
+
 @@ -94,7 +96,7 @@ def properties_changed(interface, changed, invalidated, path):
- 
+
  		if compact and skip_dev(dev, changed):
  			return
 -		devices[path] = dict(devices[path].items() + changed.items())
 +		devices[path] = dict(list(devices[path].items()) + list(changed.items()))
  	else:
  		devices[path] = changed
- 
