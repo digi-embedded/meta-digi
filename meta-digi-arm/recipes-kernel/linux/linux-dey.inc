@@ -16,8 +16,7 @@ SRC_URI = " \
     ${@bb.utils.contains('DISTRO_FEATURES', 'tsn', 'file://tsn_conf.cfg', '', d)} \
     ${@oe.utils.vartrue('TRUSTFENCE_FILE_BASED_ENCRYPT', 'file://fscrypt.cfg', '', d)} \
 "
-S = "${WORKDIR}/git"
-
+S = "${UNPACKDIR}/${BP}"
 KERNEL_LOCALVERSION = "-dey"
 
 # Create base DTB suitable for overlays
@@ -40,7 +39,12 @@ do_copy_defconfig[vardeps] += "KERNEL_DEFCONFIG"
 do_copy_defconfig[dirs] = "${S}"
 do_copy_defconfig () {
 	if [ -n "${KERNEL_DEFCONFIG}" ]; then
-		cp -f ${KERNEL_DEFCONFIG} ${WORKDIR}/defconfig
+		if [ -f "${KERNEL_DEFCONFIG}" ]; then
+			cp -f ${KERNEL_DEFCONFIG} ${UNPACKDIR}/defconfig
+		else
+			# Check on kernel tree
+			cp -f ${UNPACKDIR}/${BP}/${KERNEL_DEFCONFIG} ${UNPACKDIR}/defconfig
+		fi
 	fi
 }
 addtask copy_defconfig before do_configure after do_patch
@@ -57,7 +61,7 @@ do_configure:append() {
 	if [ ! -z "${KERNEL_CONFIG_FRAGMENTS}" ]; then
 		for f in ${KERNEL_CONFIG_FRAGMENTS}
 		do
-			# Check if the config fragment was copied into the WORKDIR from
+			# Check if the config fragment was copied into the UNPACKDIR from
 			# the OE meta data
 			if [ ! -e "$f" ]; then
 				bb_warn "Could not find kernel config fragment $f"

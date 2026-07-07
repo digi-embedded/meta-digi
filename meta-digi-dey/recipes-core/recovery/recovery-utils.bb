@@ -1,4 +1,4 @@
-# Copyright (C) 2017-2024, Digi International Inc.
+# Copyright (C) 2017-2026, Digi International Inc.
 
 SUMMARY = "Recovery reboot utilities"
 LICENSE = "MPL-2.0"
@@ -10,7 +10,7 @@ PV = "0.1"
 
 SRC_URI = "file://${BPN}"
 
-S = "${WORKDIR}/${BPN}"
+S = "${UNPACKDIR}/${BPN}"
 
 # Set compilation flag to disable some recovery features that are not supported
 CFLAGS = "${@oe.utils.conditional('DEY_SOC_VENDOR', 'NXP', ' -DSUPPORTS_FS_ENCRYPTION', '', d)}"

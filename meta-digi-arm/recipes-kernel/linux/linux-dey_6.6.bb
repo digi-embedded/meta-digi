@@ -39,11 +39,11 @@ SRC_URI:append:ccmp25 = " \
 "
 
 # Define RT config fragments per machine
-RT_CONFIG_FRAGS:use-nxp-bsp = " ${WORKDIR}/fragment-nxp-rt.config"
+RT_CONFIG_FRAGS:use-nxp-bsp = " ${UNPACKDIR}/fragment-nxp-rt.config"
 RT_CONFIG_FRAGS:stm32mpcommon = " \
     ${S}/arch/arm64/configs/fragment-07-rt.config \
-    ${WORKDIR}/fragment-08-deactivate-rng.config \
-    ${WORKDIR}/fragment-10-network-improvment.config \
+    ${UNPACKDIR}/fragment-08-deactivate-rng.config \
+    ${UNPACKDIR}/fragment-10-network-improvment.config \
 "
 RT_CONFIG_FRAGS:stm32mpcommon:append = " \
     ${@bb.utils.contains('DISTRO_FEATURES', 'sysvinit', \

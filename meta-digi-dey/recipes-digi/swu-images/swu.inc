@@ -1,4 +1,4 @@
-# Copyright (C) 2016-2023, Digi International Inc.
+# Copyright (C) 2016-2026, Digi International Inc.
 
 SUMMARY = "Generate update package for SWUpdate"
 SECTION = "base"
@@ -64,7 +64,7 @@ python do_swuimage:prepend() {
     updatescript = d.getVar('SWUPDATE_SCRIPT')
     imgdeploydir = d.getVar('DEPLOY_DIR_IMAGE')
     if "/" not in updatescript:
-        workdir = d.getVar('WORKDIR')
+        workdir = d.getVar('UNPACKDIR')
         updatescript = os.path.join(workdir, updatescript)
     if os.path.isfile(updatescript):
         shutil.copyfile(updatescript, os.path.join(imgdeploydir, os.path.basename(updatescript)))
@@ -73,7 +73,7 @@ python do_swuimage:prepend() {
     if d.getVar('SWUPDATE_UBOOTIMG') == "true":
         uboot_updatescript = d.getVar('SWUPDATE_UBOOT_SCRIPT_NAME')
         if "/" not in uboot_updatescript:
-            workdir = d.getVar('WORKDIR')
+            workdir = d.getVar('UNPACKDIR')
             uboot_updatescript = os.path.join(workdir, uboot_updatescript)
         if os.path.isfile(uboot_updatescript):
             shutil.copyfile(uboot_updatescript, os.path.join(imgdeploydir, os.path.basename(uboot_updatescript)))
@@ -86,11 +86,11 @@ UPGRADE_AVAILABLE:ccimx6 = "1"
 # Create and fill 'sw-description' file.
 fill_description() {
 	if [ "${SWUPDATE_IS_FILES_UPDATE}" = "true" ]; then
-		cp ${WORKDIR}/sw-description-files_template ${WORKDIR}/sw-description
+		cp ${UNPACKDIR}/sw-description-files_template ${UNPACKDIR}/sw-description
 	elif [ "${SWUPDATE_IS_RDIFF_UPDATE}" = "true" ]; then
-		cp ${WORKDIR}/sw-description-rdiff_template ${WORKDIR}/sw-description
+		cp ${UNPACKDIR}/sw-description-rdiff_template ${UNPACKDIR}/sw-description
 	else
-		cp ${WORKDIR}/sw-description-images_template ${WORKDIR}/sw-description
+		cp ${UNPACKDIR}/sw-description-images_template ${UNPACKDIR}/sw-description
 	fi
 
 	# Add U-Boot sections if required.
@@ -116,18 +116,18 @@ fill_description() {
                            "$(sed -e "s,##FILE_NAME##,${SWUPDATE_UBOOT_NAME},g" -e "s,##FILE_PATH##,/tmp/${SWUPDATE_UBOOT_NAME},g" "${UBOOT_FILE_TEMPLATE}")" \
                            > template_out.txt
 		fi
-		sed -i -e "/##FILES_UBOOT##/r template_out.txt" -e "/##FILES_UBOOT##/d" "${WORKDIR}/sw-description"
+		sed -i -e "/##FILES_UBOOT##/r template_out.txt" -e "/##FILES_UBOOT##/d" "${UNPACKDIR}/sw-description"
 
 		# Add U-Boot script section.
 		UBOOT_SCRIPT_TEMPLATE="script_template_uboot"
 		printf "                ,\n%s\n" \
                            "$(cat "${UBOOT_SCRIPT_TEMPLATE}")" \
                            > template_out.txt
-		sed -i -e "/##SCRIPT_UBOOT##/r template_out.txt" -e "/##SCRIPT_UBOOT##/d" "${WORKDIR}/sw-description"
+		sed -i -e "/##SCRIPT_UBOOT##/r template_out.txt" -e "/##SCRIPT_UBOOT##/d" "${UNPACKDIR}/sw-description"
 	else
 		# Remove U-Boot entries if U-Boot is not being updated.
-		sed -i -e "s,##FILES_UBOOT##,,g" "${WORKDIR}/sw-description"
-		sed -i -e "s,##SCRIPT_UBOOT##,,g" "${WORKDIR}/sw-description"
+		sed -i -e "s,##FILES_UBOOT##,,g" "${UNPACKDIR}/sw-description"
+		sed -i -e "s,##SCRIPT_UBOOT##,,g" "${UNPACKDIR}/sw-description"
 	fi
 
 	if [ "${SWUPDATE_IS_FILES_UPDATE}" = "true" ]; then
@@ -151,14 +151,14 @@ fill_description() {
             "$(sed -e "s,##IMG_NAME##,${BOOT_IMAGE_NAME},g" -e "s,##DEV##,${BOOT_DEV_NAME_A},g" -e "/compressed/d" "${BOOT_IMAGE_TEMPLATE}")" \
             "$(sed -e "s,##IMG_NAME##,${ROOTFS_IMAGE_NAME},g" -e "s,##DEV##,${ROOTFS_DEV_NAME_A},g" "${ROOTFS_IMAGE_TEMPLATE}")" \
             > template_out.txt
-	sed -i -e "/##IMAGES_PRIMARY##/r template_out.txt" -e "/##IMAGES_PRIMARY##/d" "${WORKDIR}/sw-description"
+	sed -i -e "/##IMAGES_PRIMARY##/r template_out.txt" -e "/##IMAGES_PRIMARY##/d" "${UNPACKDIR}/sw-description"
 
 	# Add secondary bank images section for dual boot systems.
 	printf "%s,\n%s\n" \
             "$(sed -e "s,##IMG_NAME##,${BOOT_IMAGE_NAME},g" -e "s,##DEV##,${BOOT_DEV_NAME_B},g" -e "/compressed/d" "${BOOT_IMAGE_TEMPLATE}")" \
             "$(sed -e "s,##IMG_NAME##,${ROOTFS_IMAGE_NAME},g" -e "s,##DEV##,${ROOTFS_DEV_NAME_B},g" "${ROOTFS_IMAGE_TEMPLATE}")" \
             > template_out.txt
-	sed -i -e "/##IMAGES_SECONDARY##/r template_out.txt" -e "/##IMAGES_SECONDARY##/d" "${WORKDIR}/sw-description"
+	sed -i -e "/##IMAGES_SECONDARY##/r template_out.txt" -e "/##IMAGES_SECONDARY##/d" "${UNPACKDIR}/sw-description"
 
 	# Add images section for single boot systems.
 	if [ "${SWUPDATE_IS_RDIFF_UPDATE}" != "true" ]; then
@@ -166,16 +166,16 @@ fill_description() {
                 "$(sed -e "s,##IMG_NAME##,${BOOT_IMAGE_NAME},g" -e "s,##DEV##,${BOOT_DEV_NAME},g" -e "/compressed/d" "${BOOT_IMAGE_TEMPLATE}")" \
                 "$(sed -e "s,##IMG_NAME##,${ROOTFS_IMAGE_NAME},g" -e "s,##DEV##,${ROOTFS_DEV_NAME_FINAL},g" "${ROOTFS_IMAGE_TEMPLATE}")" \
                 > template_out.txt
-	    sed -i -e "/##IMAGES_SINGLE##/r template_out.txt" -e "/##IMAGES_SINGLE##/d" "${WORKDIR}/sw-description"
+	    sed -i -e "/##IMAGES_SINGLE##/r template_out.txt" -e "/##IMAGES_SINGLE##/d" "${UNPACKDIR}/sw-description"
 	fi
 
 	# Remove 'compressed' flag for read-only file systems as they use 'squashfs' images.
 	if [ -n "${@bb.utils.contains('IMAGE_FEATURES', 'read-only-rootfs', '1', '', d)}" ]; then
-		sed -i -e "/compressed/d" "${WORKDIR}/sw-description"
+		sed -i -e "/compressed/d" "${UNPACKDIR}/sw-description"
 	fi
 
 	# Clean dir.
 	rm -f template_out.txt
 }
-fill_description[dirs] = "${DEPLOY_DIR_IMAGE} ${WORKDIR}"
+fill_description[dirs] = "${DEPLOY_DIR_IMAGE} ${UNPACKDIR}"
 do_unpack[postfuncs] += "fill_description"

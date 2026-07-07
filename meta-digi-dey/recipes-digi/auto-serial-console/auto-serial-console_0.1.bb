@@ -16,7 +16,7 @@ SRC_URI = "\
     file://auto-serial-console \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 inherit systemd update-rc.d
 

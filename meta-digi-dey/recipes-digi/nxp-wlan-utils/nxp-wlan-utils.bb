@@ -9,15 +9,13 @@ SRC_URI = " \
 	file://nanapp \
 "
 
-S = "${WORKDIR}"
-
 INSANE_SKIP:${PN} += "already-stripped file-rdeps"
 
 do_install() {
     install -d ${D}${bindir}
-    install -m 0755 ${WORKDIR}/mlanutl ${D}${bindir}
-    install -m 0755 ${WORKDIR}/mlanwls ${D}${bindir}
-    install -m 0755 ${WORKDIR}/nanapp ${D}${bindir}
+    install -m 0755 ${UNPACKDIR}/mlanutl ${D}${bindir}
+    install -m 0755 ${UNPACKDIR}/mlanwls ${D}${bindir}
+    install -m 0755 ${UNPACKDIR}/nanapp ${D}${bindir}
 }
 
 COMPATIBLE_MACHINE = "(ccimx91|ccimx93)"

@@ -1,4 +1,4 @@
-# Copyright (C) 2013-2022, Digi International Inc.
+# Copyright (C) 2013-2026, Digi International Inc.
 
 SUMMARY = "Digi's memory access utility"
 SECTION = "base"
@@ -8,7 +8,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-2.0-only;md5=801f80980d171d
 SRC_URI = "file://memwatch.c \
            "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 do_compile() {
 	${CC} -O2 -Wall ${LDFLAGS} -o memwatch memwatch.c

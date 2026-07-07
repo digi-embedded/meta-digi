@@ -1,4 +1,4 @@
-# Copyright (C) 2016-2024, Digi International Inc.
+# Copyright (C) 2016-2026, Digi International Inc.
 
 SUMMARY = "Trustfence initramfs required files"
 LICENSE = "GPL-2.0-only"
@@ -6,7 +6,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-2.0-only;md5=801f80980d171d
 
 SRC_URI = "file://trustfence-initramfs-init"
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 do_install() {
 	install -m 0755 trustfence-initramfs-init ${D}/init

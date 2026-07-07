@@ -1,4 +1,4 @@
-# Copyright (C) 2021-2023, Digi International Inc.
+# Copyright (C) 2021-2026, Digi International Inc.
 
 SUMMARY = "Digi Embedded Yocto Dual boot support"
 SECTION = "base"
@@ -19,7 +19,7 @@ SRC_URI = " \
     file://firmware-update-check.service \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 inherit systemd update-rc.d
 
@@ -28,14 +28,14 @@ do_compile[noexec] = "1"
 
 do_install() {
 	install -d ${D}${sysconfdir}/init.d/
-	install -m 0755 ${WORKDIR}/dualboot-init ${D}${sysconfdir}/dualboot-init
+	install -m 0755 ${UNPACKDIR}/dualboot-init ${D}${sysconfdir}/dualboot-init
 	ln -sf /etc/dualboot-init ${D}${sysconfdir}/init.d/dualboot-init
 
 	install -d ${D}${bindir}
-	install -m 0755 ${WORKDIR}/update-firmware ${D}${bindir}
+	install -m 0755 ${UNPACKDIR}/update-firmware ${D}${bindir}
 
 	install -d ${D}${systemd_unitdir}/system/
-	install -m 0644 ${WORKDIR}/firmware-update-check.service ${D}${systemd_unitdir}/system/
+	install -m 0644 ${UNPACKDIR}/firmware-update-check.service ${D}${systemd_unitdir}/system/
 }
 
 FILES:${PN} += " \

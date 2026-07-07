@@ -1,4 +1,4 @@
-# Copyright (C) 2017-2025, Digi International Inc.
+# Copyright (C) 2017-2026, Digi International Inc.
 
 SUMMARY = "Digi APIX library"
 DESCRIPTION = "C library to access and manage your ConnectCore platform interfaces in an easy manner"
@@ -20,8 +20,6 @@ SRC_URI = " \
     file://libdigiapix.conf \
     file://digiapix.sh \
 "
-
-S = "${WORKDIR}/git"
 
 inherit pkgconfig useradd python3native
 
@@ -46,11 +44,11 @@ do_install() {
 
 	# Install udev rules for digiapix
 	install -d ${D}${sysconfdir}/udev/rules.d ${D}${sysconfdir}/udev/scripts
-	install -m 0644 ${WORKDIR}/99-digiapix.rules ${D}${sysconfdir}/udev/rules.d/
-	install -m 0755 ${WORKDIR}/digiapix.sh ${D}${sysconfdir}/udev/scripts/
+	install -m 0644 ${UNPACKDIR}/99-digiapix.rules ${D}${sysconfdir}/udev/rules.d/
+	install -m 0755 ${UNPACKDIR}/digiapix.sh ${D}${sysconfdir}/udev/scripts/
 
 	# Install board config file
-	install -m 0644 ${WORKDIR}/libdigiapix.conf ${D}${sysconfdir}/
+	install -m 0644 ${UNPACKDIR}/libdigiapix.conf ${D}${sysconfdir}/
 }
 
 PACKAGES += "${PN}-${PYTHON_PN}"

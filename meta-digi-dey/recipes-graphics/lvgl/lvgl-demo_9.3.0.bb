@@ -5,8 +5,8 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=802d3d83ae80ef5f343050bf96cce3a4 \
                     file://lvgl/LICENCE.txt;md5=4570b6241b4fced1d1d18eb691a0e083"
 
 SRC_URI = "\
-	git://github.com/lvgl/lv_port_linux_frame_buffer.git;protocol=https;branch=release/v9.3;name=demo \
-	git://github.com/lvgl/lvgl;protocol=https;branch=release/v9.3;name=lvgl;subdir=git/lvgl \
+	git://github.com/lvgl/lv_port_linux_frame_buffer.git;protocol=https;branch=release/v9.3;name=demo;destsuffix=${BP} \
+	git://github.com/lvgl/lvgl;protocol=https;branch=release/v9.3;name=lvgl;destsuffix=${BP}/lvgl \
 	file://digi_main.c \
 	file://CMakeLists.txt_fbdev \
 	file://CMakeLists.txt_drm \
@@ -41,15 +41,13 @@ require lv-conf.inc
 
 inherit cmake systemd update-rc.d pkgconfig
 
-S = "${WORKDIR}/git"
-
 LVGL_DEMO_ENV ?= "DISPLAY=:0.0 XDG_RUNTIME_DIR=/run/user/0 WAYLAND_DISPLAY=\$\{DEMO_DISPLAY\}"
 LVGL_DEMO_ENV:ccimx6ul ?= ""
 
 do_configure:prepend() {
-	cp ${WORKDIR}/digi_main.c ${S}/main.c
-	if [ -f "${WORKDIR}/CMakeLists.txt_${LVGL_BACKEND}" ] ; then
-		cp ${WORKDIR}/CMakeLists.txt_${LVGL_BACKEND} ${S}/CMakeLists.txt
+	cp ${UNPACKDIR}/digi_main.c ${S}/main.c
+	if [ -f "${UNPACKDIR}/CMakeLists.txt_${LVGL_BACKEND}" ] ; then
+		cp ${UNPACKDIR}/CMakeLists.txt_${LVGL_BACKEND} ${S}/CMakeLists.txt
 	else
 		bbfatal "Unsupported LVGL demo backend '${LVGL_BACKEND}'"
 	fi
@@ -63,12 +61,12 @@ do_install:append() {
 	if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
 		# Install systemd unit files
 		install -d ${D}${systemd_unitdir}/system
-		install -m 0644 ${WORKDIR}/lvgl-demo-init.service ${D}${systemd_unitdir}/system/
+		install -m 0644 ${UNPACKDIR}/lvgl-demo-init.service ${D}${systemd_unitdir}/system/
 	fi
 
 	# Install wrapper bootscript to launch LVGL demo on boot
 	install -d ${D}${sysconfdir}/init.d
-	install -m 0755 ${WORKDIR}/lvgl-demo-init ${D}${sysconfdir}/lvgl-demo-init
+	install -m 0755 ${UNPACKDIR}/lvgl-demo-init ${D}${sysconfdir}/lvgl-demo-init
 	sed -i -e 's,##LVGL_CONFIG_DRM_CARD##,${LVGL_CONFIG_DRM_CARD},g' \
 	    -i -e 's,##LVGL_CONFIG_FBDEV_DEVICE##,${LVGL_CONFIG_FBDEV_DEVICE},g' \
 	    -i ${D}${sysconfdir}/lvgl-demo-init

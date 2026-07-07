@@ -1,4 +1,4 @@
-# Copyright (C) 2016-2023, Digi International Inc.
+# Copyright (C) 2016-2026, Digi International Inc.
 
 SUMMARY = "Recovery initramfs files"
 LICENSE = "GPL-2.0-only"
@@ -21,19 +21,19 @@ SRC_URI = " \
     ${@bb.utils.contains('STORAGE_MEDIA', 'mmc', 'file://mount_cryptrootfs.sh', '', d)} \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 do_install() {
 	install -d ${D}${sysconfdir}
-	install -m 0755 ${WORKDIR}/recovery-initramfs-init ${D}/init
+	install -m 0755 ${UNPACKDIR}/recovery-initramfs-init ${D}/init
 	if [ "${STORAGE_MEDIA}" = "mmc" ]; then
-		install -m 0755 ${WORKDIR}/mount_cryptrootfs.sh ${D}${sysconfdir}
+		install -m 0755 ${UNPACKDIR}/mount_cryptrootfs.sh ${D}${sysconfdir}
 	fi
 	install -d ${D}${base_libdir}/mdev
-	install -m 0755 ${WORKDIR}/automount_block.sh ${D}${base_libdir}/mdev/automount_block.sh
-	install -m 0755 ${WORKDIR}/automount_mtd.sh ${D}${base_libdir}/mdev/automount_mtd.sh
-	install -m 0755 ${WORKDIR}/automount_ubi.sh ${D}${base_libdir}/mdev/automount_ubi.sh
-	install -m 0644 ${WORKDIR}/mdev.conf ${D}${sysconfdir}
+	install -m 0755 ${UNPACKDIR}/automount_block.sh ${D}${base_libdir}/mdev/automount_block.sh
+	install -m 0755 ${UNPACKDIR}/automount_mtd.sh ${D}${base_libdir}/mdev/automount_mtd.sh
+	install -m 0755 ${UNPACKDIR}/automount_ubi.sh ${D}${base_libdir}/mdev/automount_ubi.sh
+	install -m 0644 ${UNPACKDIR}/mdev.conf ${D}${sysconfdir}
 }
 
 # Do not create debug/devel packages

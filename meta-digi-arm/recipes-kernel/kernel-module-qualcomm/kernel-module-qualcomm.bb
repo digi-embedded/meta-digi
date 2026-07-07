@@ -1,4 +1,4 @@
-# Copyright (C) 2016-2025, Digi International Inc.
+# Copyright (C) 2016-2026, Digi International Inc.
 
 SUMMARY = "Qualcomm's wireless driver for qca65xx"
 DESCRIPTION = "qcacld-2.0 module"
@@ -38,8 +38,6 @@ FILES_SDIO = " \
 
 SRC_URI:append = "${@oe.utils.conditional('QUALCOMM_WIFI_INTERFACE', 'sdio' , '${FILES_SDIO}', '', d)}"
 
-S = "${WORKDIR}/git"
-
 inherit module
 
 DEPENDS = "virtual/kernel"
@@ -71,21 +69,21 @@ MMC_NODE:ccimx6ul = "2190000.mmc"
 do_install:append() {
 	if [ "${QUALCOMM_WIFI_INTERFACE}" = "sdio" ]; then
 		install -d ${D}${sysconfdir}/modprobe.d
-		install -m 0644 ${WORKDIR}/modprobe-qualcomm.conf ${D}${sysconfdir}/modprobe.d/qualcomm.conf
+		install -m 0644 ${UNPACKDIR}/modprobe-qualcomm.conf ${D}${sysconfdir}/modprobe.d/qualcomm.conf
 		install -d ${D}${sysconfdir}/udev/scripts
-		install -m 0755 ${WORKDIR}/qualcomm.sh ${D}${sysconfdir}/udev/scripts/
+		install -m 0755 ${UNPACKDIR}/qualcomm.sh ${D}${sysconfdir}/udev/scripts/
 		sed -i -e "s/##NODE##/${MMC_NODE}/g" ${D}${sysconfdir}/udev/scripts/qualcomm.sh
 	fi
 
 	install -d ${D}${base_libdir}/firmware/wlan/
-	install -m 0644 ${WORKDIR}/git/firmware_bin/WCNSS_cfg.dat ${D}${base_libdir}/firmware/wlan/cfg.dat
-	install -m 0644 ${WORKDIR}/git/firmware_bin/WCNSS_qcom_cfg.ini ${D}${base_libdir}/firmware/wlan/qcom_cfg.ini
+	install -m 0644 ${S}/firmware_bin/WCNSS_cfg.dat ${D}${base_libdir}/firmware/wlan/cfg.dat
+	install -m 0644 ${S}/firmware_bin/WCNSS_qcom_cfg.ini ${D}${base_libdir}/firmware/wlan/qcom_cfg.ini
 	install -d ${D}${sysconfdir}/udev/rules.d
-	install -m 0644 ${WORKDIR}/81-qcom-wifi.rules ${D}${sysconfdir}/udev/rules.d/
+	install -m 0644 ${UNPACKDIR}/81-qcom-wifi.rules ${D}${sysconfdir}/udev/rules.d/
 
 	# Overwrite "qcom_cfg.ini" if QUALCOMM_FW_CCX_TAGS is enabled
-	if [ -f "${WORKDIR}/WCNSS_qcom_cfg-ccx.ini" ]; then
-		cp --remove-destination ${WORKDIR}/WCNSS_qcom_cfg-ccx.ini ${D}${base_libdir}/firmware/wlan/qcom_cfg.ini
+	if [ -f "${UNPACKDIR}/WCNSS_qcom_cfg-ccx.ini" ]; then
+		cp --remove-destination ${UNPACKDIR}/WCNSS_qcom_cfg-ccx.ini ${D}${base_libdir}/firmware/wlan/qcom_cfg.ini
 	fi
 }
 

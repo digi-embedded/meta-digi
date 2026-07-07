@@ -1,4 +1,4 @@
-# Copyright (C) 2017-2025, Digi International Inc.
+# Copyright (C) 2017-2026, Digi International Inc.
 
 SUMMARY = "NXP Code signing Tool for the High Assurance Boot library"
 DESCRIPTION = "Provides software code signing support designed for use with \
@@ -20,7 +20,7 @@ SRC_URI = " \
 SRC_URI[cst.md5sum] = "b23ed5983734d4812fcf1da33eac8f31"
 SRC_URI[cst.sha256sum] = "0715fffe43d82708696af3f5d721bf36edd1d9be1ec482f21b9f1c48bc699097"
 
-S = "${WORKDIR}/cst-${PV}"
+S = "${UNPACKDIR}/cst-${PV}"
 
 EXTRA_OEMAKE = 'CC="${CC}" LD="${CC}" AR="${AR}" OBJCOPY="${OBJCOPY}"'
 

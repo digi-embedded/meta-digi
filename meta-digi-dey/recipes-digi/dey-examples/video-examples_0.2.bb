@@ -11,7 +11,7 @@ SRC_URI = "${DIGI_PKG_SRC}/${BPN}-${PV}.tar.gz"
 SRC_URI[md5sum] = "5b4cf8fe878adc6105df88866038e6db"
 SRC_URI[sha256sum] = "18d64ec814d1a318641b1afc2ff51f93326390fc07dc2b79e53fb92477a0e8bd"
 
-S = "${WORKDIR}/${PN}-${PV}"
+S = "${UNPACKDIR}/${PN}-${PV}"
 
 WEBSERVER_ROOT = "srv/www"
 

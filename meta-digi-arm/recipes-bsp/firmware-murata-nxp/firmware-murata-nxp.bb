@@ -1,4 +1,4 @@
-# Copyright (C) 2023-2025, Digi International Inc.
+# Copyright (C) 2023-2026, Digi International Inc.
 
 SUMMARY = "Murata NXP firmware binaries"
 LICENSE = "GPL-2.0-only"
@@ -15,8 +15,6 @@ SRC_URI = "\
     file://rgpower_WW.bin \
 "
 
-S = "${WORKDIR}/git"
-
 do_configure[noexec] = "1"
 do_compile[noexec] = "1"
 
@@ -31,7 +29,7 @@ do_install () {
 		  ${D}${nonarch_base_libdir}/firmware/nxp/bt_power_config*.sh
 
 	# Install TX power level management V2 rgpower files
-	install -m 444 ${WORKDIR}/rgpower_*.bin ${D}${nonarch_base_libdir}/firmware/nxp/
+	install -m 444 ${UNPACKDIR}/rgpower_*.bin ${D}${nonarch_base_libdir}/firmware/nxp/
 
 	# Generate links for countries that share the Europe file
 	EU_COUNTRIES="AD AL AT BA BE BG CH CY CZ DE DK EE ES FI FR GB \

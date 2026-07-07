@@ -1,4 +1,4 @@
-# Copyright (C) 2017-2025, Digi International Inc.
+# Copyright (C) 2017-2026, Digi International Inc.
 
 SUMMARY = "TrustFence signing and encryption scripts"
 LICENSE = "GPL-2.0-only"
@@ -7,7 +7,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-2.0-only;md5=801f80980d171d
 SRCBRANCH = "v2024.04/master"
 SRCREV = "${AUTOREV}"
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 # Select internal or Github U-Boot repo
 UBOOT_URI_STASH = "${DIGI_MTK_GIT}/uboot/u-boot-denx.git;protocol=ssh"

@@ -75,7 +75,7 @@ do_install:append() {
 	add_hostapd_files
 
 	# Install interface-specific systemd service
-	install -m 0644 ${WORKDIR}/hostapd@.service ${D}${systemd_unitdir}/system/
+	install -m 0644 ${UNPACKDIR}/hostapd@.service ${D}${systemd_unitdir}/system/
 	sed -i -e 's,@SBINDIR@,${sbindir},g' -e 's,@SYSCONFDIR@,${sysconfdir},g' ${D}${systemd_unitdir}/system/hostapd@.service
 
 	# Read-only rootfs: actions that substitute postinst script
@@ -86,11 +86,11 @@ do_install:append() {
 }
 
 add_hostapd_files() {
-	install -m 0644 ${WORKDIR}/hostapd_wlan0.conf ${D}${sysconfdir}
+	install -m 0644 ${UNPACKDIR}/hostapd_wlan0.conf ${D}${sysconfdir}
 
 	if ${HAS_WIFI_VIRTWLANS}; then
 		# Install custom hostapd_IFACE.conf file
-		install -m 0644 ${WORKDIR}/hostapd_${HOSTAPD_AP_IFACE}.conf ${D}${sysconfdir}
+		install -m 0644 ${UNPACKDIR}/hostapd_${HOSTAPD_AP_IFACE}.conf ${D}${sysconfdir}
 	fi
 }
 

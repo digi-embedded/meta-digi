@@ -12,7 +12,6 @@ DEPENDS += "${@oe.utils.conditional('TRUSTFENCE_SIGN', '1', 'trustfence-sign-too
 
 PROVIDES += "u-boot"
 
-S = "${WORKDIR}/git"
 B = "${WORKDIR}/build"
 
 # Select internal or Github U-Boot repo
@@ -57,7 +56,7 @@ python __anonymous() {
 do_configure[prefuncs] += "${@oe.utils.ifelse(d.getVar('UBOOT_TF_CONF'), 'trustfence_config', '')}"
 python trustfence_config() {
     import shlex
-    config_path = d.expand('${WORKDIR}/uboot-trustfence.cfg')
+    config_path = d.expand('${UNPACKDIR}/uboot-trustfence.cfg')
     with open(config_path, 'w') as f:
         for cfg in shlex.split(d.getVar('UBOOT_TF_CONF'), posix=False):
             # strip quotes for "is not set" options
@@ -86,20 +85,20 @@ build_uboot_scripts() {
 	# Generate USB installer from media template
 	sed -e 's,##INSTALL_MEDIA##,usb,g' \
 	    -e 's,##INSTALL_MEDIA_INDEX##,${UBOOT_INSTALL_USB_INDEX},g' \
-	    ${WORKDIR}/install_linux_fw_media.txt > ${WORKDIR}/install_linux_fw_usb.txt
+	    ${UNPACKDIR}/install_linux_fw_media.txt > ${UNPACKDIR}/install_linux_fw_usb.txt
 	# Generate microSD installer from media template
 	sed -e 's,##INSTALL_MEDIA##,mmc,g' \
 	    -e 's,##INSTALL_MEDIA_INDEX##,${UBOOT_INSTALL_SD_INDEX},g' \
-	    ${WORKDIR}/install_linux_fw_media.txt > ${WORKDIR}/install_linux_fw_sd.txt
+	    ${UNPACKDIR}/install_linux_fw_media.txt > ${UNPACKDIR}/install_linux_fw_sd.txt
 
 	for f in $(echo ${INSTALL_FW_UBOOT_SCRIPTS} | sed -e 's,file\:\/\/,,g'); do
 		f_ext="${f##*.}"
-		TMP_INSTALL_SCR="$(mktemp ${WORKDIR}/${f}.XXXXXX)"
+		TMP_INSTALL_SCR="$(mktemp ${UNPACKDIR}/${f}.XXXXXX)"
 		sed -e 's,##GRAPHICAL_BACKEND##,${GRAPHICAL_BACKEND},g' \
 			-e 's,##MACHINE##,${MACHINE},g' \
 			-e 's,##GRAPHICAL_IMAGES##,${GRAPHICAL_IMAGES},g' \
 			-e 's,##DEFAULT_IMAGE_NAME##,${DEFAULT_IMAGE_NAME},g' \
-			${WORKDIR}/${f} > ${TMP_INSTALL_SCR}
+			${UNPACKDIR}/${f} > ${TMP_INSTALL_SCR}
 		if [ "${DEY_SOC_VENDOR}" = "STM" ]; then
 			sed -i -e 's,##BOOTSCHEME_DEFAULT##,${BOOTSCHEME_DEFAULT},g' ${TMP_INSTALL_SCR}
 		fi
@@ -132,14 +131,14 @@ build_uboot_scripts() {
 		if [ "${TRUSTFENCE_SIGN_FIT_STM}" = "1" ] || [ "${TRUSTFENCE_SIGN_FIT_NXP}" = "1" ]; then
 			# We only need the txt scripts
 			if [ "${f_ext}" = "txt" ]; then
-				cp ${TMP_INSTALL_SCR} ${WORKDIR}/${f%.*}.fit
+				cp ${TMP_INSTALL_SCR} ${UNPACKDIR}/${f%.*}.fit
 				INSTALL_LINUX_FW="${f%.*}"
 				INSTALL_LINUX_FW_DEV="${INSTALL_LINUX_FW##*_}"
-				TMP_FIT_ITS="$(mktemp ${WORKDIR}/fit-install-template.its.XXXXXX)"
+				TMP_FIT_ITS="$(mktemp ${UNPACKDIR}/fit-install-template.its.XXXXXX)"
 				sed -e 's,##INSTALL_LINUX_FW##,'${INSTALL_LINUX_FW}',g' \
 					-e 's,##INSTALL_LINUX_FW_DEV##,'${INSTALL_LINUX_FW_DEV}',g' \
 					-e 's,##INSTALL_LINUX_FW_FILE##,'${f%.*}',g' \
-					${WORKDIR}/fit-install-template.its > ${TMP_FIT_ITS}
+					${UNPACKDIR}/fit-install-template.its > ${TMP_FIT_ITS}
 
 				# Generate the signed FIT image	
 				mkimage -f ${TMP_FIT_ITS} ${DEPLOYDIR}/install_linux_fw.scr
@@ -153,8 +152,8 @@ build_uboot_scripts() {
 	done
 
 	# Boot script for DEY images (reconfigure on-the-fly if TRUSTFENCE is enabled)
-	TMP_BOOTSCR="$(mktemp ${WORKDIR}/bootscr.XXXXXX)"
-	sed -e "${TF_BOOTSCRIPT_SEDFILTER}" ${WORKDIR}/boot.txt > ${TMP_BOOTSCR}
+	TMP_BOOTSCR="$(mktemp ${UNPACKDIR}/bootscr.XXXXXX)"
+	sed -e "${TF_BOOTSCRIPT_SEDFILTER}" ${UNPACKDIR}/boot.txt > ${TMP_BOOTSCR}
 	mkimage -T script -n bootscript -C none -d ${TMP_BOOTSCR} ${DEPLOYDIR}/boot.scr
 	rm -f ${TMP_BOOTSCR}
 
@@ -166,17 +165,17 @@ build_uboot_scripts() {
 		[ "${TRUSTFENCE_ENCRYPT}" = "1" ] && export CONFIG_DEK_PATH="${TRUSTFENCE_KEYS_PATH}/${TRUSTFENCE_DEK_ENCRYPT_KEYNAME}"
 
 		# Sign boot script
-		TMP_SIGNED_BOOTSCR="$(mktemp ${WORKDIR}/bootscr-signed.XXXXXX)"
+		TMP_SIGNED_BOOTSCR="$(mktemp ${UNPACKDIR}/bootscr-signed.XXXXXX)"
 		trustfence-sign-artifact.sh -p "${DIGI_SOM}" -b "${DEPLOYDIR}/boot.scr" "${TMP_SIGNED_BOOTSCR}"
 		mv "${TMP_SIGNED_BOOTSCR}" "${DEPLOYDIR}/boot.scr"
 
 		# Sign USB installer script
-		TMP_SIGN_INSTALLSCR="$(mktemp ${WORKDIR}/install_linux_fw_usb-signed.XXXXXX)"
+		TMP_SIGN_INSTALLSCR="$(mktemp ${UNPACKDIR}/install_linux_fw_usb-signed.XXXXXX)"
 		trustfence-sign-artifact.sh -p "${DIGI_SOM}" -b "${DEPLOYDIR}/install_linux_fw_usb.scr" "${TMP_SIGN_INSTALLSCR}"
 		mv "${TMP_SIGN_INSTALLSCR}" "${DEPLOYDIR}/install_linux_fw_usb.scr"
 
 		# Sign uSD installer script
-		TMP_SIGN_INSTALLSCR="$(mktemp ${WORKDIR}/install_linux_fw_sd-signed.XXXXXX)"
+		TMP_SIGN_INSTALLSCR="$(mktemp ${UNPACKDIR}/install_linux_fw_sd-signed.XXXXXX)"
 		trustfence-sign-artifact.sh -p "${DIGI_SOM}" -b "${DEPLOYDIR}/install_linux_fw_sd.scr" "${TMP_SIGN_INSTALLSCR}"
 		mv "${TMP_SIGN_INSTALLSCR}" "${DEPLOYDIR}/install_linux_fw_sd.scr"
 	fi

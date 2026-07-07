@@ -1,4 +1,4 @@
-# Copyright (C) 2017-2023, Digi International Inc.
+# Copyright (C) 2017-2026, Digi International Inc.
 
 SUMMARY = "Microchip CryptoAuthentication Library"
 SECTION = "libs"
@@ -19,8 +19,6 @@ SRC_URI = " \
     file://0006-Remove-unnecessary-code-from-cryptoauth_test.patch \
     file://0007-lib-set-ATECC508A-as-default-device-type-in-default.patch \
 "
-
-S = "${WORKDIR}/git"
 
 I2C_BUS = ""
 I2C_BUS:ccimx6qpsbc = "1"

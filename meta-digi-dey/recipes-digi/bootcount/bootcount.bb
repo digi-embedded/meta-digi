@@ -1,4 +1,4 @@
-# Copyright (C) 2023, Digi International Inc.
+# Copyright (C) 2023-2026, Digi International Inc.
 
 SUMMARY = "Application to manage the bootcount value"
 LICENSE = "MPL-2.0"
@@ -14,7 +14,7 @@ SRC_URI = " \
     file://bootcount-init/bootcount-init.service \
 "
 
-S = "${WORKDIR}/bootcount-bin"
+S = "${UNPACKDIR}/bootcount-bin"
 
 inherit pkgconfig systemd update-rc.d
 
@@ -23,12 +23,12 @@ do_install() {
 
 	# INITSCRIPT
 	install -d ${D}${sysconfdir}/init.d/
-	install -m 0755 ${WORKDIR}/bootcount-init/bootcount-init ${D}${sysconfdir}/bootcount-init
+	install -m 0755 ${UNPACKDIR}/bootcount-init/bootcount-init ${D}${sysconfdir}/bootcount-init
 	ln -sf /etc/bootcount-init ${D}${sysconfdir}/init.d/bootcount-init
 
 	# SYSTEMD
 	install -d ${D}${systemd_unitdir}/system/
-	install -m 0644 ${WORKDIR}/bootcount-init/bootcount-init.service ${D}${systemd_unitdir}/system/
+	install -m 0644 ${UNPACKDIR}/bootcount-init/bootcount-init.service ${D}${systemd_unitdir}/system/
 }
 
 FILES:${PN} += " \

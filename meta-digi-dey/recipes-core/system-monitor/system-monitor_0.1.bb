@@ -1,4 +1,4 @@
-# Copyright (C) 2019, Digi International Inc.
+# Copyright (C) 2019-2026, Digi International Inc.
 SUMMARY = "Install and start a systemd service"
 LICENSE = "MPL-2.0"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MPL-2.0;md5=815ca599c9df247a0c7f619bab123dad"
@@ -9,7 +9,7 @@ SRC_URI = " \
     file://system-monitor.sh \
     file://system-monitor.service \
 "
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 inherit systemd features_check
 
@@ -23,14 +23,14 @@ SYSTEMD_AUTO_ENABLE ?= "disable"
 
 do_install() {
 	install -d ${D}${bindir}
-	install -m 0755 ${WORKDIR}/system-monitor.sh ${D}${bindir}
+	install -m 0755 ${UNPACKDIR}/system-monitor.sh ${D}${bindir}
 
 	install -d ${D}${systemd_unitdir}/system/
-	install -m 0644 ${WORKDIR}/system-monitor.service ${D}${systemd_unitdir}/system/
+	install -m 0644 ${UNPACKDIR}/system-monitor.service ${D}${systemd_unitdir}/system/
 
 	install -d ${D}${sysconfdir}/system-monitor/check.d ${D}${sysconfdir}/system-monitor/recover-action.d
-	install -m 0755 ${WORKDIR}/connectivity-check ${D}${sysconfdir}/system-monitor/check.d
-	install -m 0755 ${WORKDIR}/recover-bridge-action ${D}${sysconfdir}/system-monitor/recover-action.d
+	install -m 0755 ${UNPACKDIR}/connectivity-check ${D}${sysconfdir}/system-monitor/check.d
+	install -m 0755 ${UNPACKDIR}/recover-bridge-action ${D}${sysconfdir}/system-monitor/recover-action.d
 }
 
 FILES:${PN} += "${systemd_unitdir}/system/system-monitor.service"

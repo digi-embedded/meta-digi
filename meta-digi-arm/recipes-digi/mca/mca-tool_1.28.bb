@@ -16,7 +16,7 @@ SRC_URI:aarch64 = "${DIGI_PKG_SRC}/${PKGNAME}-${PV}-${TUNE_ARCH}.tar.gz;name=aar
 SRC_URI[aarch64.md5sum] = "9a79e7ed6efc9c08c64bee8db94009a1"
 SRC_URI[aarch64.sha256sum] = "2e587b518898451f431f4c0acbdd1c130798a16a57a611c075513cecff901703"
 
-S = "${WORKDIR}/${PKGNAME}-${PV}"
+S = "${UNPACKDIR}/${PKGNAME}-${PV}"
 
 inherit bin_package
 

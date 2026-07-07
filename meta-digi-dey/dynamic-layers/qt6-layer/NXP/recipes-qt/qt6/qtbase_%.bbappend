@@ -1,3 +1,5 @@
+# Copyright (C) 2026, Digi International Inc.
+
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
 SRC_URI += "file://qt-${IMX_BACKEND}.sh"
@@ -24,7 +26,7 @@ PACKAGECONFIG_DEFAULT:remove:ccimx6ul = "icu"
 
 do_install:append () {
     install -d ${D}${sysconfdir}/profile.d/
-    install -m 0755 ${WORKDIR}/qt-${IMX_BACKEND}.sh ${D}${sysconfdir}/profile.d/qt.sh
+    install -m 0755 ${UNPACKDIR}/qt-${IMX_BACKEND}.sh ${D}${sysconfdir}/profile.d/qt.sh
 }
 
 do_install:append:ccimx93() {

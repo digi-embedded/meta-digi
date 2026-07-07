@@ -1,4 +1,4 @@
-# Copyright (C) 2022-2025, Digi International Inc.
+# Copyright (C) 2022-2026, Digi International Inc.
 
 require dey-examples-src.inc
 
@@ -14,9 +14,9 @@ SRC_URI += "\
     file://connectcore-demo-server.service \
     file://suspendtarget-connectcore-demo-server.service \
 "
-SRC_URI:append:ccimx95 = " file://0001-multimedia-replace-MOV-video-with-MP4.patch;patchdir=${WORKDIR}/git"
+SRC_URI:append:ccimx95 = " file://0001-multimedia-replace-MOV-video-with-MP4.patch;patchdir=${UNPACKDIR}/${BP}"
 
-S = "${WORKDIR}/git/connectcore-demo-example"
+S = "${UNPACKDIR}/${BP}/connectcore-demo-example"
 
 do_configure[noexec] = "1"
 do_compile[noexec] = "1"
@@ -38,13 +38,13 @@ do_install() {
     if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
         # Install systemd unit files
         install -d ${D}${systemd_unitdir}/system
-        install -m 0644 ${WORKDIR}/connectcore-demo-server.service ${D}${systemd_unitdir}/system/
-        install -m 0644 ${WORKDIR}/suspendtarget-connectcore-demo-server.service ${D}${systemd_unitdir}/system/
+        install -m 0644 ${UNPACKDIR}/connectcore-demo-server.service ${D}${systemd_unitdir}/system/
+        install -m 0644 ${UNPACKDIR}/suspendtarget-connectcore-demo-server.service ${D}${systemd_unitdir}/system/
     fi
 
     # Install connectcore-demo-server-init
     install -d ${D}${sysconfdir}/init.d/
-    install -m 755 ${WORKDIR}/connectcore-demo-server-init ${D}${sysconfdir}/connectcore-demo-server
+    install -m 755 ${UNPACKDIR}/connectcore-demo-server-init ${D}${sysconfdir}/connectcore-demo-server
     ln -sf ${sysconfdir}/connectcore-demo-server ${D}${sysconfdir}/init.d/connectcore-demo-server
 }
 

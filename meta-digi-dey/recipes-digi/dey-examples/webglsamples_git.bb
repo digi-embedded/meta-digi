@@ -1,4 +1,4 @@
-# Copyright (C) 2020-2023, Digi International Inc.
+# Copyright (C) 2020-2026, Digi International Inc.
 
 SUMMARY = "A collection of WebGL samples"
 DESCRIPTION = "This repo contains several examples of the WebGL JavaScript API, which allows web browsers to render 2D and 3D graphics with direct access to the system's GPU."
@@ -11,8 +11,6 @@ SRCBRANCH = "master"
 
 SRC_URI = "${WEBGL_SAMPLES_SRC};branch=${SRCBRANCH}"
 SRCREV = "dc4428bdc6ef2177f71d9e7bab164c43f9e29302"
-
-S = "${WORKDIR}/git"
 
 WEBSERVER_ROOT = "srv/www"
 

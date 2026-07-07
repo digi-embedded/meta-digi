@@ -28,17 +28,17 @@ WPA_DRIVER ?= "nl80211"
 
 do_install:append() {
 	# Install 'ifupdown' scripts
-	install -m 0755 ${WORKDIR}/p2plink ${D}${sysconfdir}/network/if-up.d/
-	install -m 0755 ${WORKDIR}/resolv ${D}${sysconfdir}/network/if-up.d/
+	install -m 0755 ${UNPACKDIR}/p2plink ${D}${sysconfdir}/network/if-up.d/
+	install -m 0755 ${UNPACKDIR}/resolv ${D}${sysconfdir}/network/if-up.d/
 
 	# Install systemd service
 	install -d ${D}${systemd_unitdir}/system/
-	install -m 0644 ${WORKDIR}/ifupdown.service ${D}${systemd_unitdir}/system/
+	install -m 0644 ${UNPACKDIR}/ifupdown.service ${D}${systemd_unitdir}/system/
 	sed -i -e 's,@SBINDIR@,${base_sbindir},g' ${D}${systemd_unitdir}/system/ifupdown.service
 
 	if [ -n "${HAVE_WIFI}" ]; then
 		if [ -n "${WLAN_P2P_INTERFACE}" ]; then
-			cat ${WORKDIR}/interfaces.p2p >> ${D}${sysconfdir}/network/interfaces
+			cat ${UNPACKDIR}/interfaces.p2p >> ${D}${sysconfdir}/network/interfaces
 			[ -n "${WLAN_P2P_AUTO}" ] && sed -i -e 's/^#auto ##WLAN_P2P_INTERFACE##/auto ##WLAN_P2P_INTERFACE##/g' ${D}${sysconfdir}/network/interfaces
 			sed -i -e 's,##WLAN_P2P_INTERFACE##,${WLAN_P2P_INTERFACE},g' ${D}${sysconfdir}/network/interfaces
 			sed -i -e 's,##WLAN_P2P_INTERFACE##,${WLAN_P2P_INTERFACE},g' ${D}${sysconfdir}/network/if-up.d/p2plink
@@ -64,12 +64,12 @@ do_install:append() {
 		install_wlan1
 	fi
 
-	cat ${WORKDIR}/interfaces.br0.example >> ${D}${sysconfdir}/network/interfaces
+	cat ${UNPACKDIR}/interfaces.br0.example >> ${D}${sysconfdir}/network/interfaces
 }
 
 install_virtwlans() {
 	install -d ${D}${sysconfdir}/network/if-pre-up.d
-	install -m 0755 ${WORKDIR}/virtwlans ${D}${sysconfdir}/network/if-pre-up.d/
+	install -m 0755 ${UNPACKDIR}/virtwlans ${D}${sysconfdir}/network/if-pre-up.d/
 	ln -s ../if-pre-up.d/virtwlans ${D}${sysconfdir}/network/if-post-down.d/virtwlans
 }
 
@@ -93,7 +93,7 @@ WLAN1_POST_UP_ACTION:ccimx95 = "systemctl start hostapd@wlan1.service"
 WLAN1_PRE_DOWN_ACTION:ccimx95 = "systemctl stop hostapd@wlan1.service"
 
 install_wlan1() {
-	cat ${WORKDIR}/interfaces.wlan1.${WLAN1_MODE} >> ${D}${sysconfdir}/network/interfaces
+	cat ${UNPACKDIR}/interfaces.wlan1.${WLAN1_MODE} >> ${D}${sysconfdir}/network/interfaces
 
 	[ -n "${WLAN1_AUTO}" ] && sed -i -e 's/^#auto wlan1/auto wlan1/g' ${D}${sysconfdir}/network/interfaces
 

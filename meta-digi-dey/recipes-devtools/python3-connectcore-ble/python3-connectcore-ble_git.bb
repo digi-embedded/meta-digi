@@ -1,4 +1,4 @@
-# Copyright (C) 2022-2024, Digi International Inc.
+# Copyright (C) 2022-2026, Digi International Inc.
 
 SUMMARY = "Bluetooth Low Energy Python library for ConnetCore devices"
 DESCRIPTION = "The ConnectCore BLE Python library allows your Digi International's ConnectCore modules to interact with mobile applications."
@@ -14,8 +14,6 @@ PV = "1.0.7"
 SRC_URI = " \
     ${DIGI_GITHUB_GIT}/connectcore-ble-python.git;protocol=https;branch=${SRCBRANCH} \
 "
-
-S = "${WORKDIR}/git"
 
 inherit setuptools3
 

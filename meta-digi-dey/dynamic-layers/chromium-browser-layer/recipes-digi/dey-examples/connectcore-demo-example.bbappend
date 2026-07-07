@@ -1,4 +1,4 @@
-# Copyright (C) 2025, Digi International Inc.
+# Copyright (C) 2025,2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/connectcore-demo-example:"
 
@@ -8,7 +8,7 @@ do_install:append() {
     # Install the chromium systemd unit
     if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
         install -d ${D}${systemd_system_unitdir}
-        install -m 0644 ${WORKDIR}/connectcore-demo-example-chromium.service ${D}${systemd_system_unitdir}/
+        install -m 0644 ${UNPACKDIR}/connectcore-demo-example-chromium.service ${D}${systemd_system_unitdir}/
     fi
 }
 

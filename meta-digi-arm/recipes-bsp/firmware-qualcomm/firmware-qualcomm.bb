@@ -1,4 +1,4 @@
-# Copyright (C) 2016-2024, Digi International Inc.
+# Copyright (C) 2016-2026, Digi International Inc.
 
 SUMMARY = "Qualcomm firmware files for Digi's platforms."
 SECTION = "base"
@@ -72,7 +72,7 @@ SRC_URI = " \
     file://nvm-tag33.bin \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 do_unpack[postfuncs] += "${@oe.utils.vartrue('QUALCOMM_FW_CCX_TAGS', 'copy_ccx_fw', '', d)}"
 copy_ccx_fw() {

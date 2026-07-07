@@ -1,4 +1,4 @@
-# Copyright (C) 2013-2025, Digi International Inc.
+# Copyright (C) 2013-2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
@@ -9,9 +9,9 @@ SRC_URI:append:dey = " \
 do_install:append:dey() {
     if ${@bb.utils.contains('DISTRO_FEATURES','systemd','true','false',d)}; then
         install -d ${D}${sysconfdir}/sysctl.d
-        install -m 0644 ${WORKDIR}/sysctl.conf ${D}${sysconfdir}/sysctl.d/console.conf
+        install -m 0644 ${UNPACKDIR}/sysctl.conf ${D}${sysconfdir}/sysctl.d/console.conf
     else
-        install -m 0644 ${WORKDIR}/sysctl.conf ${D}${sysconfdir}/
+        install -m 0644 ${UNPACKDIR}/sysctl.conf ${D}${sysconfdir}/
     fi
 }
 

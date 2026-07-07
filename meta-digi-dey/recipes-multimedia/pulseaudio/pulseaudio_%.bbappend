@@ -1,4 +1,4 @@
-# Copyright (C) 2019-2025, Digi International Inc.
+# Copyright (C) 2019-2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
@@ -77,25 +77,25 @@ SYSTEMD_PACKAGES = "${PN}-server"
 
 do_install:append() {
 	install -d ${D}${datadir}/pulseaudio/alsa-mixer/profile-sets
-	install -m 0644 ${WORKDIR}/${SOUND_CARD}/dey-audio-*.conf ${D}${datadir}/pulseaudio/alsa-mixer/profile-sets
+	install -m 0644 ${UNPACKDIR}/${SOUND_CARD}/dey-audio-*.conf ${D}${datadir}/pulseaudio/alsa-mixer/profile-sets
 
 	install -d ${D}${base_libdir}/udev/rules.d
-	install -m 0644 ${WORKDIR}/${SOUND_CARD}/90-pulseaudio.rules ${D}${base_libdir}/udev/rules.d
+	install -m 0644 ${UNPACKDIR}/${SOUND_CARD}/90-pulseaudio.rules ${D}${base_libdir}/udev/rules.d
 
 	# INITSCRIPT
 	install -d ${D}${sysconfdir}/init.d/
-	install -m 0755 ${WORKDIR}/pulseaudio-init ${D}${sysconfdir}/pulseaudio-init
+	install -m 0755 ${UNPACKDIR}/pulseaudio-init ${D}${sysconfdir}/pulseaudio-init
 	ln -sf /etc/pulseaudio-init ${D}${sysconfdir}/init.d/pulseaudio-init
 	# SYSTEMD
 	install -d ${D}${systemd_unitdir}/system
-	install -m 0644 ${WORKDIR}/pulseaudio-system.service ${D}/${systemd_unitdir}/system
+	install -m 0644 ${UNPACKDIR}/pulseaudio-system.service ${D}/${systemd_unitdir}/system
 
 	# Configuration files for HDMI sound card
 	if [ "${AUDIO_HDMI}" = "yes" ]; then
 		install -d ${D}${sysconfdir}/udev/scripts
-		install -m 0755 ${WORKDIR}/hdmi/hdmi_hotplug.sh ${D}${sysconfdir}/udev/scripts
-		install -m 0644 ${WORKDIR}/hdmi/dey-audio-hdmi.conf ${D}${datadir}/pulseaudio/alsa-mixer/profile-sets
-		install -m 0644 ${WORKDIR}/hdmi/90-pulseaudio-hdmi.rules ${D}${base_libdir}/udev/rules.d
+		install -m 0755 ${UNPACKDIR}/hdmi/hdmi_hotplug.sh ${D}${sysconfdir}/udev/scripts
+		install -m 0644 ${UNPACKDIR}/hdmi/dey-audio-hdmi.conf ${D}${datadir}/pulseaudio/alsa-mixer/profile-sets
+		install -m 0644 ${UNPACKDIR}/hdmi/90-pulseaudio-hdmi.rules ${D}${base_libdir}/udev/rules.d
 	fi
 
 	sed -i -e '/load-module module-suspend-on-idle/{s,$, timeout=0,g}' ${D}${sysconfdir}/pulse/default.pa
@@ -105,8 +105,8 @@ do_install:append() {
 
 # Pulse audio configuration files installation
 do_install:append:stm32mpcommon() {
-	if [ -e "${WORKDIR}/daemon.conf" ]; then
-		install -m 0644 ${WORKDIR}/daemon.conf ${D}/${sysconfdir}/pulse/daemon.conf
+	if [ -e "${UNPACKDIR}/daemon.conf" ]; then
+		install -m 0644 ${UNPACKDIR}/daemon.conf ${D}/${sysconfdir}/pulse/daemon.conf
 	fi
 }
 

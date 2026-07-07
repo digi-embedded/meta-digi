@@ -87,7 +87,7 @@ SRC_URI:append:ccimx95 = " ${MURATA_COMMON_PATCHES}"
 do_configure () {
 	${MAKE} -C wpa_supplicant clean
 	#sed -e '/^CONFIG_TLS=/d' <wpa_supplicant/defconfig >wpa_supplicant/.config
-	sed -e '/^CONFIG_TLS=/d' <${WORKDIR}/defconfig >wpa_supplicant/.config
+	sed -e '/^CONFIG_TLS=/d' <${UNPACKDIR}/defconfig >wpa_supplicant/.config
 
 	if ${@ bb.utils.contains('PACKAGECONFIG', 'openssl', 'true', 'false', d) }; then
 		echo 'CONFIG_TLS=openssl' >>wpa_supplicant/.config
@@ -102,14 +102,14 @@ do_configure () {
 	rm -f wpa_supplicant/*.d wpa_supplicant/dbus/*.d
 }
 do_install:append() {
-	install -m 600 ${WORKDIR}/wpa_supplicant_p2p.conf ${D}${sysconfdir}/wpa_supplicant_p2p.conf
+	install -m 600 ${UNPACKDIR}/wpa_supplicant_p2p.conf ${D}${sysconfdir}/wpa_supplicant_p2p.conf
 	sed -i -e "s,##WLAN_P2P_DEVICE_NAME##,${WLAN_P2P_DEVICE_NAME},g" \
 	       ${D}${sysconfdir}/wpa_supplicant_p2p.conf
 }
 
 do_install:append:ccimx6sbc() {
 	# Install atheros variant of the p2p .conf file
-	install -m 600 ${WORKDIR}/wpa_supplicant_p2p.conf_atheros ${D}${sysconfdir}/wpa_supplicant_p2p.conf_atheros
+	install -m 600 ${UNPACKDIR}/wpa_supplicant_p2p.conf_atheros ${D}${sysconfdir}/wpa_supplicant_p2p.conf_atheros
 	sed -i -e "s,##WLAN_P2P_DEVICE_NAME##,${WLAN_P2P_DEVICE_NAME},g" \
 	       ${D}${sysconfdir}/wpa_supplicant_p2p.conf_atheros
 }

@@ -1,4 +1,4 @@
-# Copyright 2025, Digi International Inc.
+# Copyright 2025,2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/connectcore-demo-example:"
 
@@ -18,14 +18,14 @@ do_install:append() {
     # Install the webkit systemd unit
     if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
         install -d ${D}${systemd_unitdir}/system
-        install -m 0644 ${WORKDIR}/connectcore-demo-example-webkit.service ${D}${systemd_unitdir}/system/
+        install -m 0644 ${UNPACKDIR}/connectcore-demo-example-webkit.service ${D}${systemd_unitdir}/system/
         sed -i -e "s,##WESTON_SERVICE##,${WESTON_SERVICE},g" \
             ${D}${systemd_unitdir}/system/connectcore-demo-example-webkit.service
     fi
 
     # Install the init script
     install -d ${D}${sysconfdir}/init.d/
-    install -m 755 ${WORKDIR}/connectcore-demo-example-webkit-init ${D}${sysconfdir}/connectcore-demo-example-webkit
+    install -m 755 ${UNPACKDIR}/connectcore-demo-example-webkit-init ${D}${sysconfdir}/connectcore-demo-example-webkit
     sed -i  -e "s@##CC_DEMO_ENV##@${CC_DEMO_ENV}@g" \
             -e "s@##CC_DEMO_DISPLAY##@${WAYLAND_DISPLAY}@g" \
             ${D}${sysconfdir}/connectcore-demo-example-webkit

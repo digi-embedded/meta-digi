@@ -12,17 +12,17 @@ SRC_URI = " \
     file://emmc-info.c \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 do_configure[noexec] = "1"
 
 do_compile() {
 	${CC} ${CFLAGS} ${CPPFLAGS} ${LDFLAGS} \
 		-o emmc-info \
-		${WORKDIR}/emmc-info.c
+		${S}/emmc-info.c
 }
 
 do_install() {
 	install -d ${D}${bindir}
-	install -m 0755 ${WORKDIR}/emmc-info ${D}${bindir}/emmc-info
+	install -m 0755 ${S}/emmc-info ${D}${bindir}/emmc-info
 }

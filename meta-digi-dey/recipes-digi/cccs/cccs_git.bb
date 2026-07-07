@@ -1,4 +1,4 @@
-# Copyright (C) 2017-2025, Digi International Inc.
+# Copyright (C) 2017-2026, Digi International Inc.
 
 SUMMARY = "Digi's ConnectCore Cloud services"
 SECTION = "libs"
@@ -29,8 +29,6 @@ SRC_URI = " \
 SRC_URI:append = "${@oe.utils.ifelse(d.getVar('CCCS_CONF_PATH'), \
                      oe.utils.ifelse(d.getVar('CCCS_CONF_PATH').startswith('/'), "file://%s" % d.getVar('CCCS_CONF_PATH'), d.getVar('CCCS_CONF_PATH')), '')}"
 
-S = "${WORKDIR}/git"
-
 # The configuration file can be provided by the user, so provide a PREMIRROR to
 # a local directory that can be configured in the project's local.conf file
 # using CCCS_CONF_PATH variable.
@@ -56,17 +54,17 @@ do_install() {
 	if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
 		# Install systemd unit files
 		install -d ${D}${systemd_unitdir}/system
-		install -m 0644 ${WORKDIR}/cccsd.service ${D}${systemd_unitdir}/system/
-		install -m 0644 ${WORKDIR}/cccs-gs-demo.service ${D}${systemd_unitdir}/system/
+		install -m 0644 ${UNPACKDIR}/cccsd.service ${D}${systemd_unitdir}/system/
+		install -m 0644 ${UNPACKDIR}/cccs-gs-demo.service ${D}${systemd_unitdir}/system/
 
-		install -m 755 ${WORKDIR}/cccsd-init ${D}${sysconfdir}/cccsd
+		install -m 755 ${UNPACKDIR}/cccsd-init ${D}${sysconfdir}/cccsd
 		ln -sf /etc/cccsd ${D}${sysconfdir}/init.d/cccsd
 	else
 		install -d ${D}${sysconfdir}/inittab.d/
-		install -m 755 ${WORKDIR}/cccsd.tab ${D}${sysconfdir}/inittab.d/cccsd.tab
+		install -m 755 ${UNPACKDIR}/cccsd.tab ${D}${sysconfdir}/inittab.d/cccsd.tab
 	fi
 
-	install -m 755 ${WORKDIR}/cccs-gs-demo-init ${D}${sysconfdir}/cccs-gs-demo
+	install -m 755 ${UNPACKDIR}/cccs-gs-demo-init ${D}${sysconfdir}/cccs-gs-demo
 	ln -sf /etc/cccs-gs-demo ${D}${sysconfdir}/init.d/cccs-gs-demo
 
 	if [ -n "${CCCS_CONF_PATH}" ]; then
@@ -76,7 +74,7 @@ do_install() {
 		elif [ "${CONF#/}" != "${CONF}" ]; then
 			CONF="${CONF}"
 		else
-			CONF="${WORKDIR}/$(basename ${CONF})"
+			CONF="${UNPACKDIR}/$(basename ${CONF})"
 		fi
 		install -m 0644 "${CONF}" ${D}${sysconfdir}/cccs.conf
 	else

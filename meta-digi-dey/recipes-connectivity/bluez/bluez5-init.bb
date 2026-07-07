@@ -21,6 +21,8 @@ SRC_URI:append:ccimx6sbc = " \
     file://bluetooth-init_atheros \
 "
 
+S = "${UNPACKDIR}"
+
 inherit update-rc.d systemd
 
 do_install() {

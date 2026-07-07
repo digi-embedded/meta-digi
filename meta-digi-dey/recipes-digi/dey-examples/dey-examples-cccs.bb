@@ -1,4 +1,4 @@
-# Copyright (C) 2017-2023, Digi International Inc.
+# Copyright (C) 2017-2026, Digi International Inc.
 
 require recipes-digi/dey-examples/dey-examples-src.inc
 
@@ -8,8 +8,6 @@ LICENSE = "ISC"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/ISC;md5=f3b90e78ea0cffb20bf5cca7947a896d"
 
 DEPENDS = "cccs"
-
-S = "${WORKDIR}/git"
 
 inherit pkgconfig
 
