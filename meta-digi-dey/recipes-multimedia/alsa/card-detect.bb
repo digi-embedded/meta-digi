@@ -9,7 +9,7 @@ DEPENDS = "alsa-lib"
 
 SRC_URI = "file://card-detect.c"
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 inherit pkgconfig
 
