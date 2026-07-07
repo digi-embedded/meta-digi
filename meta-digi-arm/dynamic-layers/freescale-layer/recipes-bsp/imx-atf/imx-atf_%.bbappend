@@ -11,12 +11,7 @@ SRC_URI:append:dey = " \
     file://0006-ccimx93-use-UART6-for-the-default-console.patch \
     file://0007-imx93-bring-back-ELE-clock-workaround-for-soc-revisi.patch \
     file://0008-ccimx91-use-UART6-for-the-default-console.patch \
-    file://0009-ccimx95-set-DVK-console-to-LPUART6.patch \
-    file://0010-ccimx95-enable-non-secure-non-privilege-access-to-GP.patch \
-    file://0011-Revert-ccimx95-set-DVK-console-to-LPUART6.patch \
 "
-
-SRCREV = "8ec7e38031f8c022a9760a8da77bdc6e1938db8c"
 
 BOOT_TOOLS = "imx-boot-tools"
 
@@ -35,7 +30,7 @@ do_compile:append:ccimx93() {
 do_deploy:append() {
 	install -Dm 0644 ${S}/build/${ATF_PLATFORM}/release/bl31.bin ${DEPLOYDIR}/${BOOT_TOOLS}/bl31-${ATF_PLATFORM}.bin
 	if ${BUILD_OPTEE}; then
-		install -m 0644 ${S}/build-optee/${ATF_PLATFORM}/release/bl31.bin ${DEPLOYDIR}/${BOOT_TOOLS}/bl31-${ATF_PLATFORM}.bin-optee
+		install -m 0644 ${S}/build/${ATF_PLATFORM}/release/bl31.bin ${DEPLOYDIR}/${BOOT_TOOLS}/bl31-${ATF_PLATFORM}.bin-optee
 	fi
 }
 
