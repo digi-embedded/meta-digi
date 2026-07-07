@@ -1,9 +1,10 @@
-# Copyright (C) 2013-2025, Digi International Inc.
+# Copyright (C) 2013-2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
 SRC_URI:append = " \
 	${@bb.utils.contains('PACKAGECONFIG', 'openssl', 'file://0001-builddefs-add-support-to-OpenSSL.patch', '', d)} \
+	${@bb.utils.contains('PACKAGECONFIG', 'openssl', 'file://0002-ssl-fix-setup_bio_callbacks-declaration.patch', '', d)} \
 	${@bb.utils.contains('PACKAGECONFIG', 'openssl', 'file://vsftpd-cert', '', d)} \
 	${@bb.utils.contains('PACKAGECONFIG', 'openssl', 'file://vsftpd-cert.service', '', d)} \
 "
@@ -46,14 +47,14 @@ do_install:append() {
         if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
             # Install systemd unit files
             install -d ${D}${systemd_unitdir}/system
-            install -m 0644 ${WORKDIR}/vsftpd-cert.service ${D}${systemd_unitdir}/system/
+            install -m 0644 ${UNPACKDIR}/vsftpd-cert.service ${D}${systemd_unitdir}/system/
             sed -i -e "s@##VSFTPD_PEM##@${VSFTPD_PEM_BASE_NAME}@g" \
                    "${D}${systemd_unitdir}/system/vsftpd-cert.service"
         fi
 
         # Install init script to generate certificate on target
         install -d ${D}${sysconfdir}/init.d
-        install -m 0755 ${WORKDIR}/vsftpd-cert ${D}${sysconfdir}/vsftpd-cert
+        install -m 0755 ${UNPACKDIR}/vsftpd-cert ${D}${sysconfdir}/vsftpd-cert
         sed -i -e "s@##VSFTPD_PEM##@${VSFTPD_PEM_BASE_NAME}@g" \
                -e "s@##VSFTPD_KEY##@${VSFTPD_KEY_BASE_NAME}@g" \
                -e "s@##VSFTPD_KEY_SIGN_PKCS##@${VSFTPD_KEY_SIGN_PKCS}@g" \

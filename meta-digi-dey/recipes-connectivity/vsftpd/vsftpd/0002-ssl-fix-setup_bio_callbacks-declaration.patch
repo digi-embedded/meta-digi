@@ -1,0 +1,27 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Mon, 29 Jun 2026 08:40:55 +0200
+Subject: [PATCH] ssl: fix setup_bio_callbacks() declaration
+
+Fix a build issue caused by an incorrect setup_bio_callbacks() function
+prototype.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ ssl.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ssl.c b/ssl.c
+index 6e042aa..e0f3afd 100644
+--- a/ssl.c
++++ b/ssl.c
+@@ -34,7 +34,7 @@
+ static char* get_ssl_error();
+ static SSL* get_ssl(struct vsf_session* p_sess, int fd);
+ static int ssl_session_init(struct vsf_session* p_sess);
+-static void setup_bio_callbacks();
++static void setup_bio_callbacks(SSL* p_ssl);
+ static long bio_callback(
+   BIO* p_bio, int oper, const char* p_arg, int argi, long argl, long retval);
+ static int ssl_verify_callback(int verify_ok, X509_STORE_CTX* p_ctx);
