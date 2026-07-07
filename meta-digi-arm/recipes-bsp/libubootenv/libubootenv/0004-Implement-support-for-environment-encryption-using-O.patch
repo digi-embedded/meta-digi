@@ -8,19 +8,19 @@ Co-authored-by: Javier Viguera <javier.viguera@digi.com>
 Signed-off-by: Mike Engel <Mike.Engel@digi.com>
 Signed-off-by: Javier Viguera <javier.viguera@digi.com>
 ---
- src/CMakeLists.txt |   3 +
+ src/CMakeLists.txt |   4 +-
  src/crypt.c        |  10 ++-
  src/crypt_optee.c  | 172 +++++++++++++++++++++++++++++++++++++++++++++
  src/crypt_optee.h  |  10 +++
- 4 files changed, 194 insertions(+), 1 deletion(-)
+ 4 files changed, 194 insertions(+), 2 deletions(-)
  create mode 100644 src/crypt_optee.c
  create mode 100644 src/crypt_optee.h
 
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 638f1c1..f218b35 100644
+index 2be3706..fd20012 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -6,6 +6,8 @@ cmake_minimum_required (VERSION 2.6)
+@@ -6,6 +6,8 @@ cmake_minimum_required (VERSION 3.5)
  SET(libubootenv_SOURCES
    crypt.c
    crypt.h
@@ -29,16 +29,17 @@ index 638f1c1..f218b35 100644
    md5.c
    md5.h
    uboot_env.c
-@@ -26,6 +28,7 @@ ADD_LIBRARY(ubootenv_static STATIC ${libubootenv_SOURCES} ${include_HEADERS})
- SET_TARGET_PROPERTIES(ubootenv_static PROPERTIES OUTPUT_NAME ubootenv)
- add_executable(fw_printenv fw_printenv.c)
- target_link_libraries(ubootenv z yaml)
+@@ -33,7 +35,7 @@ target_link_libraries(ubootenv z)
+ if (NOT NO_YML_SUPPORT)
+ target_link_libraries(ubootenv yaml)
+ endif(NOT NO_YML_SUPPORT)
+-
 +target_link_libraries(ubootenv teec)
  target_link_libraries(fw_printenv ubootenv)
  add_custom_target(fw_setenv ALL ${CMAKE_COMMAND} -E create_symlink fw_printenv fw_setenv)
  
 diff --git a/src/crypt.c b/src/crypt.c
-index 213cffd..e3f9a5d 100644
+index 565d13d..a2cdd4d 100644
 --- a/src/crypt.c
 +++ b/src/crypt.c
 @@ -15,6 +15,7 @@
@@ -49,7 +50,7 @@ index 213cffd..e3f9a5d 100644
  #include "md5.h"
  
  /*
-@@ -168,7 +169,14 @@ free:
+@@ -183,7 +184,14 @@ free:
  
  int env_crypt(char *data, unsigned int size, const int enc)
  {

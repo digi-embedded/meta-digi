@@ -35,7 +35,7 @@ SRC_URI += " \
 
 do_install:append() {
 	install -d ${D}${sysconfdir}
-	install -m 0644 ${WORKDIR}/${FW_CONFIG_FILE} ${D}${sysconfdir}/fw_env.config
+	install -m 0644 ${UNPACKDIR}/${FW_CONFIG_FILE} ${D}${sysconfdir}/fw_env.config
 }
 
 UBOOT_ENV_PARTITION = "environment"

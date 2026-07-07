@@ -85,11 +85,11 @@ Signed-off-by: Gonzalo Ruiz <Gonzalo.Ruiz@digi.com>
  create mode 100644 src/md5.h
 
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index ababe0f..638f1c1 100644
+index 3370232..2be3706 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -4,6 +4,10 @@
- cmake_minimum_required (VERSION 2.6)
+ cmake_minimum_required (VERSION 3.5)
  # Sources and private headers
  SET(libubootenv_SOURCES
 +  crypt.c
@@ -97,8 +97,8 @@ index ababe0f..638f1c1 100644
 +  md5.c
 +  md5.h
    uboot_env.c
-   uboot_private.h
- )
+   uboot_mtd.c
+   extended_config.c
 diff --git a/src/caam_keyblob.h b/src/caam_keyblob.h
 new file mode 100644
 index 0000000..e313e87
@@ -675,21 +675,21 @@ index 0000000..02a9a9d
 +
 +#endif /* _MD5_H */
 diff --git a/src/uboot_env.c b/src/uboot_env.c
-index c1f334e..30ef835 100644
+index 57a6cd9..8dee01c 100644
 --- a/src/uboot_env.c
 +++ b/src/uboot_env.c
-@@ -37,6 +37,7 @@
- #include <mtd/mtd-user.h>
- #include <mtd/ubi-user.h>
- 
+@@ -33,6 +33,7 @@
+ #include <sys/ioctl.h>
+ #include <zlib.h>
+
 +#include "crypt.h"
  #include "uboot_private.h"
- 
- #define UBI_MAX_VOLUME			128
-@@ -1187,6 +1188,15 @@ int libuboot_env_store(struct uboot_ctx *ctx)
+ #include "common.h"
+
+@@ -586,6 +587,15 @@ int libuboot_env_store(struct uboot_ctx *ctx)
  		((struct uboot_env_redund *)image)->flags = flags;
  	}
- 
+
 +	if (is_env_encrypted()) {
 +		size_t usable_envsize = ctx->size - offsetdata;
 +		ret = env_crypt(data, usable_envsize, 1);
@@ -700,9 +700,9 @@ index c1f334e..30ef835 100644
 +	}
 +
  	*(uint32_t *)image = crc32(0, (uint8_t *)data, ctx->size - offsetdata);
- 
+
  	copy = ctx->redundant ? (ctx->current ? 0 : 1) : 0;
-@@ -1251,6 +1261,14 @@ static int libuboot_load(struct uboot_ctx *ctx)
+@@ -650,6 +660,14 @@ static int libuboot_load(struct uboot_ctx *ctx)
  		}
  		crc = *(uint32_t *)(buf[i] + offsetcrc);
  		dev->crc = crc32(0, (uint8_t *)data, usable_envsize);

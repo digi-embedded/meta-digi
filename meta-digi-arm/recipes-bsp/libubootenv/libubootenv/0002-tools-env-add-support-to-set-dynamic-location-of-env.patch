@@ -24,19 +24,22 @@ Signed-off-by: Hector Palacios <hector.palacios@digi.com>
 Signed-off-by: Gonzalo Ruiz <Gonzalo.Ruiz@digi.com>
 Signed-off-by: Gabriel Valcazar <gabriel.valcazar@digi.com>
 ---
- src/uboot_env.c     | 88 +++++++++++++++++++++++++++++++++++++++++++--
- src/uboot_private.h |  4 +++
- 2 files changed, 90 insertions(+), 2 deletions(-)
+ src/common.c        | 73 +++++++++++++++++++++++++++++++++++++++++++++
+ src/common.h        |  1 +
+ src/uboot_env.c     |  2 +-
+ src/uboot_mtd.c     | 13 +++++++-
+ src/uboot_private.h |  6 +++-
+ 5 files changed, 92 insertions(+), 3 deletions(-)
 
-diff --git a/src/uboot_env.c b/src/uboot_env.c
-index 358dfbb..c1f334e 100644
---- a/src/uboot_env.c
-+++ b/src/uboot_env.c
-@@ -581,6 +581,73 @@ static int check_env_device(struct uboot_flash_env *dev)
- 	return 0;
+diff --git a/src/common.c b/src/common.c
+index 2cbde93..826354c 100644
+--- a/src/common.c
++++ b/src/common.c
+@@ -153,6 +153,73 @@ struct var_entry *create_var_entry(const char *name)
+ 	return entry;
  }
- 
-+static bool set_dynamic_location(struct uboot_ctx *ctx)
+
++bool set_dynamic_location(struct uboot_ctx *ctx)
 +{
 +	int fd, i, nsectors, rc;
 +	loff_t offset, blocksize, tmp;
@@ -103,10 +106,10 @@ index 358dfbb..c1f334e 100644
 +	return ret;
 +}
 +
- static bool check_compatible_devices(struct uboot_ctx *ctx)
+ bool check_compatible_devices(struct uboot_ctx *ctx)
  {
  	if (!ctx->redundant)
-@@ -592,6 +659,12 @@ static bool check_compatible_devices(struct uboot_ctx *ctx)
+@@ -164,6 +231,12 @@ bool check_compatible_devices(struct uboot_ctx *ctx)
  		return false;
  	if (ctx->envdevs[0].envsize != ctx->envdevs[1].envsize)
  		return false;
@@ -116,19 +119,46 @@ index 358dfbb..c1f334e 100644
 +		                 (ctx->envdevs[0].envsectors * ctx->envdevs[0].sectorsize);
 +		return set_dynamic_location(ctx);
 +	}
- 
+
  	return true;
  }
-@@ -638,7 +711,7 @@ static int fileread(struct uboot_flash_env *dev, void *data)
+diff --git a/src/common.h b/src/common.h
+index adacd48..d5e4659 100644
+--- a/src/common.h
++++ b/src/common.h
+@@ -12,4 +12,5 @@ struct var_entry *create_var_entry(const char *name);
+ void set_var_access_type(struct var_entry *entry, const char *pvarflags);
+ int normalize_device_path(char *path, struct uboot_flash_env *dev);
+ int check_env_device(struct uboot_flash_env *dev);
++bool set_dynamic_location(struct uboot_ctx *ctx);
+ bool check_compatible_devices(struct uboot_ctx *ctx);
+diff --git a/src/uboot_env.c b/src/uboot_env.c
+index d390289..57a6cd9 100644
+--- a/src/uboot_env.c
++++ b/src/uboot_env.c
+@@ -332,7 +332,7 @@ static int devread(struct uboot_ctx *ctx, unsigned int copy, void *data)
+ 		ret = fileread(dev, data);
+ 		break;
+ 	case DEVICE_MTD:
+-		ret = libubootenv_mtdread(dev, data);
++		ret = libubootenv_mtdread(dev, data, ctx->dynamic_env, ctx->top_limit);
+ 		break;
+ 	case DEVICE_UBI:
+ 		ret = libubootenv_ubiread(dev, data);
+diff --git a/src/uboot_mtd.c b/src/uboot_mtd.c
+index 7a946b4..7126221 100644
+--- a/src/uboot_mtd.c
++++ b/src/uboot_mtd.c
+@@ -299,7 +299,7 @@ out:
  	return ret;
  }
- 
--static int mtdread(struct uboot_flash_env *dev, void *data)
-+static int mtdread(struct uboot_flash_env *dev, void *data, bool is_dynamic, loff_t top_limit)
+
+-int libubootenv_mtdread(struct uboot_flash_env *dev, void *data)
++int libubootenv_mtdread(struct uboot_flash_env *dev, void *data, bool is_dynamic, loff_t top_limit)
  {
  	size_t count;
  	size_t blocksize;
-@@ -657,6 +730,17 @@ static int mtdread(struct uboot_flash_env *dev, void *data)
+@@ -318,6 +318,17 @@ int libubootenv_mtdread(struct uboot_flash_env *dev, void *data)
  		ret = read(dev->fd, data, dev->envsize);
  		break;
  	case MTD_NANDFLASH:
@@ -146,20 +176,11 @@ index 358dfbb..c1f334e 100644
  		if (dev->offset)
  			if (lseek(dev->fd, dev->offset, SEEK_SET) < 0) {
  				ret = -EIO;
-@@ -732,7 +816,7 @@ static int devread(struct uboot_ctx *ctx, unsigned int copy, void *data)
- 		ret = fileread(dev, data);
- 		break;
- 	case DEVICE_MTD:
--		ret = mtdread(dev, data);
-+		ret = mtdread(dev, data, ctx->dynamic_env, ctx->top_limit);
- 		break;
- 	case DEVICE_UBI:
- 		ret = ubiread(dev, data);
 diff --git a/src/uboot_private.h b/src/uboot_private.h
-index 40e5446..c8fecc4 100644
+index 4e96d9e..a0a561f 100644
 --- a/src/uboot_private.h
 +++ b/src/uboot_private.h
-@@ -114,10 +114,14 @@ LIST_HEAD(vars, var_entry);
+@@ -161,10 +161,14 @@ LIST_HEAD(vars, var_entry);
  struct uboot_ctx {
  	/** true if the environment is redundant */
  	bool redundant;
@@ -174,3 +195,12 @@ index 40e5446..c8fecc4 100644
  	/** devices where environment is stored */
  	struct uboot_flash_env envdevs[2];
  	/** Set which device contains the current(last valid) environment */
+@@ -195,7 +199,7 @@ struct uboot_ctx {
+ #define libubootenv_set_obsolete_flag(dev) (-1)
+ #else
+ int libubootenv_mtdgetinfo(int fd, struct uboot_flash_env *dev);
+-int libubootenv_mtdread(struct uboot_flash_env *dev, void *data);
++int libubootenv_mtdread(struct uboot_flash_env *dev, void *data, bool is_dynamic, loff_t top_limit);
+ int libubootenv_mtdwrite(struct uboot_flash_env *dev, void *data);
+ int libubootenv_ubi_update_name(struct uboot_flash_env *dev);
+ int libubootenv_ubiread(struct uboot_flash_env *dev, void *data);
