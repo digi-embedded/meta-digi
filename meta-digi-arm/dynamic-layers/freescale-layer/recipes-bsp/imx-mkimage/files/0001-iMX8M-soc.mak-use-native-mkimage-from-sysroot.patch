@@ -1,6 +1,6 @@
-From 3e0f78a4efeac4ea0651ac763099d780447a18b4 Mon Sep 17 00:00:00 2001
-From: Oleksandr Suvorov <oleksandr.suvorov@foundries.io>
-Date: Wed, 19 Jul 2023 18:34:32 +0300
+From 70b7d067ca0f6659e4f842f8d841714a26bf9d8c Mon Sep 17 00:00:00 2001
+From: Andrey Zhizhikin <andrey.z@gmail.com>
+Date: Thu, 21 Oct 2021 08:53:38 +0000
 Subject: [PATCH] iMX8M: soc.mak: use native mkimage from sysroot
 
 mkimage tool is provided as a part of sysroot from Yocto build. Current
@@ -13,12 +13,10 @@ build.
 
 Use it from the build sysroot, and do not pull the local version of it.
 
-Reinjected the original patch from Andrey Zhizhikin <andrey.z@gmail.com>
-
 Upstream-Status: Inappropriate [OE-specific]
-Signed-off-by: Oleksandr Suvorov <oleksandr.suvorov@foundries.io>
----
 
+Signed-off-by: Andrey Zhizhikin <andrey.z@gmail.com>
+---
  iMX8M/soc.mak | 11 +++++------
  1 file changed, 5 insertions(+), 6 deletions(-)
 
