@@ -19,11 +19,9 @@ SRC_URI = " \
         git://git.libcamera.org/libcamera/libcamera.git;protocol=https;branch=master;tag=v${PV} \
 "
 
-SRCREV = "e8d8e6c88bc7cf2a33a9ffbbe250838626c57de0"
+SRCREV = "e2e7c015cee997b9f992376fd2c29fa2d8813e1b"
 
 PE = "1"
-
-S = "${WORKDIR}/git"
 
 DEPENDS = "python3-pyyaml-native python3-jinja2-native python3-ply-native python3-jinja2-native udev gnutls chrpath-native libevent libyaml"
 DEPENDS += "${@bb.utils.contains('DISTRO_FEATURES', 'qt', 'qtbase qtbase-native', '', d)}"
@@ -98,12 +96,16 @@ GLIBC_64BIT_TIME_FLAGS = ""
 SRC_URI:remove = "git://git.libcamera.org/libcamera/libcamera.git;protocol=https;branch=master;tag=v${PV}"
 SRC_URI:prepend = "${LIBCAMERA_SRC};branch=${SRCBRANCH} "
 LIBCAMERA_SRC ?= "git://github.com/nxp-imx/libcamera.git;protocol=https"
-SRCBRANCH = "lf-6.12.49_2.2.0"
-SRCREV = "e8d8e6c88bc7cf2a33a9ffbbe250838626c57de0"
+SRCBRANCH = "lf-6.18.20_2.0.0"
+SRCREV = "e2e7c015cee997b9f992376fd2c29fa2d8813e1b"
 
 PACKAGECONFIG = "gst pycamera dng"
 
 ARM_PIPELINES .= ",nxp/neo"
+
+EXTRA_OEMESON += " \
+    --python.platlibdir=${PYTHON_SITEPACKAGES_DIR} \
+"
 
 # Qt installs native tools to /usr/libexec, but this is not in PATH
 PATH:prepend = "${@bb.utils.contains('DISTRO_FEATURES', 'qt', '${STAGING_LIBEXECDIR_NATIVE}:', '', d)}"
