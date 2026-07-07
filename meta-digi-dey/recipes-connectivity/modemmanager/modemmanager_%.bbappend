@@ -1,9 +1,8 @@
-# Copyright (C) 2017-2025, Digi International Inc.
+# Copyright (C) 2017-2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
 SRC_URI += " \
-    file://0001-modemmanager-Allow-optional-spaces-after-commas.patch \
     file://80-mm-net-device-blacklist.rules \
     file://late-modems-scan.service \
     file://late-modems-scan.timer \
@@ -17,12 +16,12 @@ PACKAGECONFIG:remove:dey = " polkit"
 do_install:append() {
 	# Install udev rules for ModemManager blacklist devices
 	install -d ${D}${nonarch_base_libdir}/udev/rules.d
-	install -m 0644 ${WORKDIR}/80-mm-net-device-blacklist.rules ${D}${nonarch_base_libdir}/udev/rules.d/
+	install -m 0644 ${UNPACKDIR}/80-mm-net-device-blacklist.rules ${D}${nonarch_base_libdir}/udev/rules.d/
 
 	# Install systemd service for scanning late modems
 	install -d ${D}${systemd_unitdir}/system/
-	install -m 0644 ${WORKDIR}/late-modems-scan.service ${D}${systemd_unitdir}/system/
-	install -m 0644 ${WORKDIR}/late-modems-scan.timer ${D}${systemd_unitdir}/system/
+	install -m 0644 ${UNPACKDIR}/late-modems-scan.service ${D}${systemd_unitdir}/system/
+	install -m 0644 ${UNPACKDIR}/late-modems-scan.timer ${D}${systemd_unitdir}/system/
 }
 
 SYSTEMD_SERVICE:${PN}:append = " late-modems-scan.timer"
