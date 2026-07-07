@@ -339,17 +339,15 @@ PREFERRED_VERSION_vulkan-loader:imxvulkan            ??= "1.3.275.0.imx"
 PREFERRED_VERSION_vulkan-tools:imxvulkan             ??= "1.3.275.0.imx"
 PREFERRED_VERSION_vulkan-validation-layers:imxvulkan ??= "1.3.275.0.imx"
 
-# Use i.MX optee Version
-PREFERRED_VERSION_optee-os:mx8-nxp-bsp     ??= "4.4.0.imx"
-PREFERRED_VERSION_optee-os:mx9-nxp-bsp     ??= "4.4.0.imx"
-PREFERRED_VERSION_optee-client:mx8-nxp-bsp ??= "4.4.0.imx"
-PREFERRED_VERSION_optee-client:mx9-nxp-bsp ??= "4.4.0.imx"
-PREFERRED_VERSION_optee-test:mx8-nxp-bsp   ??= "4.4.0.imx"
-PREFERRED_VERSION_optee-test:mx9-nxp-bsp   ??= "4.4.0.imx"
-
 # Firmware from NXP's "lf-6.6.52-2.2.1" release
 PREFERRED_VERSION_firmware-imx:imx-nxp-bsp ??= "8.26.1"
 PREFERRED_VERSION_imx-boot-firmware-files:imx-nxp-bsp ??= "8.26.1"
+
+# Use i.MX optee Version
+PREFERRED_VERSION_optee-os:imx-nxp-bsp     ??= "4.10.0.imx"
+PREFERRED_VERSION_optee-client:imx-nxp-bsp ??= "4.10.0.imx"
+PREFERRED_VERSION_optee-test:imx-nxp-bsp   ??= "4.10.0.imx"
+PREFERRED_VERSION_optee-os-tadevkit:imx-nxp-bsp   ??= "4.10.0.imx"
 
 # Optee runtime packages to install
 OPTEE_PKGS ??= "optee-client optee-os"

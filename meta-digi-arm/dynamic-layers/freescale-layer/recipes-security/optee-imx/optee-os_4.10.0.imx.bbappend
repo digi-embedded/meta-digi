@@ -28,7 +28,7 @@ do_deploy:append:ccimx93 () {
 
 do_install:append() {
     mkdir -p ${D}/environment-setup.d
-    sed -e "s,#OPTEE_ARCH#,${OPTEE_ARCH},g" ${WORKDIR}/environment.d-optee-sdk.sh >${D}/environment-setup.d/optee-sdk.sh
+    sed -e "s,#OPTEE_ARCH#,${OPTEE_ARCH},g" ${UNPACKDIR}/environment.d-optee-sdk.sh >${D}/environment-setup.d/optee-sdk.sh
 }
 
 FILES:${PN}-staticdev += "/environment-setup.d/"

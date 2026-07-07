@@ -14,22 +14,22 @@ Signed-off-by: Hector Palacios <hector.palacios@digi.com>
  2 files changed, 17 insertions(+)
 
 diff --git a/core/arch/arm/plat-imx/conf.mk b/core/arch/arm/plat-imx/conf.mk
-index c65e383edf38..ee0b6d6a0463 100644
+index 62dfdfd30..f1cadd2ed 100644
 --- a/core/arch/arm/plat-imx/conf.mk
 +++ b/core/arch/arm/plat-imx/conf.mk
-@@ -90,6 +90,8 @@ mx8ulp-flavorlist = \
+@@ -101,6 +101,8 @@ mx8ulp-flavorlist = \
  	mx8ulpevk \
- 
+
  mx93-flavorlist = \
 +	ccimx93dvk \
 +	ccimx93dvk_a0 \
  	mx93evk \
- 
+
  mx95-flavorlist = \
-@@ -510,6 +512,17 @@ CFG_DDR_SIZE ?= 0x20000000
+@@ -618,6 +620,17 @@ CFG_DDR_SIZE ?= 0x20000000
  CFG_UART_BASE ?= UART6_BASE
  endif
- 
+
 +ifneq (,$(filter $(PLATFORM_FLAVOR),ccimx93dvk))
 +CFG_DDR_SIZE ?= 0x40000000
 +CFG_UART_BASE ?= UART6_BASE
@@ -41,11 +41,11 @@ index c65e383edf38..ee0b6d6a0463 100644
 +$(call force,CFG_SOC_REV_A0,y)
 +endif
 +
- ifneq (,$(filter $(PLATFORM_FLAVOR),mx95evk))
+ ifneq (,$(filter $(PLATFORM_FLAVOR),mx95evk mx943evk mx952evk))
  CFG_DDR_SIZE ?= 0x80000000
  CFG_UART_BASE ?= UART1_BASE
 diff --git a/core/arch/arm/plat-imx/registers/imx93.h b/core/arch/arm/plat-imx/registers/imx93.h
-index 17f4d8f5755e..29070eb917ac 100644
+index 51ffbc453..d2cb22765 100644
 --- a/core/arch/arm/plat-imx/registers/imx93.h
 +++ b/core/arch/arm/plat-imx/registers/imx93.h
 @@ -14,7 +14,11 @@
@@ -58,5 +58,5 @@ index 17f4d8f5755e..29070eb917ac 100644
  #define MU_BASE 0x47530000
 +#endif
  #define MU_SIZE	   0x10000
- 
+
  #define MU_TRUST_BASE 0x47530000

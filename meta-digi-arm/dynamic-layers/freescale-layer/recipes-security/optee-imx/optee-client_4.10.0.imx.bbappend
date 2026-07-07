@@ -1,4 +1,4 @@
-# Copyright (C) 2024, 2025, Digi International Inc.
+# Copyright (C) 2024, 2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
