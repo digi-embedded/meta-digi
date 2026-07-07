@@ -4,7 +4,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
 SRC_URI += " \
     file://0001-networkmanager-trigger-dispatcher-on-per-device-conn.patch \
-    file://0002-connectivity-add-config-option-for-response-timeout.patch \
+    file://0002-networkmanager-fix-build-issues-caused-by-strict-typ.patch \
     file://NetworkManager.conf \
     file://networkmanager-init \
     file://nm.cellular \
@@ -51,8 +51,8 @@ inherit update-rc.d
 
 do_install:append() {
 	install -d ${D}${sysconfdir}/init.d ${D}${sysconfdir}/NetworkManager
-	install -m 0644 ${WORKDIR}/NetworkManager.conf ${D}${sysconfdir}/NetworkManager/
-	install -m 0755 ${WORKDIR}/networkmanager-init ${D}${sysconfdir}/init.d/networkmanager
+	install -m 0644 ${UNPACKDIR}/NetworkManager.conf ${D}${sysconfdir}/NetworkManager/
+	install -m 0755 ${UNPACKDIR}/networkmanager-init ${D}${sysconfdir}/init.d/networkmanager
 
 	#
 	# Customize NetworkManager
@@ -67,21 +67,21 @@ do_install:append() {
 	install -d ${D}${sysconfdir}/NetworkManager/system-connections/
 
 	# Ethernet
-	install -m 0600 ${WORKDIR}/nm.eth0.${ETH0_MODE} ${D}${sysconfdir}/NetworkManager/system-connections/nm.eth0
+	install -m 0600 ${UNPACKDIR}/nm.eth0.${ETH0_MODE} ${D}${sysconfdir}/NetworkManager/system-connections/nm.eth0
 	sed -i  -e "s,##ETH0_STATIC_CIDR##,${ETH0_STATIC_CIDR},g" \
 		-e "s,##ETH0_STATIC_GATEWAY##,${ETH0_STATIC_GATEWAY},g" \
 		-e "s,##ETH0_STATIC_DNS##,${ETH0_STATIC_DNS},g" \
 		${D}${sysconfdir}/NetworkManager/system-connections/nm.eth0
 
 	# Ethernet (second interface)
-	install -m 0600 ${WORKDIR}/nm.eth1.${ETH1_MODE} ${D}${sysconfdir}/NetworkManager/system-connections/nm.eth1
+	install -m 0600 ${UNPACKDIR}/nm.eth1.${ETH1_MODE} ${D}${sysconfdir}/NetworkManager/system-connections/nm.eth1
 	sed -i  -e "s,##ETH1_STATIC_CIDR##,${ETH1_STATIC_CIDR},g" \
 		-e "s,##ETH1_STATIC_GATEWAY##,${ETH1_STATIC_GATEWAY},g" \
 		-e "s,##ETH1_STATIC_DNS##,${ETH1_STATIC_DNS},g" \
 		${D}${sysconfdir}/NetworkManager/system-connections/nm.eth1
 
 	# Wireless (only IP settings; connection settings need to be provided at runtime)
-	install -m 0600 ${WORKDIR}/nm.wlan0.${WLAN0_MODE} ${D}${sysconfdir}/NetworkManager/system-connections/nm.wlan0
+	install -m 0600 ${UNPACKDIR}/nm.wlan0.${WLAN0_MODE} ${D}${sysconfdir}/NetworkManager/system-connections/nm.wlan0
 	sed -i  -e "s,##WLAN0_STATIC_CIDR##,${WLAN0_STATIC_CIDR},g" \
 		-e "s,##WLAN0_STATIC_GATEWAY##,${WLAN0_STATIC_GATEWAY},g" \
 		-e "s,##WLAN0_STATIC_DNS##,${WLAN0_STATIC_DNS},g" \
@@ -89,7 +89,7 @@ do_install:append() {
 
 	# Cellular
 	if [ -n "${@bb.utils.contains('DISTRO_FEATURES', 'cellular', '1', '', d)}" ]; then
-		install -m 0600 ${WORKDIR}/nm.cellular ${D}${sysconfdir}/NetworkManager/system-connections/nm.cellular
+		install -m 0600 ${UNPACKDIR}/nm.cellular ${D}${sysconfdir}/NetworkManager/system-connections/nm.cellular
 		[ -z "${CELLULAR_APN}" ] && sed -i -e "/##CELLULAR_APN##/d" ${D}${sysconfdir}/NetworkManager/system-connections/nm.cellular
 		[ -z "${CELLULAR_PIN}" ] && sed -i -e "/##CELLULAR_PIN##/d" ${D}${sysconfdir}/NetworkManager/system-connections/nm.cellular
 		[ -z "${CELLULAR_USER}" ] && sed -i -e "/##CELLULAR_USER##/d" ${D}${sysconfdir}/NetworkManager/system-connections/nm.cellular
@@ -106,9 +106,9 @@ do_install:append() {
 		${D}${sysconfdir}/NetworkManager/dispatcher.d/down.d \
 		${D}${sysconfdir}/NetworkManager/dispatcher.d/connectivity-change.d \
 		${D}${sysconfdir}/NetworkManager/dispatcher.d/device-connectivity-change.d
-	install -m 0755 ${WORKDIR}/01dispatcher ${D}${sysconfdir}/NetworkManager/dispatcher.d/
-	install -m 0755 ${WORKDIR}/ifdownup ${D}${sysconfdir}/NetworkManager/dispatcher.d/device-connectivity-change.d/
-	install -m 0755 ${WORKDIR}/p2pbridge ${D}${sysconfdir}/NetworkManager/dispatcher.d/pre-up.d/
+	install -m 0755 ${UNPACKDIR}/01dispatcher ${D}${sysconfdir}/NetworkManager/dispatcher.d/
+	install -m 0755 ${UNPACKDIR}/ifdownup ${D}${sysconfdir}/NetworkManager/dispatcher.d/device-connectivity-change.d/
+	install -m 0755 ${UNPACKDIR}/p2pbridge ${D}${sysconfdir}/NetworkManager/dispatcher.d/pre-up.d/
 	sed -i -e 's,##WLAN_P2P_INTERFACE##,${WLAN_P2P_INTERFACE},g' ${D}${sysconfdir}/NetworkManager/dispatcher.d/pre-up.d/p2pbridge
 	ln -s ../pre-up.d/p2pbridge ${D}${sysconfdir}/NetworkManager/dispatcher.d/down.d/p2pbridge
 

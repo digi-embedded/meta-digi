@@ -1,0 +1,41 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Thu, 25 Jun 2026 16:23:53 +0200
+Subject: [PATCH] networkmanager: fix build issues caused by strict type checks
+
+Fix compilation issues caused by strict type checking by using the proper cast
+macros and explicitly casting callback types where required.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ src/core/devices/nm-device.c | 2 +-
+ src/core/nm-dispatcher.c     | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/core/devices/nm-device.c b/src/core/devices/nm-device.c
+index a1429cd2eb..fae2311ec8 100644
+--- a/src/core/devices/nm-device.c
++++ b/src/core/devices/nm-device.c
+@@ -19486,7 +19486,7 @@ get_property(GObject *object, guint prop_id, GValue *value, GParamSpec *pspec)
+ static void
+ set_property(GObject *object, guint prop_id, const GValue *value, GParamSpec *pspec)
+ {
+-    NMDevice        *self = (NMDevice *) object;
++    NMDevice        *self = NM_DEVICE(object);
+     NMDevicePrivate *priv = NM_DEVICE_GET_PRIVATE(self);
+ 
+     switch (prop_id) {
+diff --git a/src/core/nm-dispatcher.c b/src/core/nm-dispatcher.c
+index d4a56ce5ff..07ac5ff4d8 100644
+--- a/src/core/nm-dispatcher.c
++++ b/src/core/nm-dispatcher.c
+@@ -1294,7 +1294,7 @@ nm_dispatcher_call_device_connectivity(NMConnectivityState connectivity_state,
+         connectivity_state,
+         NULL,
+         NULL,
+-        callback,
++        (NMDispatcherCallback) callback,
+         user_data,
+         out_call_id);
+ }
