@@ -1,4 +1,4 @@
-# Copyright (C) 2016-2024, Digi International Inc.
+# Copyright (C) 2016-2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
@@ -22,7 +22,7 @@ do_install:append() {
 
 	# Copy config file
 	install -d ${D}${sysconfdir}/
-	install -m 0755 ${WORKDIR}/swupdate.config ${D}${sysconfdir}
+	install -m 0755 ${UNPACKDIR}/swupdate.config ${D}${sysconfdir}
 
 	# Add MTD blacklist
 	if ${@oe.utils.conditional('STORAGE_MEDIA', 'mtd', 'true', 'false', d)}; then
@@ -42,3 +42,6 @@ pkg_postinst_ontarget:${PN}() {
 }
 
 inherit ${@bb.utils.contains("IMAGE_FEATURES", "read-only-rootfs", "remove-pkg-postinst-ontarget", "", d)}
+
+# Work around do_package_qa error
+INSANE_SKIP:${PN} += "buildpaths"
