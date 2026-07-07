@@ -14,35 +14,37 @@ This reverts commit 4f28004dbbc41abd6fbe84040327c852a1bc6ad5.
 
 https://onedigi.atlassian.net/browse/DEL-9356
 
+Upstream-Status: Inappropriate [DEY specific]
+
 Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
 ---
- libweston/renderer-g2d/g2d-renderer.c | 58 ++-------------------------
- 1 file changed, 3 insertions(+), 55 deletions(-)
+ libweston/renderer-g2d/g2d-renderer.c | 72 ++-------------------------
+ 1 file changed, 4 insertions(+), 68 deletions(-)
 
 diff --git a/libweston/renderer-g2d/g2d-renderer.c b/libweston/renderer-g2d/g2d-renderer.c
-index 8442fc5304ac..458912357e7e 100644
+index 2552292a..b9360271 100644
 --- a/libweston/renderer-g2d/g2d-renderer.c
 +++ b/libweston/renderer-g2d/g2d-renderer.c
-@@ -124,8 +124,6 @@ struct g2d_output_state {
- 
+@@ -134,8 +134,6 @@ struct g2d_output_state {
+
  struct g2d_surface_state {
  	float color[4];
 -	bool solid_clear;
 -	int clcolor;
  	struct weston_buffer_reference buffer_ref;
  	struct weston_buffer_release_reference buffer_release_ref;
- 	int pitch; /* in pixels */
-@@ -470,22 +468,6 @@ g2d_SetSurfaceRect(struct g2d_surfaceEx* g2dSurface, g2dRECT* rect)
+ 	struct weston_color_representation color_representation;
+@@ -436,22 +434,6 @@ g2d_SetSurfaceRect(struct g2d_surface* g2dSurface, g2dRECT* rect)
  #define _hasAlpha(format) (format==G2D_RGBA8888 || format==G2D_BGRA8888 \
  	|| format==G2D_ARGB8888 || format==G2D_ABGR8888)
- 
+
 -
 -static int
 -g2d_clear_solid(void *handle, struct g2d_surfaceEx *dstG2dSurface, g2dRECT *clipRect, int clcolor)
 -{
 -	struct g2d_surfaceEx* soildSurface = dstG2dSurface;
 -
--	g2d_SetSurfaceRect(soildSurface, clipRect);
+-	g2d_SetSurfaceRect(&soildSurface->base, clipRect);
 -	soildSurface->base.clrcolor = clcolor;
 -
 -	if(g2d_clear(handle,  &soildSurface->base)){
@@ -55,18 +57,18 @@ index 8442fc5304ac..458912357e7e 100644
  static int
  g2d_blit_surface(void *handle, struct g2d_surfaceEx * srcG2dSurface, struct g2d_surfaceEx *dstG2dSurface,
  	g2dRECT *srcRect, g2dRECT *dstRect)
-@@ -706,7 +688,6 @@ repaint_region(struct weston_view *ev, struct weston_output *output, struct g2d_
- 
- 	struct g2d_renderer *gr = get_renderer(ev->surface->compositor);
- 	struct g2d_surface_state *gs = get_surface_state(ev->surface);
+@@ -694,7 +676,6 @@ repaint_region(struct weston_paint_node *pnode,
+ {
+ 	struct g2d_renderer *gr = get_renderer(pnode->surface->compositor);
+ 	struct g2d_surface_state *gs = get_surface_state(pnode->surface);
 -	struct weston_buffer *buffer = gs->buffer_ref.buffer;
- 
- 	pixman_box32_t *rects, *surf_rects, *bb_rects;
- 	int i, j, nrects, nsurf, nbb=0;
-@@ -731,10 +712,8 @@ repaint_region(struct weston_view *ev, struct weston_output *output, struct g2d_
+
+ 	pixman_box32_t *rects, *bb_rects;
+ 	int i, j, k, n, nrects, positions_size, nbb, cnt = 0;
+@@ -728,10 +709,8 @@ repaint_region(struct weston_paint_node *pnode,
  		return;
  	}
- 
+
 -	if (!gs->solid_clear) {
 -		if (srcsurface.base.width <= 0 || srcsurface.base.height <= 0) {
 -			return;
@@ -74,9 +76,9 @@ index 8442fc5304ac..458912357e7e 100644
 +	if (srcsurface.base.width <= 0 || srcsurface.base.height <= 0) {
 +		return;
  	}
- 
- 	bb_rects = pixman_region32_rectangles(&ev->transform.boundingbox, &nbb);
-@@ -833,17 +812,7 @@ repaint_region(struct weston_view *ev, struct weston_output *output, struct g2d_
+
+ 	bb_rects = pixman_region32_rectangles(&pnode->view->transform.boundingbox, &nbb);
+@@ -899,30 +878,8 @@ repaint_region(struct weston_paint_node *pnode,
  				return;
  			}
  			g2d_set_clipping(gr->handle, clipRect.left, clipRect.top, clipRect.right, clipRect.bottom);
@@ -86,19 +88,33 @@ index 8442fc5304ac..458912357e7e 100644
 -			    buffer->pixel_format->format !=DRM_FORMAT_ARGB8888) {
 -				g2d_clear_solid(gr->handle, dstsurface, &clipRect, gs->clcolor);
 -			}
+-			else if (buffer && buffer->type == WESTON_BUFFER_DMABUF && hw_available == 1) {
+-				src_dma.base = srcsurface.base;
+-				for (int m = 0; m < gs->g2d_dmabuf.num_planes; m++) {
+-					src_dma.plane_fd[m] = gs->g2d_dmabuf.fds[m];
+-					src_dma.plane_offset[m] = gs->g2d_dmabuf.offsets[m];
+-				}
+-				dst_dma.base = dstsurface->base;
+-				dst_dma.plane_fd[0] = dstsurface->reserved[2];
+-				dst_dma.plane_offset[0] = 0;
+-				if(g2d_blit_surface_dmabuf(gr->handle, &src_dma, &dst_dma, &srcRect, &dstrect) < 0) {
+-					weston_log("G2D: dmabuf blit failed, fallback to default\n");
+-					g2d_blit_surface(gr->handle, &srcsurface, dstsurface, &srcRect, &dstrect);
+-				}
+-			}
 -			else
 -			{
 -				g2d_blit_surface(gr->handle, &srcsurface, dstsurface, &srcRect, &dstrect);
 -			}
--
++
 +			g2d_blit_surface(gr->handle, &srcsurface, dstsurface, &srcRect, &dstrect);
+
  		}
  	}
- }
-@@ -1414,24 +1383,6 @@ done:
+@@ -1630,24 +1587,6 @@ done:
  	weston_buffer_release_reference(&gs->buffer_release_ref, NULL);
  }
- 
+
 -static uint32_t
 -pack_color(const uint32_t format, float *c)
 -{
@@ -120,20 +136,20 @@ index 8442fc5304ac..458912357e7e 100644
  static void
  g2d_renderer_attach_solid(struct weston_surface *surface,
  			struct weston_buffer *buffer)
-@@ -1442,8 +1393,6 @@ g2d_renderer_attach_solid(struct weston_surface *surface,
+@@ -1658,8 +1597,6 @@ g2d_renderer_attach_solid(struct weston_surface *surface,
  	gs->color[1] = buffer->solid.g;
  	gs->color[2] = buffer->solid.b;
  	gs->color[3] = buffer->solid.a;
 -	gs->solid_clear = true;
 -	gs->clcolor = pack_color(buffer->pixel_format->format, gs->color);
  }
- 
+
  static void
-@@ -1936,7 +1885,6 @@ static void
- g2d_renderer_attach(struct weston_surface *es, struct weston_buffer *buffer)
- {
+@@ -2197,7 +2134,6 @@ g2d_renderer_attach(struct weston_paint_node *pnode)
+ 	struct weston_surface *es = pnode->surface;
+ 	struct weston_buffer *buffer = es->buffer_ref.buffer;
  	struct g2d_surface_state *gs = get_surface_state(es);
 -	gs->solid_clear = false;
- 
+
  	if (!buffer) {
  		gs->attached = 0;
