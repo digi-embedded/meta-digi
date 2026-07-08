@@ -13,7 +13,7 @@ S = "${UNPACKDIR}"
 
 inherit systemd features_check
 
-REQUIRED_DISTRO_FEATURES= "systemd"
+REQUIRED_DISTRO_FEATURES = "systemd"
 
 SYSTEMD_SERVICE:${PN} = "system-monitor.service"
 

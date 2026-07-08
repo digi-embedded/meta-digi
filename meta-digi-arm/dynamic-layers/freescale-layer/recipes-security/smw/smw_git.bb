@@ -59,7 +59,7 @@ TARGET_LDFLAGS:remove = "${DEBUG_PREFIX_MAP}"
 
 # DEY: from meta-arm's optee.inc
 TA_DEV_KIT_DIR = "${STAGING_INCDIR}/optee/export-user_ta"
-export OPENSSL_MODULES="${STAGING_LIBDIR_NATIVE}/ossl-modules"
+export OPENSSL_MODULES = "${STAGING_LIBDIR_NATIVE}/ossl-modules"
 
 EXTRA_OECMAKE = " \
     -DYOCTO_BUILD=ON \
