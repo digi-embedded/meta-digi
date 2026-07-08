@@ -223,6 +223,8 @@ SIGGEN_EXCLUDE_SAFE_RECIPE_DEPS:append = " \
     imx-test->virtual/imxvpu \
 "
 
+DISTRO_FEATURES:append = " opencl pam"
+
 # Firmware used for boot.
 IMX_EXTRA_FIRMWARE                   ?= ""
 IMX_EXTRA_FIRMWARE:mx8-generic-bsp    = "imx-boot-firmware-files imx-sc-firmware imx-seco"
@@ -287,7 +289,7 @@ PREFERRED_VERSION_gstreamer1.0-rtsp-server:imx-nxp-bsp  ??= "1.28.1"
 PREFERRED_VERSION_gstreamer1.0-vaapi:imx-nxp-bsp        ??= "1.28.1"
 
 # Use newer libvpx from 'meta-oe' (otherwise uses older from 'meta-webkit)
-PREFERRED_VERSION_libvpx:imx-nxp-bsp ??= "1.14.%"
+PREFERRED_VERSION_libvpx:imx-nxp-bsp ??= "1.16.%"
 
 # Determines if the SoC has support for Vivante kernel driver
 SOC_HAS_VIVANTE_KERNEL_DRIVER_SUPPORT        = "0"
@@ -302,21 +304,26 @@ MACHINE_HAS_VIVANTE_KERNEL_DRIVER_SUPPORT ?= "${SOC_HAS_VIVANTE_KERNEL_DRIVER_SU
 IMXGPU_GRAPHICS_PROVIDER:imxviv  ?= "imx-gpu-viv"
 IMXGPU_GRAPHICS_PROVIDER:imxmali ?= "mali-imx"
 
-PREFERRED_PROVIDER_virtual/egl:imxgpu        ?= "${IMXGPU_GRAPHICS_PROVIDER}"
-PREFERRED_PROVIDER_virtual/libgl:imxgpu      ?= "mesa-gl"
-PREFERRED_PROVIDER_virtual/mesa:imxgpu       ?= "mesa-gl"
-PREFERRED_PROVIDER_virtual/libgles1:imxgpu3d ?= "${IMXGPU_GRAPHICS_PROVIDER}"
-PREFERRED_PROVIDER_virtual/libgles2:imxgpu3d ?= "${IMXGPU_GRAPHICS_PROVIDER}"
-PREFERRED_PROVIDER_virtual/libgles3:imxgpu3d ?= "${IMXGPU_GRAPHICS_PROVIDER}"
+PREFERRED_PROVIDER_virtual/egl:imxgpu          ?= "${IMXGPU_GRAPHICS_PROVIDER}"
+PREFERRED_PROVIDER_virtual/libgl:imxgpu        ?= "mesa-gl"
+PREFERRED_PROVIDER_virtual/mesa:imxgpu         ?= "mesa-gl"
+PREFERRED_PROVIDER_virtual/libgles1:imxgpu3d   ?= "${IMXGPU_GRAPHICS_PROVIDER}"
+PREFERRED_PROVIDER_virtual/libgles2:imxgpu3d   ?= "${IMXGPU_GRAPHICS_PROVIDER}"
+PREFERRED_PROVIDER_virtual/libgles3:imxgpu3d   ?= "${IMXGPU_GRAPHICS_PROVIDER}"
 
 # The Vivante OpenCL implementation doesn't work with the standard headers and loader
 PREFERRED_PROVIDER_opencl-clhpp:imxviv         ?= "imx-gpu-viv"
 PREFERRED_PROVIDER_opencl-headers:imxviv       ?= "imx-gpu-viv"
 PREFERRED_PROVIDER_opencl-icd-loader:imxviv    ?= "imx-gpu-viv"
-PREFERRED_PROVIDER_virtual/opencl-icd:imxviv   ?= "imx-gpu-viv"
+PREFERRED_PROVIDER_virtual/libopencl1:imxviv   ?= "imx-gpu-viv"
 
-PREFERRED_PROVIDER_virtual/libg2d            ?= "imx-gpu-g2d"
-PREFERRED_PROVIDER_virtual/libg2d:imxdpu     ?= "imx-dpu-g2d"
+# Set preferred OpenCL ICD runtime
+PREFERRED_RPROVIDER_virtual-opencl-icd         ?= "libopencl-mesa"
+PREFERRED_RPROVIDER_virtual-opencl-icd:imxviv  ?= "libopencl-imx"
+PREFERRED_RPROVIDER_virtual-opencl-icd:imxmali ?= "mali-imx-libopencl"
+
+PREFERRED_PROVIDER_virtual/libg2d              ?= "imx-gpu-g2d"
+PREFERRED_PROVIDER_virtual/libg2d:imxdpu       ?= "imx-dpu-g2d"
 PREFERRED_PROVIDER_virtual/libg2d:mx93-nxp-bsp ?= "imx-pxp-g2d"
 
 PREFERRED_VERSION_weston:imx-nxp-bsp      ??= "15.0.1.imx"
@@ -352,18 +359,6 @@ BBMASK += "meta-freescale/recipes-graphics/mesa/mesa-gl.bbappend"
 
 PREFERRED_VERSION_mesa         = "26.0.5"
 PREFERRED_VERSION_mesa:imxmali = "26.0.6.imx"
-# ML on ccimx95 (backport from NXP's lf-6.12.49-2.2.0)
-PREFERRED_VERSION_flatbuffers-native:mx95-nxp-bsp ??= "24.3.25"
-PREFERRED_VERSION_flatbuffers:mx95-nxp-bsp ??= "24.3.25"
-PREFERRED_VERSION_neutron:mx95-nxp-bsp ??= "2.2.1"
-PREFERRED_VERSION_nnstreamer-edge:mx95-nxp-bsp ??= "0.2.6"
-PREFERRED_VERSION_nnstreamer:mx95-nxp-bsp ??= "2.4.2"
-PREFERRED_VERSION_onnxruntime:mx95-nxp-bsp ??= "1.22.0"
-PREFERRED_VERSION_python3-flatbuffers:mx95-nxp-bsp ??= "24.3.25"
-PREFERRED_VERSION_tensorflow-lite-host-tools-native:mx95-nxp-bsp ??= "2.19.0"
-PREFERRED_VERSION_tensorflow-lite-host-tools:mx95-nxp-bsp ??= "2.19.0"
-PREFERRED_VERSION_tensorflow-lite-neutron-delegate:mx95-nxp-bsp ??= "2.19.0"
-PREFERRED_VERSION_tensorflow-lite:mx95-nxp-bsp ??= "2.19.0"
 
 EXTRA_IMAGEDEPENDS += "u-boot"
 
