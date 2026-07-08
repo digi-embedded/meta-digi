@@ -11,7 +11,7 @@ ALSA_UTILS_PKGS = " \
     alsa-utils-alsamixer \
     alsa-utils-amixer \
     alsa-utils-aplay \
-    alsa-utils-speakertest \
+    alsa-utils-speaker-test \
 "
 
 RDEPENDS:${PN} = "\
