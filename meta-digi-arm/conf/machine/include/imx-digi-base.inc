@@ -348,6 +348,10 @@ OPTEE_PKGS ??= "optee-client optee-os"
 PREFERRED_VERSION_opencv:mx8-nxp-bsp ??= "4.13.0.imx"
 PREFERRED_VERSION_opencv:mx9-nxp-bsp ??= "4.13.0.imx"
 
+BBMASK += "meta-freescale/recipes-graphics/mesa/mesa-gl.bbappend"
+
+PREFERRED_VERSION_mesa         = "26.0.5"
+PREFERRED_VERSION_mesa:imxmali = "26.0.6.imx"
 # ML on ccimx95 (backport from NXP's lf-6.12.49-2.2.0)
 PREFERRED_VERSION_flatbuffers-native:mx95-nxp-bsp ??= "24.3.25"
 PREFERRED_VERSION_flatbuffers:mx95-nxp-bsp ??= "24.3.25"
