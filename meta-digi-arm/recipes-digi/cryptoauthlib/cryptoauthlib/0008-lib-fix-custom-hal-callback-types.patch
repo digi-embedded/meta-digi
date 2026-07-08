@@ -1,0 +1,58 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Fri, 26 Jun 2026 12:40:10 +0200
+Subject: [PATCH] lib: fix custom HAL callback types
+
+ATCAHAL_t stores typed callbacks using ATCAIfaceCfg and ATCAIface, but
+the custom interface configuration still exposes those callbacks as
+void pointers. Use the real struct pointer types in ATCAIfaceCfg without
+referencing the ATCAIfaceCfg typedef before it is declared.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ lib/atca_iface.h | 17 +++++++++--------
+ 1 file changed, 9 insertions(+), 8 deletions(-)
+
+diff --git a/lib/atca_iface.h b/lib/atca_iface.h
+index 8db967b3..1d88fba4 100644
+--- a/lib/atca_iface.h
++++ b/lib/atca_iface.h
+@@ -41,6 +41,7 @@ extern "C" {
+
+ #include "atca_command.h"
+
++struct atca_iface;
+ typedef enum
+ {
+     ATCA_I2C_IFACE,
+@@ -63,7 +64,7 @@ typedef enum
+    architecture and framework.
+  */
+
+-typedef struct
++typedef struct atca_iface_cfg
+ {
+
+     ATCAIfaceType  iface_type;      // active iface - how to interpret the union below
+@@ -103,13 +104,13 @@ typedef struct
+
+         struct ATCACUSTOM
+         {
+-            ATCA_STATUS (*halinit)(void *hal, void *cfg);
+-            ATCA_STATUS (*halpostinit)(void *iface);
+-            ATCA_STATUS (*halsend)(void *iface, uint8_t *txdata, int txlength);
+-            ATCA_STATUS (*halreceive)(void *iface, uint8_t* rxdata, uint16_t* rxlength);
+-            ATCA_STATUS (*halwake)(void *iface);
+-            ATCA_STATUS (*halidle)(void *iface);
+-            ATCA_STATUS (*halsleep)(void *iface);
++            ATCA_STATUS (*halinit)(void *hal, struct atca_iface_cfg *cfg);
++            ATCA_STATUS (*halpostinit)(struct atca_iface *iface);
++            ATCA_STATUS (*halsend)(struct atca_iface *iface, uint8_t *txdata, int txlength);
++            ATCA_STATUS (*halreceive)(struct atca_iface *iface, uint8_t* rxdata, uint16_t* rxlength);
++            ATCA_STATUS (*halwake)(struct atca_iface *iface);
++            ATCA_STATUS (*halidle)(struct atca_iface *iface);
++            ATCA_STATUS (*halsleep)(struct atca_iface *iface);
+             ATCA_STATUS (*halrelease)(void* hal_data);
+         } atcacustom;
+
