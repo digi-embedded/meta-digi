@@ -42,6 +42,9 @@ do_compile:append() {
 do_install() {
 	oe_runmake 'DESTDIR=${D}' install install-python-bindings
 
+	# Fix buildpaths issue
+	rm -f ${D}${PYTHON_SITEPACKAGES_DIR}/digi_apix-*.dist-info/direct_url.json
+
 	# Install udev rules for digiapix
 	install -d ${D}${sysconfdir}/udev/rules.d ${D}${sysconfdir}/udev/scripts
 	install -m 0644 ${UNPACKDIR}/99-digiapix.rules ${D}${sysconfdir}/udev/rules.d/
