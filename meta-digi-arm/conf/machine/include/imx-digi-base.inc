@@ -345,8 +345,8 @@ PREFERRED_VERSION_optee-os-tadevkit:imx-nxp-bsp   ??= "4.10.0.imx"
 OPTEE_PKGS ??= "optee-client optee-os"
 
 # Use i.MX opencv Version
-PREFERRED_VERSION_opencv:mx8-nxp-bsp ??= "4.10.0.imx"
-PREFERRED_VERSION_opencv:mx9-nxp-bsp ??= "4.10.0.imx"
+PREFERRED_VERSION_opencv:mx8-nxp-bsp ??= "4.13.0.imx"
+PREFERRED_VERSION_opencv:mx9-nxp-bsp ??= "4.13.0.imx"
 
 # ML on ccimx95 (backport from NXP's lf-6.12.49-2.2.0)
 PREFERRED_VERSION_flatbuffers-native:mx95-nxp-bsp ??= "24.3.25"
