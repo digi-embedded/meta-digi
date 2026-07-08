@@ -23,6 +23,7 @@ UBOOT_SUFFIX = "bin"
 FIP_UBOOT_DTB = "u-boot"
 # Include boot script into the FIT image
 UBOOT_ENV = "boot"
+UBOOT_ENV_SRC_SUFFIX = "txt"
 # For FIT image usage
 UBOOT_ENTRYPOINT = "0x88000000"
 UBOOT_DTB_LOADADDRESS = "0x8a000000"
