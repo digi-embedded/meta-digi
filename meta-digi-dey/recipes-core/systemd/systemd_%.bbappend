@@ -6,7 +6,11 @@ SRC_URI += " \
 "
 
 # Remove systemd-networkd from our images, since we already use NetworkManager
-PACKAGECONFIG:remove:dey = "networkd"
+# Remove OSC 3008 standard which is not compatible with some terminals
+PACKAGECONFIG:remove:dey = " \
+    osc-context \
+    networkd \
+"
 
 do_install:append () {
     # Disable the assignment of the fixed network interface name
