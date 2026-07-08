@@ -29,7 +29,10 @@ I2C_BUS:ccimx8m = "0"
 I2C_SPEED ?= "400000"
 I2C_SPEED:ccimx6qpsbc = "100000"
 
-EXTRA_OECMAKE += "-DATCA_HAL_I2C_BUS=${I2C_BUS} -DATCA_HAL_I2C_SPEED=${I2C_SPEED} -DBUILD_TESTS=on"
+EXTRA_OECMAKE += "-DATCA_HAL_I2C_BUS=${I2C_BUS} \
+                  -DATCA_HAL_I2C_SPEED=${I2C_SPEED} \
+                  -DBUILD_TESTS=on \
+                  -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
 
 inherit cmake
 
