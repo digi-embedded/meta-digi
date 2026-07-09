@@ -116,9 +116,6 @@ PACKAGES =+ " \
     ${PN}-cert \
     ${PN}-daemon \
     ${PN}-gs-demo \
-    ${PN}-legacy \
-    ${PN}-legacy-dev \
-    ${PN}-legacy-staticdev \
 "
 
 FILES:${PN}-cert = "${sysconfdir}/ssl/certs/Digi_Int-ca-cert-public.crt"
@@ -137,24 +134,7 @@ FILES:${PN}-gs-demo = " \
     ${systemd_unitdir}/system/cccs-gs-demo.service \
     ${sysconfdir}/cccs-gs-demo \
 "
-
-FILES:${PN}-legacy = " \
-    ${bindir}/cloud-connector \
-    ${sysconfdir}/cc.conf \
-"
-
-FILES:${PN}-legacy-dev = " \
-    ${includedir}/cloudconnector \
-    ${libdir}/pkgconfig/cloudconnector.pc \
-"
-
-FILES:${PN}-legacy-staticdev = " \
-    ${libdir}/libcloudconnector.a \
-"
-
 CONFFILES:${PN}-daemon += "${sysconfdir}/cccs.conf"
-
-CONFFILES:${PN}-legacy += "${sysconfdir}/cc.conf"
 
 # 'cccsd-init' script uses '/etc/init.d/functions'
 RDEPENDS:${PN}-daemon = " \
@@ -169,8 +149,6 @@ RDEPENDS:${PN}-gs-demo = " \
     ${PN}-daemon \
     initscripts-functions \
 "
-
-RDEPENDS:${PN}-legacy = "${PN} ${PN}-cert"
 
 # Disable extra compilation checks from SECURITY_CFLAGS to avoid build errors
 lcl_maybe_fortify:pn-cccs = ""
