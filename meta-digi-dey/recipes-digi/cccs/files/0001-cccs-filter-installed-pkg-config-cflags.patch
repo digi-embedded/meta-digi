@@ -1,0 +1,57 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Wed, 8 Jul 2026 22:05:00 +0200
+Subject: [PATCH] cccs: filter installed pkg-config include paths
+
+The generated cccs/cloudconnector .pc files describe the installed
+layout, so their Cflags expand to /usr/include paths during do_compile.
+Filter those installed include paths while keeping the pkg-config query
+in place.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ cccs-daemon/Makefile     | 2 +-
+ cccs-gs-demo/Makefile    | 2 +-
+ cccs-legacy-app/Makefile | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/cccs-daemon/Makefile b/cccs-daemon/Makefile
+index 1366b4e..bc70770 100644
+--- a/cccs-daemon/Makefile
++++ b/cccs-daemon/Makefile
+@@ -67,7 +67,7 @@ CFLAGS += -DGIT_REVISION=\"$(if $(GIT_REVISION),-g$(GIT_REVISION))\"
+ 
+ CFLAGS += -g -O -DDEBUG
+ 
+-CFLAGS += $(shell PKG_CONFIG_PATH=../library:$${PKG_CONFIG_PATH} pkg-config --cflags cccs)
++CFLAGS += $(filter-out -I/usr/include -I/usr/include/%,$(shell PKG_CONFIG_PATH=../library:$${PKG_CONFIG_PATH} pkg-config --cflags cccs))
+ CFLAGS += $(shell pkg-config --cflags libdigiapix)
+ CFLAGS += $(shell pkg-config --cflags json-c)
+ 
+diff --git a/cccs-gs-demo/Makefile b/cccs-gs-demo/Makefile
+index 4e3548f..c7de0aa 100644
+--- a/cccs-gs-demo/Makefile
++++ b/cccs-gs-demo/Makefile
+@@ -51,7 +51,7 @@ CFLAGS += -g -O -DDEBUG
+ 
+ CFLAGS += -I $(SRC)
+ CFLAGS += -I$(CC_LIB_SRC)/services-client -I$(CC_LIB_SRC)
+-CFLAGS += $(shell PKG_CONFIG_PATH=../library:$${PKG_CONFIG_PATH} pkg-config --cflags cccs)
++CFLAGS += $(filter-out -I/usr/include -I/usr/include/%,$(shell PKG_CONFIG_PATH=../library:$${PKG_CONFIG_PATH} pkg-config --cflags cccs))
+ CFLAGS += $(shell pkg-config --cflags libdigiapix)
+ CFLAGS += $(shell pkg-config --cflags json-c)
+ 
+diff --git a/cccs-legacy-app/Makefile b/cccs-legacy-app/Makefile
+index fcf7e0d..5a76642 100644
+--- a/cccs-legacy-app/Makefile
++++ b/cccs-legacy-app/Makefile
+@@ -67,7 +67,7 @@ CFLAGS += -DGIT_REVISION=\"$(if $(GIT_REVISION),-g$(GIT_REVISION))\"
+ 
+ CFLAGS += -g -O -DDEBUG
+ 
+-CFLAGS += $(shell PKG_CONFIG_PATH=../library:$${PKG_CONFIG_PATH} pkg-config --cflags cloudconnector)
++CFLAGS += $(filter-out -I/usr/include -I/usr/include/%,$(shell PKG_CONFIG_PATH=../library:$${PKG_CONFIG_PATH} pkg-config --cflags cloudconnector))
+ CFLAGS += $(shell pkg-config --cflags libdigiapix)
+ CFLAGS += $(shell pkg-config --cflags json-c)
+ 

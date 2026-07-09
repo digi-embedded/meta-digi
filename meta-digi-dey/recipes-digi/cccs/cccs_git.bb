@@ -25,6 +25,7 @@ SRC_URI = " \
     file://cccsd.tab \
     file://cccs-gs-demo-init \
     file://cccs-gs-demo.service \
+    file://0001-cccs-filter-installed-pkg-config-cflags.patch \
 "
 SRC_URI:append = "${@oe.utils.ifelse(d.getVar('CCCS_CONF_PATH'), \
                      oe.utils.ifelse(d.getVar('CCCS_CONF_PATH').startswith('/'), "file://%s" % d.getVar('CCCS_CONF_PATH'), d.getVar('CCCS_CONF_PATH')), '')}"
