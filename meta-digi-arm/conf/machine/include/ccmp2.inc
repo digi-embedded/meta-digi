@@ -53,7 +53,7 @@ OPTEE_PKGS ??= "optee-client"
 # Kernel
 # =========================================================================
 KERNEL_IMAGETYPE = "${@bb.utils.contains('TRUSTFENCE_SIGN_FIT_STM', '1', 'fitImage', 'Image.gz', d)}"
-KERNEL_CLASSES = "kernel-fitimage"
+KERNEL_CLASSES = "kernel-fit-extra-artifacts"
 KERNEL_ALT_IMAGETYPE = "vmlinux"
 KERNEL_DEFCONFIG ?= "arch/arm64/configs/ccmp2_defconfig"
 
