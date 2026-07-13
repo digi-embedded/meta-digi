@@ -17,8 +17,16 @@ BOOT_TOOLS = "imx-boot-tools"
 
 EXTRA_OEMAKE += "${@oe.utils.conditional('TRUSTFENCE_CONSOLE_DISABLE', '1', 'LOG_LEVEL=0', '', d)}"
 
-# Build ATF for imx93 SOC revision A0
-do_compile:append:ccimx93() {
+# Remove the bl31 target from EXTRA_OEMAKE to allow atomic make invocations
+EXTRA_OEMAKE:remove:ccimx93 = "bl31"
+
+# Build ATF for imx93 SOC revisions (including A0)
+do_compile:ccimx93() {
+	# Build standard revision
+	oe_runmake clean
+	oe_runmake bl31
+
+	# Build A0 revision
 	oe_runmake SOC_REV_A0=1 BUILD_BASE=build-A0 clean
 	oe_runmake SOC_REV_A0=1 BUILD_BASE=build-A0 bl31
 	if ${BUILD_OPTEE}; then
