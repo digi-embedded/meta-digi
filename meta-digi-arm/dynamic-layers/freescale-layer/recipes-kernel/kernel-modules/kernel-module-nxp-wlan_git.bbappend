@@ -1,6 +1,11 @@
-# Copyright (C) 2023-2025 Digi International Inc.
+# Copyright (C) 2023-2026 Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
+
+# Use latest NXP Wi-Fi kernel module
+SRC_URI = "${MRVL_SRC};branch=${SRCBRANCH}"
+SRCBRANCH = "lf-6.18.20_2.0.0"
+SRCREV = "2e481212d262758cbd4d0fc7ea95a2ad5f704bc3"
 
 SRC_URI:append = " \
     file://81-iw612-wifi.rules \
@@ -8,23 +13,22 @@ SRC_URI:append = " \
     file://watch_regdomain.sh \
     file://watch-regdomain.service \
     file://watch-regdomain.timer \
-    file://0001-mxm_wifiex-do-not-process-countryIE-internally.patch \
 "
 
 do_install:append () {
 	install -d ${D}${sysconfdir}/udev/rules.d
-	install -m 0644 ${WORKDIR}/81-iw612-wifi.rules ${D}${sysconfdir}/udev/rules.d/
+	install -m 0644 ${UNPACKDIR}/81-iw612-wifi.rules ${D}${sysconfdir}/udev/rules.d/
 	install -d ${D}${sysconfdir}/udev/scripts
-	install -m 0777 ${WORKDIR}/load_iw612.sh ${D}${sysconfdir}/udev/scripts/
+	install -m 0777 ${UNPACKDIR}/load_iw612.sh ${D}${sysconfdir}/udev/scripts/
 
 	if ${@bb.utils.contains('DISTRO_FEATURES','systemd','true','false',d)}; then
 		install -d ${D}${systemd_system_unitdir}
-		install -m 0644 ${WORKDIR}/watch-regdomain.service ${D}${systemd_system_unitdir}/watch-regdomain.service
-		install -m 0644 ${WORKDIR}/watch-regdomain.timer ${D}${systemd_system_unitdir}/watch-regdomain.timer
+		install -m 0644 ${UNPACKDIR}/watch-regdomain.service ${D}${systemd_system_unitdir}/watch-regdomain.service
+		install -m 0644 ${UNPACKDIR}/watch-regdomain.timer ${D}${systemd_system_unitdir}/watch-regdomain.timer
 	fi
 
 	install -d ${D}${sbindir}
-	install -m 0755 ${WORKDIR}/watch_regdomain.sh ${D}${sbindir}/
+	install -m 0755 ${UNPACKDIR}/watch_regdomain.sh ${D}${sbindir}/
 }
 
 FILES:${PN}:append = " \
