@@ -41,10 +41,12 @@ add_custom_target(generate_xdg_shell_protocol ALL)
 wayland_generate("${WAYLAND_PROTOCOLS_BASE}/stable/xdg-shell/xdg-shell.xml" "${WAYLAND_PROTOCOLS_DIR}" "wayland_xdg_shell"  generate_xdg_shell_protocol)
 
 add_subdirectory(lvgl)
+add_dependencies(lvgl generate_xdg_shell_protocol)
 target_include_directories(lvgl PRIVATE ${WAYLAND_PROTOCOLS_DIR})
 target_include_directories(lvgl PUBLIC ${PROJECT_SOURCE_DIR})
 
 add_executable(main main.c mouse_cursor_icon.c ${WAYLAND_PROTOCOLS_DIR}/wayland_xdg_shell.c)
+add_dependencies(main generate_xdg_shell_protocol)
 
 target_link_libraries(main lvgl lvgl::examples lvgl::demos ${PKG_WAYLAND_LIBRARIES} m pthread)
 add_custom_target (run COMMAND ${EXECUTABLE_OUTPUT_PATH}/main DEPENDS main)
