@@ -14,9 +14,9 @@ Signed-off-by: Jose Diaz de Grenu <Jose.DiazdeGrenu@digi.com>
  profiles/audio/avrcp.c |   30 +-
  tools/hciattach.c      |   45 +-
  tools/hciattach.h      |    1 +
- tools/hciattach_rome.c | 1941 ++++++++++++++++++++++++++++++++++++++++
+ tools/hciattach_rome.c | 1942 ++++++++++++++++++++++++++++++++++++++++
  tools/hciattach_rome.h |  390 ++++++++
- 6 files changed, 2401 insertions(+), 9 deletions(-)
+ 6 files changed, 2402 insertions(+), 9 deletions(-)
  create mode 100644 tools/hciattach_rome.c
  create mode 100644 tools/hciattach_rome.h
 
@@ -250,10 +250,10 @@ index dfa4c1e7a..9bb8b53d1 100644
  		const char *bdaddr);
 diff --git a/tools/hciattach_rome.c b/tools/hciattach_rome.c
 new file mode 100644
-index 000000000..61db27507
+index 000000000..7d7514b35
 --- /dev/null
 +++ b/tools/hciattach_rome.c
-@@ -0,0 +1,1941 @@
+@@ -0,0 +1,1942 @@
 +/*
 + *
 + *  Copyright (c) 2013-2015, The Linux Foundation. All rights reserved.
@@ -1135,7 +1135,8 @@ index 000000000..61db27507
 +    char *line = NULL;
 +    char *pch = NULL;
 +    char param_str[20];
-+    int bytes_read = 0, position;
++    size_t bytes_read = 0;
++    int position;
 +    int ret = -1;
 +
 +    if (!file_path || !param) {
