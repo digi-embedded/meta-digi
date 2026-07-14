@@ -1,4 +1,4 @@
-# Copyright (C) 2025, Digi International Inc.
+# Copyright (C) 2025,2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend:dey := "${THISDIR}/files:"
 
@@ -18,14 +18,14 @@ do_install:append() {
 	if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
 		# Install systemd unit files
 		install -d ${D}${systemd_unitdir}/system
-		install -m 0644 ${WORKDIR}/flutter-demo-init.service ${D}${systemd_unitdir}/system/
+		install -m 0644 ${UNPACKDIR}/flutter-demo-init.service ${D}${systemd_unitdir}/system/
 		sed -i -e "s,##FLUTTER_DEMO_NAME##,${FLUTTER_DEMO_NAME},g" \
 			"${D}${systemd_unitdir}/system/flutter-demo-init.service"
 	fi
 
 	# Install wrapper bootscript to launch Flutter demo on boot
 	install -d ${D}${sysconfdir}/init.d
-	install -m 0755 ${WORKDIR}/flutter-demo-init ${D}${sysconfdir}/flutter-demo-init
+	install -m 0755 ${UNPACKDIR}/flutter-demo-init ${D}${sysconfdir}/flutter-demo-init
 	ln -sf ${sysconfdir}/flutter-demo-init ${D}${sysconfdir}/init.d/flutter-demo-init
 	sed -i -e "s@##FLUTTER_SDK_TAG##@${FLUTTER_SDK_TAG}@g" \
 		   -e "s@##FLUTTER_MODE##@${FLUTTER_MODE}@g" \

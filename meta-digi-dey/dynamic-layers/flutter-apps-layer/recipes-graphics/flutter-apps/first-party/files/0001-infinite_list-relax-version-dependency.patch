@@ -2,6 +2,8 @@ From: Javier Viguera <javier.viguera@digi.com>
 Date: Thu, 27 Nov 2025 11:44:35 +0100
 Subject: [PATCH] infinite_list: relax version dependency
 
+Upstream-Status: Inappropriate [DEY specific]
+
 Signed-off-by: Javier Viguera <javier.viguera@digi.com>
 ---
  infinite_list/pubspec.yaml | 2 +-
