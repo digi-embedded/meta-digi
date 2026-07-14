@@ -360,6 +360,9 @@ BBMASK += "meta-freescale/recipes-graphics/mesa/mesa-gl.bbappend"
 PREFERRED_VERSION_mesa         = "26.0.5"
 PREFERRED_VERSION_mesa:imxmali = "26.0.6.imx"
 
+# Use NXP Wi-Fi firmware
+PREFERRED_RPROVIDER_linux-firmware-nxp9098-common = "firmware-nxp-wifi"
+
 EXTRA_IMAGEDEPENDS += "u-boot"
 
 # Do not update fstab file when using wic images
