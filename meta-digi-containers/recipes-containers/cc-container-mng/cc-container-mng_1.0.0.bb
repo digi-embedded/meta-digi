@@ -18,7 +18,7 @@ SRC_URI = " \
 SRC_URI[archive.md5sum] = "2ae2c3c09e9bf223e7de4ec0994376f3"
 SRC_URI[archive.sha256sum] = "627d90eb53a48bf978fb6993f661af3dba8e6bf091d295ff481457e4c0cb96a0"
 
-S = "${WORKDIR}/${BP}"
+S = "${UNPACKDIR}/${BP}"
 
 inherit python3native python3-dir systemd
 
@@ -34,6 +34,8 @@ RDEPENDS:${PN} += " \
     python3-asyncio \
     python3-json \
     python3-logging \
+    python3-shell \
+    python3-sqlite3 \
 "
 
 do_install() {
@@ -48,13 +50,13 @@ do_install() {
     rm -f ${D}${PYTHON_SITEPACKAGES_DIR}/digi_cc_container-${PV}.dist-info/direct_url.json
 
     install -d ${D}${bindir}
-    install -m 0755 ${WORKDIR}/cc-containerd ${D}${bindir}/cc-containerd
-    install -m 0755 ${WORKDIR}/containerctl ${D}${bindir}/containerctl
+    install -m 0755 ${UNPACKDIR}/cc-containerd ${D}${bindir}/cc-containerd
+    install -m 0755 ${UNPACKDIR}/containerctl ${D}${bindir}/containerctl
 
     install -d ${D}${systemd_system_unitdir}
-    install -m 0644 ${WORKDIR}/cc-containerd.service \
+    install -m 0644 ${UNPACKDIR}/cc-containerd.service \
         ${D}${systemd_system_unitdir}/cc-containerd.service
-    install -m 0644 ${WORKDIR}/cc-containerd-shutdown.service \
+    install -m 0644 ${UNPACKDIR}/cc-containerd-shutdown.service \
         ${D}${systemd_system_unitdir}/cc-containerd-shutdown.service
 
     install -d ${D}${sysconfdir}
