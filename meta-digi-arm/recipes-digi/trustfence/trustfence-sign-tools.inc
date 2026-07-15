@@ -42,18 +42,18 @@ do_install() {
 			exit 1
 		fi
 
-		install -m 0755 git/scripts/csf_templates/* ${D}${bindir}/csf_templates
+		install -m 0755 ${BP}/scripts/csf_templates/* ${D}${bindir}/csf_templates
 		install -m 0755 trustfence-sign-artifact-nxp.sh ${D}${bindir}/trustfence-sign-artifact.sh
 
 		# Select U-Boot sign script depending on U-Boot including an SPL image
 		if [ -n "${SPL_BINARY}" ]; then
 			if [ "${TRUSTFENCE_SIGN_MODE}" = "AHAB" ]; then
-				install -m 0755 git/scripts/sign_spl_ahab.sh ${D}${bindir}/trustfence-sign-uboot.sh
+				install -m 0755 ${BP}/scripts/sign_spl_ahab.sh ${D}${bindir}/trustfence-sign-uboot.sh
 			else
-				install -m 0755 git/scripts/sign_spl_fit.sh ${D}${bindir}/trustfence-sign-uboot.sh
+				install -m 0755 ${BP}/scripts/sign_spl_fit.sh ${D}${bindir}/trustfence-sign-uboot.sh
 			fi
 		else
-			install -m 0755 git/scripts/sign.sh ${D}${bindir}/trustfence-sign-uboot.sh
+			install -m 0755 ${BP}/scripts/sign.sh ${D}${bindir}/trustfence-sign-uboot.sh
 		fi
 	elif [ "${DEY_SOC_VENDOR}" = "STM" ]; then
 		install -d ${D}${bindir}
