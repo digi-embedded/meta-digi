@@ -28,18 +28,21 @@ pkg_postinst_ontarget:${PN}() {
 		done
 	}
 
-	RESIZE2FS="$(which resize2fs)"
 	DM_BLOCK_DEVICE="/dev/dm-"
 	EMMC_BLOCK_DEVICE="$(get_emmc_block_device)"
-	if [ -x "${RESIZE2FS}" -a -n "${EMMC_BLOCK_DEVICE}" ]; then
-		PARTITIONS="$(blkid ${EMMC_BLOCK_DEVICE}p* | sed -ne "{s,\(^${EMMC_BLOCK_DEVICE}[^:]\+\):.*TYPE=\"ext4\".*,\1,g;T;p}" | sort -u)"
-		# Add possible device mapper devices
-		PARTITIONS="${PARTITIONS} $(blkid ${DM_BLOCK_DEVICE}* | sed -ne "{s,\(^${DM_BLOCK_DEVICE}[^:]\+\):.*TYPE=\"ext4\".*,\1,g;T;p}" | sort -u)"
-		for i in ${PARTITIONS}; do
-			if ! ${RESIZE2FS} ${i} 2>/dev/null; then
-				echo "ERROR: resize2fs ${i}"
-			fi
-		done
+	if [ -n "${EMMC_BLOCK_DEVICE}" ]; then
+		RESIZE2FS="$(command -v resize2fs || true)"
+
+		if [ -x "${RESIZE2FS}" -a -n "${EMMC_BLOCK_DEVICE}" ]; then
+			PARTITIONS="$(blkid ${EMMC_BLOCK_DEVICE}p* | sed -ne "{s,\(^${EMMC_BLOCK_DEVICE}[^:]\+\):.*TYPE=\"ext4\".*,\1,g;T;p}" | sort -u)"
+			# Add possible device mapper devices
+			PARTITIONS="${PARTITIONS} $(blkid ${DM_BLOCK_DEVICE}* | sed -ne "{s,\(^${DM_BLOCK_DEVICE}[^:]\+\):.*TYPE=\"ext4\".*,\1,g;T;p}" | sort -u)"
+			for i in ${PARTITIONS}; do
+				if ! ${RESIZE2FS} ${i} 2>/dev/null; then
+					echo "ERROR: resize2fs ${i}"
+				fi
+			done
+		fi
 	fi
 
 	# Disable file system check when rootfs is encrypted
