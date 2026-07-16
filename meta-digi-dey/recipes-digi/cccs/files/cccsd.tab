@@ -1,1 +1,1 @@
-cccs:2345:respawn:/usr/bin/cccsd -d > /dev/null 2>&1
+cccs:2345:respawn:/usr/bin/cccsd > /dev/null 2>&1
