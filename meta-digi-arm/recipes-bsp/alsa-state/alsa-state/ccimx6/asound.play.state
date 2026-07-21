@@ -26,15 +26,11 @@ state.sgtl5000audio {
 	control.3 {
 		iface MIXER
 		name 'Capture Attenuate Switch (-6dB)'
-		value 1
+		value true
 		comment {
 			access 'read write'
-			type INTEGER
+			type BOOLEAN
 			count 1
-			range '0 - 2'
-			dbmin -600
-			dbmax 600
-			dbvalue.0 0
 		}
 	}
 	control.4 {
@@ -48,6 +44,16 @@ state.sgtl5000audio {
 		}
 	}
 	control.5 {
+		iface MIXER
+		name 'Capture Switch'
+		value true
+		comment {
+			access 'read write'
+			type BOOLEAN
+			count 1
+		}
+	}
+	control.6 {
 		iface MIXER
 		name 'Headphone Playback Volume'
 		value.0 105
@@ -63,7 +69,17 @@ state.sgtl5000audio {
 			dbvalue.1 100
 		}
 	}
-	control.6 {
+	control.7 {
+		iface MIXER
+		name 'Headphone Playback Switch'
+		value true
+		comment {
+			access 'read write'
+			type BOOLEAN
+			count 1
+		}
+	}
+	control.8 {
 		iface MIXER
 		name 'Headphone Playback ZC Switch'
 		value true
@@ -73,7 +89,7 @@ state.sgtl5000audio {
 			count 1
 		}
 	}
-	control.7 {
+	control.9 {
 		iface MIXER
 		name 'Mic Volume'
 		value 2
@@ -87,19 +103,190 @@ state.sgtl5000audio {
 			dbvalue.0 3000
 		}
 	}
-	control.8 {
+	control.10 {
 		iface MIXER
-		name 'Headphone Mux'
-		value DAC
+		name 'Lineout Playback Volume'
+		value.0 18
+		value.1 18
 		comment {
 			access 'read write'
-			type ENUMERATED
-			count 1
-			item.0 DAC
-			item.1 LINE_IN
+			type INTEGER
+			count 2
+			range '0 - 31'
+			dbmin -1550
+			dbmax 0
+			dbvalue.0 -650
+			dbvalue.1 -650
 		}
 	}
-	control.9 {
+	control.11 {
+		iface MIXER
+		name 'Lineout Playback Switch'
+		value false
+		comment {
+			access 'read write'
+			type BOOLEAN
+			count 1
+		}
+	}
+	control.12 {
+		iface MIXER
+		name 'DAP Main channel'
+		value 32768
+		comment {
+			access 'read write'
+			type INTEGER
+			count 1
+			range '0 - 65535'
+			dbmin 0
+			dbmax 65535
+			dbvalue.0 32768
+		}
+	}
+	control.13 {
+		iface MIXER
+		name 'DAP Mix channel'
+		value 0
+		comment {
+			access 'read write'
+			type INTEGER
+			count 1
+			range '0 - 65535'
+			dbmin 0
+			dbmax 65535
+			dbvalue.0 0
+		}
+	}
+	control.14 {
+		iface MIXER
+		name 'AVC Switch'
+		value false
+		comment {
+			access 'read write'
+			type BOOLEAN
+			count 1
+		}
+	}
+	control.15 {
+		iface MIXER
+		name 'AVC Hard Limiter Switch'
+		value false
+		comment {
+			access 'read write'
+			type BOOLEAN
+			count 1
+		}
+	}
+	control.16 {
+		iface MIXER
+		name 'AVC Max Gain Volume'
+		value 1
+		comment {
+			access 'read write'
+			type INTEGER
+			count 1
+			range '0 - 2'
+			dbmin 0
+			dbmax 1200
+			dbvalue.0 600
+		}
+	}
+	control.17 {
+		iface MIXER
+		name 'AVC Integrator Response'
+		value 1
+		comment {
+			access 'read write'
+			type INTEGER
+			count 1
+			range '0 - 3'
+		}
+	}
+	control.18 {
+		iface MIXER
+		name 'AVC Threshold Volume'
+		value 12
+		comment {
+			access 'read write'
+			type INTEGER
+			count 1
+			range '0 - 96'
+			dbmin 0
+			dbmax 9600
+			dbvalue.0 1200
+		}
+	}
+	control.19 {
+		iface MIXER
+		name 'BASS 0'
+		value 47
+		comment {
+			access 'read write'
+			type INTEGER
+			count 1
+			range '0 - 95'
+			dbmin -1175
+			dbmax 1200
+			dbvalue.0 0
+		}
+	}
+	control.20 {
+		iface MIXER
+		name 'BASS 1'
+		value 47
+		comment {
+			access 'read write'
+			type INTEGER
+			count 1
+			range '0 - 95'
+			dbmin -1175
+			dbmax 1200
+			dbvalue.0 0
+		}
+	}
+	control.21 {
+		iface MIXER
+		name 'BASS 2'
+		value 47
+		comment {
+			access 'read write'
+			type INTEGER
+			count 1
+			range '0 - 95'
+			dbmin -1175
+			dbmax 1200
+			dbvalue.0 0
+		}
+	}
+	control.22 {
+		iface MIXER
+		name 'BASS 3'
+		value 47
+		comment {
+			access 'read write'
+			type INTEGER
+			count 1
+			range '0 - 95'
+			dbmin -1175
+			dbmax 1200
+			dbvalue.0 0
+		}
+	}
+	control.23 {
+		iface MIXER
+		name 'BASS 4'
+		value 47
+		comment {
+			access 'read write'
+			type INTEGER
+			count 1
+			range '0 - 95'
+			dbmin -1175
+			dbmax 1200
+			dbvalue.0 0
+		}
+	}
+	control.24 {
 		iface MIXER
 		name 'Capture Mux'
 		value MIC_IN
@@ -111,8 +298,57 @@ state.sgtl5000audio {
 			item.1 LINE_IN
 		}
 	}
+	control.25 {
+		iface MIXER
+		name 'Headphone Mux'
+		value DAC
+		comment {
+			access 'read write'
+			type ENUMERATED
+			count 1
+			item.0 DAC
+			item.1 LINE_IN
+		}
+	}
+	control.26 {
+		iface MIXER
+		name 'Digital Input Mux'
+		value I2S
+		comment {
+			access 'read write'
+			type ENUMERATED
+			count 1
+			item.0 ADC
+			item.1 I2S
+			item.2 Rsvrd
+			item.3 DAP
+		}
+	}
+	control.27 {
+		iface MIXER
+		name 'DAP Mux'
+		value ADC
+		comment {
+			access 'read write'
+			type ENUMERATED
+			count 1
+			item.0 ADC
+			item.1 I2S
+		}
+	}
+	control.28 {
+		iface MIXER
+		name 'DAP MIX Mux'
+		value ADC
+		comment {
+			access 'read write'
+			type ENUMERATED
+			count 1
+			item.0 ADC
+			item.1 I2S
+		}
+	}
 }
-
 state.imxhdmisoc {
 	control.1 {
 		iface MIXER
@@ -122,6 +358,89 @@ state.imxhdmisoc {
 			access 'read write volatile'
 			type IEC958
 			count 1
+		}
+	}
+	control.2 {
+		iface MIXER
+		name 'HDMI Support Channels'
+		value 2
+		comment {
+			access 'read volatile'
+			type INTEGER
+			count 1
+			range '0 - 0'
+		}
+	}
+	control.3 {
+		iface MIXER
+		name 'HDMI Support Rates'
+		value.0 32000
+		value.1 44100
+		value.2 48000
+		comment {
+			access 'read volatile'
+			type INTEGER
+			count 3
+			range '0 - 0'
+		}
+	}
+	control.4 {
+		iface MIXER
+		name 'HDMI Support Formats'
+		value 16
+		comment {
+			access 'read volatile'
+			type INTEGER
+			count 1
+			range '0 - 0'
+		}
+	}
+	control.5 {
+		iface PCM
+		name 'Playback Channel Map'
+		value.0 0
+		value.1 0
+		value.2 0
+		value.3 0
+		value.4 0
+		value.5 0
+		value.6 0
+		value.7 0
+		comment {
+			access read
+			type INTEGER
+			count 8
+			range '0 - 36'
+		}
+	}
+	control.6 {
+		iface PCM
+		name 'IEC958 Playback Mask'
+		value ffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+		comment {
+			access read
+			type IEC958
+			count 1
+		}
+	}
+	control.7 {
+		iface PCM
+		name 'IEC958 Playback Default'
+		value '0400000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+		comment {
+			access 'read write'
+			type IEC958
+			count 1
+		}
+	}
+	control.8 {
+		iface PCM
+		name ELD
+		value '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+		comment {
+			access 'read volatile'
+			type BYTES
+			count 128
 		}
 	}
 }
