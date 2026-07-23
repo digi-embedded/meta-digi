@@ -1,0 +1,35 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Thu, 23 Jul 2026 16:50:23 +0200
+Subject: [PATCH] qcacld-3.0: wma_data: disable SDIO warning to avoid log spam
+
+Qualcomm support (#08241110) confirmed this warning is harmless on SDIO.
+It spams the logs every second and impacts throughput, so mute it on the
+SDIO path.
+
+https://onedigi.atlassian.net/browse/DEL-8986
+https://onedigi.atlassian.net/browse/DEL-10200
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ core/wma/src/wma_data.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/core/wma/src/wma_data.c b/core/wma/src/wma_data.c
+index 62b5587486..0b245b519e 100644
+--- a/core/wma/src/wma_data.c
++++ b/core/wma/src/wma_data.c
+@@ -1023,8 +1023,10 @@ wma_data_tx_ack_comp_hdlr(void *wma_context, qdf_nbuf_t netbuf, int32_t status)
+ 	 * netbuf and do not call ack cb
+ 	 */
+ 	if (wma_handle->last_umac_data_nbuf != netbuf) {
++#ifndef CONFIG_SDIO
+ 		wma_err("nbuf does not match but umac_data_ota_ack_cb is %s null",
+ 			wma_handle->umac_data_ota_ack_cb ? "not" : "");
++#endif
+ 		goto free_nbuf;
+ 	}
+ 
+-- 
+2.50.1
