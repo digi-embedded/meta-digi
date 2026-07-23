@@ -1,0 +1,911 @@
+From: Vaseem Akram <vakram@qti.qualcomm.com>
+Date: Wed, 13 May 2026 23:53:20 +0530
+Subject: [PATCH] qcacmn: Kernel Upgrade
+
+Upstream-Status: Backport [33766d4ee839c5a5db422619f816d128baa0c931]
+
+Changes to port CNSS2 driver on kernel version 6.18
+
+Change-Id: I108d2be984fa939271b9398a41e17974161fe8e7
+CRs-Fixed: 4543421
+---
+ hif/inc/hif.h                 |   8 +++
+ hif/src/hif_exec.c            |  47 ++++++++++++++--
+ hif/src/hif_exec.h            |   8 ++-
+ hif/src/hif_napi.c            | 103 ++++++++++++++++++++++++++++++----
+ qdf/inc/qdf_net_if.h          |  21 ++++++-
+ qdf/inc/qdf_timer.h           |  27 +++++++++
+ qdf/linux/src/i_qdf_hrtimer.h |  41 +++++++++++---
+ qdf/linux/src/i_qdf_nbuf.h    |  11 +++-
+ qdf/linux/src/i_qdf_net_if.h  |  38 ++++++++++++-
+ qdf/linux/src/i_qdf_timer.h   |  48 ++++++++++++++++
+ qdf/linux/src/qdf_mc_timer.c  |  10 ++--
+ qdf/linux/src/qdf_net_if.c    |  33 ++++++++++-
+ 12 files changed, 355 insertions(+), 40 deletions(-)
+
+diff --git a/hif/inc/hif.h b/hif/inc/hif.h
+index 8616edb013..c3b77b4157 100644
+--- a/hif/inc/hif.h
++++ b/hif/inc/hif.h
+@@ -356,11 +356,15 @@ struct qca_napi_stat {
+  * Note that, in the current implementation, though scale is
+  * an instance variable, it is set to the same value for all
+  * instances.
+  */
+ struct qca_napi_info {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++	struct net_device   *netdev; /* dummy net_dev ptr */
++#else
+ 	struct net_device    netdev; /* dummy net_dev */
++#endif
+ 	void                 *hif_ctx;
+ 	struct napi_struct   napi;
+ 	uint8_t              scale;   /* currently same on all instances */
+ 	uint8_t              id;
+ 	uint8_t              cpu;
+@@ -369,11 +373,15 @@ struct qca_napi_info {
+ 	struct qca_napi_stat stats[NR_CPUS];
+ #ifdef RECEIVE_OFFLOAD
+ 	/* will only be present for data rx CE's */
+ 	void (*offld_flush_cb)(void *);
+ 	struct napi_struct   rx_thread_napi;
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++	struct net_device    *rx_thread_netdev;
++#else
+ 	struct net_device    rx_thread_netdev;
++#endif
+ #endif /* RECEIVE_OFFLOAD */
+ 	qdf_lro_ctx_t        lro_ctx;
+ #ifdef WLAN_FEATURE_RX_SOFTIRQ_TIME_LIMIT
+ 	unsigned long long poll_start_time;
+ #endif
+diff --git a/hif/src/hif_exec.c b/hif/src/hif_exec.c
+index ca9a93f3d2..d50cefa64b 100644
+--- a/hif/src/hif_exec.c
++++ b/hif/src/hif_exec.c
+@@ -900,29 +900,65 @@ static void hif_exec_napi_schedule(struct hif_exec_context *ctx)
+ 	ctx->stats[smp_processor_id()].napi_schedules++;
+ 
+ 	napi_schedule(&n_ctx->napi);
+ }
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++/**
++ * qdf_napi_get_dummy_nd_ptr() - Get dummy netdev pointer
++ * @ctx: hif_napi_exec_context pointer
++ *
++ * Return: dummy netdev pointer
++ */
++static inline struct net_device *
++qdf_napi_get_dummy_nd_ptr(struct hif_napi_exec_context *ctx)
++{
++	return ctx->netdev;
++}
++
++static inline void
++qdf_napi_set_dummy_nd_ptr(struct hif_napi_exec_context *ctx,
++			  struct net_device *nd)
++{
++	ctx->netdev = nd;
++}
++#else
++static inline struct net_device *
++qdf_napi_get_dummy_nd_ptr(struct hif_napi_exec_context *ctx)
++{
++	return &ctx->netdev;
++}
++
++static inline void
++qdf_napi_set_dummy_nd_ptr(struct hif_napi_exec_context *ctx,
++			  struct net_device *nd)
++{
++}
++#endif
++
+ /**
+  * hif_exec_napi_kill() - stop a napi exec context from being rescheduled
+  * @ctx: a hif_exec_context known to be of napi type
+  */
+ static void hif_exec_napi_kill(struct hif_exec_context *ctx)
+ {
+ 	struct hif_napi_exec_context *n_ctx = hif_exec_get_napi(ctx);
+ 	int irq_ind;
++	struct net_device *dummy_nd = qdf_napi_get_dummy_nd_ptr(n_ctx);
+ 
+ 	if (ctx->inited) {
+ 		qdf_napi_disable(&n_ctx->napi);
++		qdf_netif_napi_del(&n_ctx->napi);
+ 		ctx->inited = 0;
+ 	}
+ 
+ 	for (irq_ind = 0; irq_ind < ctx->numirq; irq_ind++)
+ 		hif_irq_affinity_remove(ctx->os_irq[irq_ind]);
+ 
+ 	hif_core_ctl_set_boost(false);
+-	qdf_netif_napi_del(&(n_ctx->napi));
++	qdf_net_if_destroy_dummy_if((struct qdf_net_if *)dummy_nd);
++	qdf_napi_set_dummy_nd_ptr(n_ctx, NULL);
+ }
+ 
+ struct hif_execution_ops napi_sched_ops = {
+ 	.schedule = &hif_exec_napi_schedule,
+ 	.kill = &hif_exec_napi_kill,
+@@ -934,21 +970,24 @@ struct hif_execution_ops napi_sched_ops = {
+  *         budget
+  */
+ static struct hif_exec_context *hif_exec_napi_create(uint32_t scale)
+ {
+ 	struct hif_napi_exec_context *ctx;
++	struct net_device *dummy_nd;
+ 
+ 	ctx = qdf_mem_malloc(sizeof(struct hif_napi_exec_context));
+ 	if (!ctx)
+ 		return NULL;
+ 
+ 	ctx->exec_ctx.sched_ops = &napi_sched_ops;
+ 	ctx->exec_ctx.inited = true;
+ 	ctx->exec_ctx.scale_bin_shift = scale;
+-	qdf_net_if_create_dummy_if((struct qdf_net_if *)&ctx->netdev);
+-	qdf_netif_napi_add(&(ctx->netdev), &(ctx->napi), hif_exec_poll,
+-			   QCA_NAPI_BUDGET);
++	dummy_nd = qdf_napi_get_dummy_nd_ptr(ctx);
++	qdf_net_if_create_dummy_if((struct qdf_net_if **)&dummy_nd);
++	qdf_napi_set_dummy_nd_ptr(ctx, dummy_nd);
++	qdf_netif_napi_add(dummy_nd, &ctx->napi,
++			   hif_exec_poll, QCA_NAPI_BUDGET);
+ 	qdf_napi_enable(&ctx->napi);
+ 
+ 	return &ctx->exec_ctx;
+ }
+ #else
+diff --git a/hif/src/hif_exec.h b/hif/src/hif_exec.h
+index a89b2ca559..b804a1f087 100644
+--- a/hif/src/hif_exec.h
++++ b/hif/src/hif_exec.h
+@@ -154,12 +154,16 @@ struct hif_tasklet_exec_context {
+  * @netdev: dummy net device associated with the napi context
+  * @napi: napi structure used in scheduling
+  */
+ struct hif_napi_exec_context {
+ 	struct hif_exec_context exec_ctx;
+-	struct net_device    netdev; /* dummy net_dev */
+-	struct napi_struct   napi;
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++	struct net_device *netdev; /* dummy net_dev ptr */
++#else
++	struct net_device netdev; /* dummy net_dev */
++#endif
++	struct napi_struct napi;
+ };
+ 
+ static inline struct hif_napi_exec_context*
+ 	hif_exec_get_napi(struct hif_exec_context *ctx)
+ {
+diff --git a/hif/src/hif_napi.c b/hif/src/hif_napi.c
+index 34889bceaa..79c12f6f48 100644
+--- a/hif/src/hif_napi.c
++++ b/hif/src/hif_napi.c
+@@ -70,22 +70,56 @@ static int hif_rxthread_napi_poll(struct napi_struct *napi, int budget)
+ 	hif_err("This napi_poll should not be polled as we don't schedule it");
+ 	QDF_ASSERT(0);
+ 	return 0;
+ }
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++/**
++ * hif_rx_thread_napi_get_netdev_ptr() - Get dummy netdev pointer
++ * @napii: qca_napi_info pointer
++ *
++ * Return: dummy netdev pointer
++ */
++static inline struct net_device *
++hif_rx_thread_napi_get_netdev_ptr(struct qca_napi_info *napii)
++{
++	return napii->rx_thread_netdev;
++}
++
++static inline void
++hif_rx_thread_napi_set_netdev_ptr(struct qca_napi_info *napii,
++				  struct net_device *nd)
++{
++	napii->rx_thread_netdev = nd;
++}
++#else
++static inline struct net_device *
++hif_rx_thread_napi_get_netdev_ptr(struct qca_napi_info *napii)
++{
++	return &napii->rx_thread_netdev;
++}
++
++static inline void
++hif_rx_thread_napi_set_netdev_ptr(struct qca_napi_info *napii,
++				  struct net_device *nd)
++{
++}
++#endif
++
+ /**
+  * hif_init_rx_thread_napi() - Initialize dummy Rx_thread NAPI
+  * @napii: Handle to napi_info holding rx_thread napi
+  *
+  * Return: None
+  */
+ static void hif_init_rx_thread_napi(struct qca_napi_info *napii)
+ {
+-	struct qdf_net_if *nd = (struct qdf_net_if *)&napii->rx_thread_netdev;
++	struct net_device *nd = hif_rx_thread_napi_get_netdev_ptr(napii);
+ 
+-	qdf_net_if_create_dummy_if(nd);
+-	qdf_netif_napi_add(&napii->rx_thread_netdev, &napii->rx_thread_napi,
++	qdf_net_if_create_dummy_if((struct qdf_net_if **)&nd);
++	hif_rx_thread_napi_set_netdev_ptr(napii, nd);
++	qdf_netif_napi_add(nd, &napii->rx_thread_napi,
+ 			   hif_rxthread_napi_poll, 64);
+ 	qdf_napi_enable(&napii->rx_thread_napi);
+ }
+ 
+ /**
+@@ -94,11 +128,16 @@ static void hif_init_rx_thread_napi(struct qca_napi_info *napii)
+  *
+  * Return: None
+  */
+ static void hif_deinit_rx_thread_napi(struct qca_napi_info *napii)
+ {
++	struct net_device *nd = hif_rx_thread_napi_get_netdev_ptr(napii);
++
++	qdf_napi_disable(&napii->rx_thread_napi);
+ 	qdf_netif_napi_del(&napii->rx_thread_napi);
++	qdf_net_if_destroy_dummy_if((struct qdf_net_if *)nd);
++	hif_rx_thread_napi_set_netdev_ptr(napii, NULL);
+ }
+ #else /* RECEIVE_OFFLOAD */
+ static void hif_init_rx_thread_napi(struct qca_napi_info *napii)
+ {
+ }
+@@ -106,10 +145,43 @@ static void hif_init_rx_thread_napi(struct qca_napi_info *napii)
+ static void hif_deinit_rx_thread_napi(struct qca_napi_info *napii)
+ {
+ }
+ #endif
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++/**
++ * hif_napi_get_dummy_netdev_ptr() - Get dummy netdev pointer
++ * @napii: qca_napi_info pointer
++ *
++ * Return: dummy netdev pointer
++ */
++static inline struct net_device *
++hif_napi_get_dummy_netdev_ptr(struct qca_napi_info *napii)
++{
++	return napii->netdev;
++}
++
++static inline void
++hif_napi_set_dummy_netdev_ptr(struct qca_napi_info *napii,
++			      struct net_device *nd)
++{
++	napii->netdev = nd;
++}
++#else
++static inline struct net_device *
++hif_napi_get_dummy_netdev_ptr(struct qca_napi_info *napii)
++{
++	return &napii->netdev;
++}
++
++static inline void
++hif_napi_set_dummy_netdev_ptr(struct qca_napi_info *napii,
++			      struct net_device *nd)
++{
++}
++#endif
++
+ /**
+  * hif_napi_create() - creates the NAPI structures for a given CE
+  * @hif_ctx: pointer to hif context
+  * @poll: poll function to be used for this NAPI instance
+  * @budget: budget to be registered with the NAPI instance
+@@ -138,10 +210,11 @@ int hif_napi_create(struct hif_opaque_softc   *hif_ctx,
+ 	struct qca_napi_data *napid;
+ 	struct qca_napi_info *napii;
+ 	struct CE_state      *ce_state;
+ 	struct hif_softc *hif = HIF_GET_SOFTC(hif_ctx);
+ 	int    rc = 0;
++	struct net_device *dummy_netdev;
+ 
+ 	NAPI_DEBUG("-->(budget=%d, scale=%d)",
+ 		   budget, scale);
+ 	NAPI_DEBUG("hif->napi_data.state = 0x%08x",
+ 		   hif->napi_data.state);
+@@ -200,26 +273,28 @@ int hif_napi_create(struct hif_opaque_softc   *hif_ctx,
+ 		napii->irq   = pld_get_irq(hif->qdf_dev->dev, i);
+ 
+ 		if (napii->irq < 0)
+ 			hif_warn("bad IRQ value for CE %d: %d", i, napii->irq);
+ 
+-		qdf_net_if_create_dummy_if((struct qdf_net_if *)&napii->netdev);
++		dummy_netdev = hif_napi_get_dummy_netdev_ptr(napii);
++		qdf_net_if_create_dummy_if((struct qdf_net_if **)&dummy_netdev);
++		hif_napi_set_dummy_netdev_ptr(napii, dummy_netdev);
+ 
+ 		NAPI_DEBUG("adding napi=%pK to netdev=%pK (poll=%pK, bdgt=%d)",
+-			   &(napii->napi), &(napii->netdev), poll, budget);
+-		qdf_netif_napi_add(&(napii->netdev), &(napii->napi),
++				&napii->napi, dummy_netdev, poll, budget);
++		qdf_netif_napi_add(dummy_netdev, &napii->napi,
+ 				   poll, budget);
+ 
+ 		NAPI_DEBUG("after napi_add");
+ 		NAPI_DEBUG("napi=0x%pK, netdev=0x%pK",
+-			   &(napii->napi), &(napii->netdev));
++			   &napii->napi, dummy_netdev);
+ 		NAPI_DEBUG("napi.dev_list.prev=0x%pK, next=0x%pK",
+ 			   napii->napi.dev_list.prev,
+ 			   napii->napi.dev_list.next);
+ 		NAPI_DEBUG("dev.napi_list.prev=0x%pK, next=0x%pK",
+-			   napii->netdev.napi_list.prev,
+-			   napii->netdev.napi_list.next);
++			   dummy_netdev->napi_list.prev,
++			   dummy_netdev->napi_list.next);
+ 
+ 		hif_init_rx_thread_napi(napii);
+ 		napii->lro_ctx = qdf_lro_init();
+ 		NAPI_DEBUG("Registering LRO for ce_id %d NAPI callback for %d lro_ctx %pK\n",
+ 				i, napii->id, napii->lro_ctx);
+@@ -335,10 +410,11 @@ int hif_napi_destroy(struct hif_opaque_softc *hif_ctx,
+ 		     int              force)
+ {
+ 	uint8_t ce = NAPI_ID2PIPE(id);
+ 	int rc = 0;
+ 	struct hif_softc *hif = HIF_GET_SOFTC(hif_ctx);
++	struct net_device *dummy_nd;
+ 
+ 	NAPI_DEBUG("-->(id=%d, force=%d)", id, force);
+ 
+ 	if (0 == (hif->napi_data.state & HIF_NAPI_INITED)) {
+ 		hif_err("NAPI not initialized or entry %d not created", id);
+@@ -371,22 +447,25 @@ int hif_napi_destroy(struct hif_opaque_softc *hif_ctx,
+ 				hif_err("Cannot destroy active NAPI %d", id);
+ 				rc = -EPERM;
+ 			}
+ 		}
+ 		if (0 == rc) {
++			dummy_nd = hif_napi_get_dummy_netdev_ptr(napii);
+ 			NAPI_DEBUG("before napi_del");
+ 			NAPI_DEBUG("napi.dlist.prv=0x%pK, next=0x%pK",
+ 				  napii->napi.dev_list.prev,
+ 				  napii->napi.dev_list.next);
+ 			NAPI_DEBUG("dev.napi_l.prv=0x%pK, next=0x%pK",
+-				   napii->netdev.napi_list.prev,
+-				   napii->netdev.napi_list.next);
++				   dummy_nd->napi_list.prev,
++				   dummy_nd->napi_list.next);
+ 
+ 			qdf_lro_deinit(napii->lro_ctx);
+ 			qdf_netif_napi_del(&(napii->napi));
+ 			hif_deinit_rx_thread_napi(napii);
+-
++			qdf_net_if_destroy_dummy_if(
++						(struct qdf_net_if *)dummy_nd);
++			hif_napi_set_dummy_netdev_ptr(napii, NULL);
+ 			napid->ce_map &= ~(0x01 << ce);
+ 			napid->napis[ce] = NULL;
+ 			napii->scale  = 0;
+ 			qdf_mem_free(napii);
+ 			hif_debug("NAPI %d destroyed", id);
+diff --git a/qdf/inc/qdf_net_if.h b/qdf/inc/qdf_net_if.h
+index 40d8b786ee..6faf982a22 100644
+--- a/qdf/inc/qdf_net_if.h
++++ b/qdf/inc/qdf_net_if.h
+@@ -39,11 +39,22 @@ struct qdf_net_if;
+  * This function will create a dummy network interface
+  *
+  * Return: QDF_STATUS_SUCCESS on success
+  */
+ QDF_STATUS
+-qdf_net_if_create_dummy_if(struct qdf_net_if *nif);
++qdf_net_if_create_dummy_if(struct qdf_net_if **nif);
++
++/**
++ * qdf_net_if_destroy_dummy_if() - destroy dummy interface
++ * @nif: interface handle
++ *
++ * This function will destroy a dummy network interface
++ *
++ * Return: None
++ */
++void
++qdf_net_if_destroy_dummy_if(struct qdf_net_if *nif);
+ 
+ /**
+  * qdf_net_if_get_dev_by_name() - Find a network device by its name
+  * @nif_name: network device name
+  *
+@@ -139,15 +150,21 @@ void
+ qdf_net_update_net_device_dev_addr(struct net_device *ndev,
+ 				   const void *src_addr,
+ 				   size_t len);
+ #else /* ENHANCED_OS_ABSTRACTION */
+ static inline QDF_STATUS
+-qdf_net_if_create_dummy_if(struct qdf_net_if *nif)
++qdf_net_if_create_dummy_if(struct qdf_net_if **nif)
+ {
+ 	return __qdf_net_if_create_dummy_if(nif);
+ }
+ 
++static inline void
++qdf_net_if_destroy_dummy_if(struct qdf_net_if *nif)
++{
++	__qdf_net_if_destroy_dummy_if(nif);
++}
++
+ static inline struct qdf_net_if *
+ qdf_net_if_get_dev_by_name(char *nif_name)
+ {
+ 	return __qdf_net_if_get_dev_by_name(nif_name);
+ }
+diff --git a/qdf/inc/qdf_timer.h b/qdf/inc/qdf_timer.h
+index 2fbdf23ef2..a30dfc9024 100644
+--- a/qdf/inc/qdf_timer.h
++++ b/qdf/inc/qdf_timer.h
+@@ -1,7 +1,8 @@
+ /*
+  * Copyright (c) 2014-2016, 2018-2021 The Linux Foundation. All rights reserved.
++ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+  *
+  * Permission to use, copy, modify, and/or distribute this software for
+  * any purpose with or without fee is hereby granted, provided that the
+  * above copyright notice and this permission notice appear in all
+  * copies.
+@@ -135,6 +136,32 @@ static inline bool qdf_timer_sync_cancel(qdf_timer_t *timer)
+ static inline void qdf_timer_free(qdf_timer_t *timer)
+ {
+ 	__qdf_timer_free(timer);
+ }
+ 
++/**
++ * qdf_timer_delete() - Deactivate a timer
++ * @timer: timer to be deactivated
++ *
++ * The function only deactivates a pending timer.
++ *
++ * Return: 0 if timer is not pending, 1 if timer is not pending and deactivated
++ */
++static inline int qdf_timer_delete(struct timer_list *timer)
++{
++	return	__qdf_timer_delete(timer);
++}
++
++/**
++ * qdf_timer_delete_sync() - Deactivate a timer and wait for handler to finish
++ * @timer: timer to be deactivated
++ *
++ * The function deactivates timer and waits for any running handler to complete.
++ *
++ * Return: 0 if timer is not pending, 1 if timer is not pending and deactivated
++ */
++static inline int qdf_timer_delete_sync(struct timer_list *timer)
++{
++	return	__qdf_timer_delete_sync(timer);
++}
++
+ #endif /* _QDF_TIMER_H */
+diff --git a/qdf/linux/src/i_qdf_hrtimer.h b/qdf/linux/src/i_qdf_hrtimer.h
+index 13672595cc..4cb725a7c3 100644
+--- a/qdf/linux/src/i_qdf_hrtimer.h
++++ b/qdf/linux/src/i_qdf_hrtimer.h
+@@ -1,8 +1,8 @@
+ /*
+  * Copyright (c) 2014-2019,2021 The Linux Foundation. All rights reserved.
+- * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
++ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+  *
+  * Permission to use, copy, modify, and/or distribute this software for
+  * any purpose with or without fee is hereby granted, provided that the
+  * above copyright notice and this permission notice appear in all
+  * copies.
+@@ -132,10 +132,38 @@ static enum hrtimer_restart __qdf_hrtimer_cb(struct hrtimer *arg)
+ 						   u.hrtimer);
+ 
+ 	return (enum hrtimer_restart)timer->callback(timer->cb_ctx);
+ }
+ 
++/**
++ * __qdf_init_hrtimer() - Initialize a high-resolution timer
++ * @hrtimer: pointer to the hrtimer object
++ * @clock: clock id
++ * @hrt_mode: mode of hrtimer
++ *
++ * Initialize a high-resolution timer with the appropriate setup function
++ * based on the kernel version
++ *
++ * Return: None
++ */
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0))
++static inline void
++__qdf_init_hrtimer(struct hrtimer *hrtimer, enum qdf_clock_id clock,
++		   enum hrtimer_mode hrt_mode)
++{
++	hrtimer_setup(hrtimer, __qdf_hrtimer_cb, clock, hrt_mode);
++}
++#else
++static inline void
++__qdf_init_hrtimer(struct hrtimer *hrtimer, enum qdf_clock_id clock,
++		   enum hrtimer_mode hrt_mode)
++{
++	hrtimer_init(hrtimer, clock, hrt_mode);
++	hrtimer->function = __qdf_hrtimer_cb;
++}
++#endif /* KERNEL_VERSION(6, 15, 0)*/
++
+ /**
+  * __qdf_hrtimer_init() - init hrtimer in a given context
+  * @timer: pointer to the hrtimer object
+  * @cback: callback function to be fired
+  * @clock: clock id
+@@ -162,12 +190,11 @@ static inline void  __qdf_hrtimer_init(__qdf_hrtimer_data_t *timer,
+ 
+ 	if (timer->ctx == QDF_CONTEXT_TASKLET)
+ 		mode |= HRTIMER_MODE_SOFT;
+ 
+ 	hrt_mode = __qdf_hrtimer_get_mode(mode);
+-	hrtimer_init(hrtimer, clock, hrt_mode);
+-	hrtimer->function = __qdf_hrtimer_cb;
++	__qdf_init_hrtimer(hrtimer, clock, hrt_mode);
+ }
+ #else
+ static inline void  __qdf_hrtimer_init(__qdf_hrtimer_data_t *timer,
+ 				       void *cback,
+ 				       enum qdf_clock_id clock,
+@@ -180,16 +207,14 @@ static inline void  __qdf_hrtimer_init(__qdf_hrtimer_data_t *timer,
+ 
+ 	timer->ctx = ctx;
+ 	timer->callback = cback;
+ 	timer->cb_ctx = timer;
+ 
+-	if (timer->ctx == QDF_CONTEXT_HARDWARE) {
+-		hrtimer_init(hrtimer, clock, hrt_mode);
+-		hrtimer->function = __qdf_hrtimer_cb;
+-	} else if (timer->ctx == QDF_CONTEXT_TASKLET) {
++	if (timer->ctx == QDF_CONTEXT_HARDWARE)
++		__qdf_init_hrtimer(hrtimer, clock, hrt_mode);
++	else if (timer->ctx == QDF_CONTEXT_TASKLET)
+ 		tasklet_hrtimer_init(tasklet_hrtimer, cback, clock, hrt_mode);
+-	}
+ }
+ #endif
+ 
+ /**
+  * __qdf_hrtimer_kill() - kills hrtimer in given context
+diff --git a/qdf/linux/src/i_qdf_nbuf.h b/qdf/linux/src/i_qdf_nbuf.h
+index 74ffb61053..c6ce0705e3 100644
+--- a/qdf/linux/src/i_qdf_nbuf.h
++++ b/qdf/linux/src/i_qdf_nbuf.h
+@@ -2026,10 +2026,11 @@ static inline void __qdf_flow_get_ipv6_dst_addr(struct flow_keys *flow,
+ 						void *buf)
+ {
+ 	memcpy(buf, &flow->addrs.v6addrs.dst, sizeof(flow->addrs.v6addrs.dst));
+ }
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0))
+ /**
+  * __qdf_nbuf_flow_get_ports() - extract the upper layer ports
+  * @skb: Pointer to network buffer
+  * @flow: list of flow keys
+  *
+@@ -2037,12 +2038,20 @@ static inline void __qdf_flow_get_ipv6_dst_addr(struct flow_keys *flow,
+  */
+ static inline void __qdf_nbuf_flow_get_ports(const struct sk_buff *skb,
+ 					     struct flow_keys *flow)
+ {
+ 	flow->ports.ports = skb_flow_get_ports(skb, flow->control.thoff,
+-				  flow->basic.ip_proto);
++					       flow->basic.ip_proto, NULL, 0);
+ }
++#else
++static inline void __qdf_nbuf_flow_get_ports(const struct sk_buff *skb,
++					     struct flow_keys *flow)
++{
++	flow->ports.ports = skb_flow_get_ports(skb, flow->control.thoff,
++					       flow->basic.ip_proto);
++}
++#endif /* KERNEL_VERSION(6, 15, 0)*/
+ 
+ /**
+  * __qdf_flow_parse_src_port() - parse src port from flow keys
+  * @flow: list of flow keys
+  *
+diff --git a/qdf/linux/src/i_qdf_net_if.h b/qdf/linux/src/i_qdf_net_if.h
+index 90cc9a3f1e..f62b6d3c2a 100644
+--- a/qdf/linux/src/i_qdf_net_if.h
++++ b/qdf/linux/src/i_qdf_net_if.h
+@@ -1,8 +1,8 @@
+ /*
+  * Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
+- * Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
++ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+  *
+  * Permission to use, copy, modify, and/or distribute this software for
+  * any purpose with or without fee is hereby granted, provided that the
+  * above copyright notice and this permission notice appear in all
+  * copies.
+@@ -31,26 +31,58 @@
+ #include <linux/netdevice.h>
+ #include <linux/if_vlan.h>
+ 
+ struct qdf_net_if;
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
+ /**
+  * __qdf_net_if_create_dummy_if() - create dummy interface
+  * @nif: interface handle
+  *
+  * This function will create a dummy network interface
+  *
+  * Return: QDF_STATUS_SUCCESS on success
+  */
+ static inline QDF_STATUS
+-__qdf_net_if_create_dummy_if(struct qdf_net_if *nif)
++__qdf_net_if_create_dummy_if(struct qdf_net_if **nif)
+ {
+-	init_dummy_netdev((struct net_device *)nif);
++	*nif = (struct qdf_net_if *)alloc_netdev_dummy(0);
++
++	if (!(*nif))
++		return QDF_STATUS_E_NOMEM;
++	return QDF_STATUS_SUCCESS;
++}
++
++/**
++ * __qdf_net_if_destroy_dummy_if() - destroy dummy interface
++ * @nif: interface handle
++ *
++ * This function will destroy a dummy network interface
++ *
++ * Return: None
++ */
++static inline void
++__qdf_net_if_destroy_dummy_if(struct qdf_net_if *nif)
++{
++	if (nif)
++		free_netdev((struct net_device *)nif);
++}
++#else
++static inline QDF_STATUS
++__qdf_net_if_create_dummy_if(struct qdf_net_if **nif)
++{
++	init_dummy_netdev((struct net_device *)*nif);
+ 
+ 	return qdf_status_from_os_return(0);
+ }
+ 
++static inline void
++__qdf_net_if_destroy_dummy_if(struct qdf_net_if *nif)
++{
++}
++#endif
++
+ /**
+  * __qdf_net_if_get_dev_by_name() - Find a network device by its name
+  * @nif_name: network device name
+  *
+  * This function retrieves the network device by its name
+diff --git a/qdf/linux/src/i_qdf_timer.h b/qdf/linux/src/i_qdf_timer.h
+index 1bbf212016..ef2ed90797 100644
+--- a/qdf/linux/src/i_qdf_timer.h
++++ b/qdf/linux/src/i_qdf_timer.h
+@@ -1,7 +1,8 @@
+ /*
+  * Copyright (c) 2014-2021 The Linux Foundation. All rights reserved.
++ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+  *
+  * Permission to use, copy, modify, and/or distribute this software for
+  * any purpose with or without fee is hereby granted, provided that the
+  * above copyright notice and this permission notice appear in all
+  * copies.
+@@ -47,11 +48,16 @@ struct __qdf_timer_t {
+ 	(qdf_timer_get_multiplier() * msecs_to_jiffies(msec))
+ 
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+ static inline void __os_timer_shim(struct timer_list *os_timer)
+ {
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
++	struct __qdf_timer_t *timer = timer_container_of(timer,
++							os_timer, os_timer);
++#else
+ 	struct __qdf_timer_t *timer = from_timer(timer, os_timer, os_timer);
++#endif
+ 
+ 	timer->callback(timer->context);
+ }
+ 
+ static inline QDF_STATUS __qdf_timer_init(struct __qdf_timer_t *timer,
+@@ -152,10 +158,41 @@ static inline bool __qdf_timer_mod(struct __qdf_timer_t *timer, uint32_t msec)
+ {
+ 	return mod_timer(&timer->os_timer,
+ 			 jiffies + __qdf_scaled_msecs_to_jiffies(msec));
+ }
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0))
++static inline bool __qdf_timer_stop(struct __qdf_timer_t *timer)
++{
++	return !!timer_delete(&timer->os_timer);
++}
++
++static inline void __qdf_timer_free(struct __qdf_timer_t *timer)
++{
++	struct timer_list *os_timer = &timer->os_timer;
++
++	timer_delete_sync(os_timer);
++
++	if (object_is_on_stack(os_timer))
++		timer_destroy_on_stack(os_timer);
++}
++
++static inline bool __qdf_timer_sync_cancel(struct __qdf_timer_t *timer)
++{
++	return timer_delete_sync(&timer->os_timer);
++}
++
++static inline int __qdf_timer_delete(struct timer_list *timer)
++{
++	return timer_delete(timer);
++}
++
++static inline int __qdf_timer_delete_sync(struct timer_list *timer)
++{
++	return timer_delete_sync(timer);
++}
++#else
+ static inline bool __qdf_timer_stop(struct __qdf_timer_t *timer)
+ {
+ 	return !!del_timer(&timer->os_timer);
+ }
+ 
+@@ -172,6 +209,17 @@ static inline void __qdf_timer_free(struct __qdf_timer_t *timer)
+ static inline bool __qdf_timer_sync_cancel(struct __qdf_timer_t *timer)
+ {
+ 	return del_timer_sync(&timer->os_timer);
+ }
+ 
++static inline int __qdf_timer_delete(struct timer_list *timer)
++{
++	return del_timer(timer);
++}
++
++static inline int __qdf_timer_delete_sync(struct timer_list *timer)
++{
++	return del_timer_sync(timer);
++}
++#endif /* KERNEL_VERSION(6, 15, 0)*/
++
+ #endif /* _I_QDF_TIMER_H */
+diff --git a/qdf/linux/src/qdf_mc_timer.c b/qdf/linux/src/qdf_mc_timer.c
+index 6d978476dc..b2e0ad9ffb 100644
+--- a/qdf/linux/src/qdf_mc_timer.c
++++ b/qdf/linux/src/qdf_mc_timer.c
+@@ -1,8 +1,8 @@
+ /*
+  * Copyright (c) 2014-2021 The Linux Foundation. All rights reserved.
+- * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
++ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+  *
+  * Permission to use, copy, modify, and/or distribute this software for
+  * any purpose with or without fee is hereby granted, provided that the
+  * above copyright notice and this permission notice appear in all
+  * copies.
+@@ -414,11 +414,11 @@ QDF_STATUS qdf_mc_timer_destroy(qdf_mc_timer_t *timer)
+ 		v_status = QDF_STATUS_E_BUSY;
+ 		break;
+ 
+ 	case QDF_TIMER_STATE_RUNNING:
+ 		/* Stop the timer first */
+-		del_timer(&(timer->platform_info.timer));
++		qdf_timer_delete(&timer->platform_info.timer);
+ 		v_status = QDF_STATUS_SUCCESS;
+ 		break;
+ 	case QDF_TIMER_STATE_STOPPED:
+ 		v_status = QDF_STATUS_SUCCESS;
+ 		break;
+@@ -480,11 +480,11 @@ QDF_STATUS qdf_mc_timer_destroy(qdf_mc_timer_t *timer)
+ 		v_status = QDF_STATUS_E_BUSY;
+ 		break;
+ 
+ 	case QDF_TIMER_STATE_RUNNING:
+ 		/* Stop the timer first */
+-		del_timer(&(timer->platform_info.timer));
++		qdf_timer_delete(&timer->platform_info.timer);
+ 		v_status = QDF_STATUS_SUCCESS;
+ 		break;
+ 
+ 	case QDF_TIMER_STATE_STOPPED:
+ 		v_status = QDF_STATUS_SUCCESS;
+@@ -615,11 +615,11 @@ QDF_STATUS qdf_mc_timer_stop(qdf_mc_timer_t *timer)
+ 		return QDF_STATUS_SUCCESS;
+ 	}
+ 
+ 	qdf_spin_unlock_irqrestore(&timer->platform_info.spinlock);
+ 
+-	del_timer(&(timer->platform_info.timer));
++	qdf_timer_delete(&timer->platform_info.timer);
+ 
+ 	qdf_spin_lock_irqsave(&timer->platform_info.spinlock);
+ 	timer->state = QDF_TIMER_STATE_STOPPED;
+ 	qdf_spin_unlock_irqrestore(&timer->platform_info.spinlock);
+ 
+@@ -657,11 +657,11 @@ QDF_STATUS qdf_mc_timer_stop_sync(qdf_mc_timer_t *timer)
+ 	}
+ 
+ 	timer->state = QDF_TIMER_STATE_STOPPED;
+ 
+ 	qdf_spin_unlock_irqrestore(&timer->platform_info.spinlock);
+-	del_timer_sync(&(timer->platform_info.timer));
++	qdf_timer_delete_sync(&timer->platform_info.timer);
+ 
+ 	qdf_try_allowing_sleep(timer->type);
+ 
+ 	return QDF_STATUS_SUCCESS;
+ }
+diff --git a/qdf/linux/src/qdf_net_if.c b/qdf/linux/src/qdf_net_if.c
+index 1f1a20a109..3b7afa4add 100644
+--- a/qdf/linux/src/qdf_net_if.c
++++ b/qdf/linux/src/qdf_net_if.c
+@@ -25,25 +25,52 @@
+ #include "qdf_types.h"
+ #include "qdf_module.h"
+ #include "qdf_util.h"
+ #include <linux/netdevice.h>
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
+ QDF_STATUS
+-qdf_net_if_create_dummy_if(struct qdf_net_if *nif)
++qdf_net_if_create_dummy_if(struct qdf_net_if **nif)
++{
++	*nif = (struct qdf_net_if *)alloc_netdev_dummy(0);
++
++	if (!(*nif))
++		return QDF_STATUS_E_NOMEM;
++
++	return QDF_STATUS_SUCCESS;
++}
++#else
++QDF_STATUS
++qdf_net_if_create_dummy_if(struct qdf_net_if **nif)
+ {
+ 	int ret;
+ 
+-	if (!nif)
++	if (!(*nif))
+ 		return QDF_STATUS_E_INVAL;
+ 
+-	ret = init_dummy_netdev((struct net_device *)nif);
++	ret = init_dummy_netdev((struct net_device *)*nif);
+ 
+ 	return qdf_status_from_os_return(ret);
+ }
++#endif
+ 
+ qdf_export_symbol(qdf_net_if_create_dummy_if);
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++void
++qdf_net_if_destroy_dummy_if(struct qdf_net_if *nif)
++{
++	if (nif)
++		free_netdev((struct net_device *)nif);
++}
++#else
++void
++qdf_net_if_destroy_dummy_if(struct qdf_net_if *nif)
++{
++}
++#endif
++
+ /**
+  * qdf_net_if_get_devname() - Retrieve netdevice name
+  * @nif: Abstraction of netdevice
+  *
+  * Return: netdevice name
+-- 
+2.34.1

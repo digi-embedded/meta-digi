@@ -1,0 +1,154 @@
+From: Zhaoyang Liu <quic_zhaoyang@quicinc.com>
+Date: Fri, 11 Apr 2025 11:35:55 +0800
+Subject: [PATCH] qcacmn: update sysctl pktlog proc handlers
+
+Upstream-Status: Backport [fccb9d6ac64dae9298bcf3fe94e240156cbed3dc]
+
+Systcl proc handler function is updated parameter
+from "struct ctl_table *table" to "const struct ctl_table *table"
+after kernel version 6.11, update code to fix building error
+for different kernel version.
+
+Change-Id: Ic29d42b5a963fed1007e365378e46306658b63f0
+CRs-Fixed: 4114273
+---
+ qdf/inc/osdep.h         |  7 +++++++
+ utils/pktlog/linux_ac.c | 22 ++++++++++------------
+ 2 files changed, 17 insertions(+), 12 deletions(-)
+
+diff --git a/qdf/inc/osdep.h b/qdf/inc/osdep.h
+index b8456e687b..9d420734c8 100644
+--- a/qdf/inc/osdep.h
++++ b/qdf/inc/osdep.h
+@@ -1,7 +1,8 @@
+ /*
+  * Copyright (c) 2013-2018 The Linux Foundation. All rights reserved.
++ * Copyright (c) 2025 Qualcomm Innovation Center, Inc. All rights reserved.
+  *
+  * Permission to use, copy, modify, and/or distribute this software for
+  * any purpose with or without fee is hereby granted, provided that the
+  * above copyright notice and this permission notice appear in all
+  * copies.
+@@ -67,13 +68,19 @@
+ 
+ /*
+  * Deduce if tasklets are available.  If not then
+  * fall back to using the immediate work queue.
+  */
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0))
++#define qdf_sysctl_decl(f, ctl, write, filp, buffer, lenp, ppos) \
++	f(const struct ctl_table *ctl, int32_t write, void *buffer, \
++	size_t *lenp, loff_t *ppos)
++#else
+ #define qdf_sysctl_decl(f, ctl, write, filp, buffer, lenp, ppos) \
+ 	f(struct ctl_table *ctl, int32_t write, void *buffer, \
+ 	size_t *lenp, loff_t *ppos)
++#endif
+ 
+ #define QDF_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer, lenp, ppos) \
+ 	__QDF_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer, lenp, ppos)
+ 
+ #define EOK    (0)
+diff --git a/utils/pktlog/linux_ac.c b/utils/pktlog/linux_ac.c
+index c53b8397ba..a08724129b 100644
+--- a/utils/pktlog/linux_ac.c
++++ b/utils/pktlog/linux_ac.c
+@@ -208,10 +208,11 @@ static int
+ qdf_sysctl_decl(ath_sysctl_pktlog_enable, ctl, write, filp, buffer, lenp, ppos)
+ {
+ 	int ret, enable;
+ 	ol_ath_generic_softc_handle scn;
+ 	struct pktlog_dev_t *pl_dev;
++	struct ctl_table tmp = *ctl;
+ 
+ 	mutex_lock(&proc_mutex);
+ 	scn = (ol_ath_generic_softc_handle) ctl->extra1;
+ 
+ 	if (!scn) {
+@@ -228,15 +229,15 @@ qdf_sysctl_decl(ath_sysctl_pktlog_enable, ctl, write, filp, buffer, lenp, ppos)
+ 		qdf_info("Invalid pktlog context");
+ 		ASSERT(0);
+ 		return -ENODEV;
+ 	}
+ 
+-	ctl->data = &enable;
+-	ctl->maxlen = sizeof(enable);
++	tmp.data = &enable;
++	tmp.maxlen = sizeof(enable);
+ 
+ 	if (write) {
+-		ret = QDF_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer,
++		ret = QDF_SYSCTL_PROC_DOINTVEC(&tmp, write, filp, buffer,
+ 					       lenp, ppos);
+ 		if (ret == 0) {
+ 			ret = pl_dev->pl_funcs->pktlog_enable(
+ 					(struct hif_opaque_softc *)scn, enable,
+ 					cds_is_packet_log_enabled(), 0, 1);
+@@ -244,20 +245,18 @@ qdf_sysctl_decl(ath_sysctl_pktlog_enable, ctl, write, filp, buffer, lenp, ppos)
+ 		else
+ 			QDF_TRACE(QDF_MODULE_ID_SYS, QDF_TRACE_LEVEL_DEBUG,
+ 				  "Line:%d %s:proc_dointvec failed reason %d",
+ 				   __LINE__, __func__, ret);
+ 	} else {
+-		ret = QDF_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer,
++		ret = QDF_SYSCTL_PROC_DOINTVEC(&tmp, write, filp, buffer,
+ 					       lenp, ppos);
+ 		if (ret)
+ 			QDF_TRACE(QDF_MODULE_ID_SYS, QDF_TRACE_LEVEL_DEBUG,
+ 				  "Line:%d %s:proc_dointvec failed reason %d",
+ 				   __LINE__, __func__, ret);
+ 	}
+ 
+-	ctl->data = NULL;
+-	ctl->maxlen = 0;
+ 	mutex_unlock(&proc_mutex);
+ 
+ 	return ret;
+ }
+ 
+@@ -271,10 +270,11 @@ static int
+ qdf_sysctl_decl(ath_sysctl_pktlog_size, ctl, write, filp, buffer, lenp, ppos)
+ {
+ 	int ret, size;
+ 	ol_ath_generic_softc_handle scn;
+ 	struct pktlog_dev_t *pl_dev;
++	struct ctl_table tmp = *ctl;
+ 
+ 	mutex_lock(&proc_mutex);
+ 	scn = (ol_ath_generic_softc_handle) ctl->extra1;
+ 
+ 	if (!scn) {
+@@ -291,27 +291,25 @@ qdf_sysctl_decl(ath_sysctl_pktlog_size, ctl, write, filp, buffer, lenp, ppos)
+ 		qdf_info("Invalid pktlog handle");
+ 		ASSERT(0);
+ 		return -ENODEV;
+ 	}
+ 
+-	ctl->data = &size;
+-	ctl->maxlen = sizeof(size);
++	tmp.data = &size;
++	tmp.maxlen = sizeof(size);
+ 
+ 	if (write) {
+-		ret = QDF_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer,
++		ret = QDF_SYSCTL_PROC_DOINTVEC(&tmp, write, filp, buffer,
+ 					       lenp, ppos);
+ 		if (ret == 0)
+ 			ret = pl_dev->pl_funcs->pktlog_setsize(
+ 					(struct hif_opaque_softc *)scn, size);
+ 	} else {
+ 		size = get_pktlog_bufsize(pl_dev);
+-		ret = QDF_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer,
++		ret = QDF_SYSCTL_PROC_DOINTVEC(&tmp, write, filp, buffer,
+ 					       lenp, ppos);
+ 	}
+ 
+-	ctl->data = NULL;
+-	ctl->maxlen = 0;
+ 	mutex_unlock(&proc_mutex);
+ 
+ 	return ret;
+ }
+ 
+-- 
+2.34.1

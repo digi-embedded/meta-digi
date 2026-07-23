@@ -1,0 +1,70 @@
+From: Amit Mehta <amitmeht@qti.qualcomm.com>
+Date: Sun, 13 Apr 2025 21:01:53 -0700
+Subject: [PATCH] qcacmn: Fix __qdf_frag_cache_drain compilation issue
+
+Upstream-Status: Backport [d18940d6f42b4c8f65150c0c3e6f1fcb7a5febc5]
+
+The latest kernel update removed the va member from
+struct page_frag_cache, causing a compilation error.
+
+To fix the issue update the code to match the new
+structure definition.
+
+Change-Id: I1f325d2ce3fe122132a23b2214802f79068a36e0
+CRs-Fixed: 4133086
+---
+ qdf/linux/src/qdf_nbuf_frag.c | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/qdf/linux/src/qdf_nbuf_frag.c b/qdf/linux/src/qdf_nbuf_frag.c
+index 36360ec323..8736acf0e3 100644
+--- a/qdf/linux/src/qdf_nbuf_frag.c
++++ b/qdf/linux/src/qdf_nbuf_frag.c
+@@ -1,8 +1,8 @@
+ /*
+  * Copyright (c) 2020 The Linux Foundation. All rights reserved.
+- * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
++ * Copyright (c) 2022-2025 Qualcomm Innovation Center, Inc. All rights reserved.
+  *
+  * Permission to use, copy, modify, and/or distribute this software for
+  * any purpose with or without fee is hereby granted, provided that the
+  * above copyright notice and this permission notice appear in all
+  * copies.
+@@ -823,10 +823,23 @@ void __qdf_mem_unmap_page(qdf_device_t osdev, qdf_dma_addr_t paddr,
+ #endif
+ 
+ qdf_export_symbol(__qdf_mem_unmap_page);
+ 
+ #if defined(QDF_FRAG_CACHE_SUPPORT)
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++void __qdf_frag_cache_drain(qdf_frag_cache_t *pf_cache)
++{
++	struct page *page;
++
++	if (!pf_cache->encoded_page)
++		return;
++
++	page  = virt_to_page((void *)pf_cache->encoded_page);
++	__page_frag_cache_drain(page, pf_cache->pagecnt_bias);
++	memset(pf_cache, 0, sizeof(*pf_cache));
++}
++#else
+ void __qdf_frag_cache_drain(qdf_frag_cache_t *pf_cache)
+ {
+ 	struct page *page;
+ 
+ 	if (!pf_cache->va)
+@@ -834,10 +847,11 @@ void __qdf_frag_cache_drain(qdf_frag_cache_t *pf_cache)
+ 
+ 	page  = virt_to_page(pf_cache->va);
+ 	__page_frag_cache_drain(page, pf_cache->pagecnt_bias);
+ 	memset(pf_cache, 0, sizeof(*pf_cache));
+ }
++#endif
+ #else
+ void __qdf_frag_cache_drain(qdf_frag_cache_t *pf_cache)
+ {
+ }
+ #endif
+-- 
+2.34.1

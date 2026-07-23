@@ -29,8 +29,12 @@ SRC_URI = " \
     file://0002-qcacld-3.0-cfg-try-to-get-MACs-from-device-tree-entr.patch \
     file://0003-qcacld-3.0-ol_fw-add-regdmn-module-parameter.patch \
     file://0004-qcacld-3.0-wlan_hdd_main-enable-11d-when-regdmn-Worl.patch \
-    file://0001-qca-wifi-host-cmn-fix-build-issue-enabling-debug-for.patch;patchdir=${WORKDIR}/qca-wifi-host-cmn; \
-    file://0002-qca-wifi-host-cmn-replace-sched_setscheduler-with-sc.patch;patchdir=${WORKDIR}/qca-wifi-host-cmn; \
+    file://0005-qcacld-3.0-support-linux-6.18.patch \
+    file://0001-qca-wifi-host-cmn-fix-build-issue-enabling-debug-for.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
+    file://0002-qca-wifi-host-cmn-replace-sched_setscheduler-with-sc.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
+    file://0003-qca-wifi-host-cmn-support-linux-6.18.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
+    file://0004-qca-wifi-host-cmn-fix-frag-cache-linux-6.13.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
+    file://0005-qca-wifi-host-cmn-update-sysctl-handlers.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
 "
 
 inherit module

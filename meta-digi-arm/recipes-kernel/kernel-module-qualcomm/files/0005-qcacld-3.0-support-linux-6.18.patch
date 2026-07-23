@@ -1,0 +1,481 @@
+From 3e30eaa16bec98db3685c464d25ea13072a5f66f Mon Sep 17 00:00:00 2001
+From: Vaseem Akram <vakram@qti.qualcomm.com>
+Date: Wed, 13 May 2026 23:50:56 +0530
+Subject: [PATCH] qcacld: Kernel Upgrade
+
+Upstream-Status: Backport [dc55cced5d87a5bffd184f03491dec43c23efde4]
+Upstream-Status: Backport [a174df25c361fa51d143024ab30cb467c2d0d8eb]
+
+Changes to port CNSS2 driver on kernel version 6.18
+
+Change-Id: Ie6de9a8afafdf024b19859db1b8a53ff5d2a5b05
+CRs-Fixed: 4543337
+---
+ components/dp/core/inc/wlan_dp_rx_thread.h |  4 ++
+ components/dp/core/src/wlan_dp_rx_thread.c | 48 +++++++++++++++++++++-
+ components/dp/core/src/wlan_dp_txrx.c      |  4 ++
+ core/hdd/inc/wlan_hdd_power.h              | 24 +++++++++++
+ core/hdd/src/wlan_hdd_cfg80211.c           | 37 ++++++++++++++++-
+ core/hdd/src/wlan_hdd_power.c              | 25 ++++++++++-
+ core/hdd/src/wlan_hdd_tx_rx.c              | 13 +++++-
+ os_if/dp/src/os_if_dp_txrx.c               | 30 +++++++++++---
+ 8 files changed, 174 insertions(+), 11 deletions(-)
+
+diff --git a/components/dp/core/inc/wlan_dp_rx_thread.h b/components/dp/core/inc/wlan_dp_rx_thread.h
+index 75b7e84f18..c995b82608 100644
+--- a/components/dp/core/inc/wlan_dp_rx_thread.h
++++ b/components/dp/core/inc/wlan_dp_rx_thread.h
+@@ -139,11 +139,15 @@ struct dp_rx_thread {
+ 	unsigned long aff_mask;
+ 	struct dp_rx_thread_stats stats;
+ 	struct dp_rx_tm_handle_cmn *rtm_handle_cmn;
+ 	qdf_napi_struct napi;
+ 	qdf_wait_queue_head_t wait_q;
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++	qdf_dummy_netdev_t *netdev;
++#else
+ 	qdf_dummy_netdev_t netdev;
++#endif
+ 	qdf_netdev_t net_dev[WLAN_PDEV_MAX_VDEVS];
+ };
+ 
+ /**
+  * struct dp_rx_refill_thread - structure holding info of DP Rx refill thread
+diff --git a/components/dp/core/src/wlan_dp_rx_thread.c b/components/dp/core/src/wlan_dp_rx_thread.c
+index d7a24ad9bc..0cc9573f54 100644
+--- a/components/dp/core/src/wlan_dp_rx_thread.c
++++ b/components/dp/core/src/wlan_dp_rx_thread.c
+@@ -834,21 +834,59 @@ static int dp_rx_tm_thread_napi_poll(qdf_napi_struct *napi, int budget)
+ 	QDF_DEBUG_PANIC("this napi_poll should not be polled as we don't schedule it");
+ 
+ 	return 0;
+ }
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++/**
++ * dp_rx_thread_get_dummy_netdev_ptr() - Get dummy netdev pointer
++ * fromdp rx thread
++ * @rx_thread: DP RX thread pointer
++ *
++ * Return: dummy netdev pointer
++ */
++static inline struct net_device *
++dp_rx_thread_get_dummy_netdev_ptr(struct dp_rx_thread *rx_thread)
++{
++	return rx_thread->netdev;
++}
++
++static inline void
++dp_rx_thread_set_dummy_netdev_ptr(struct dp_rx_thread *rx_thread,
++				  struct net_device *nd)
++{
++	rx_thread->netdev = nd;
++}
++#else
++static inline struct net_device *
++dp_rx_thread_get_dummy_netdev_ptr(struct dp_rx_thread *rx_thread)
++{
++	return &rx_thread->netdev;
++}
++
++static inline void
++dp_rx_thread_set_dummy_netdev_ptr(struct dp_rx_thread *rx_thread,
++				  struct net_device *nd)
++{
++}
++#endif
++
+ /**
+  * dp_rx_tm_thread_napi_init() - Initialize dummy rx_thread NAPI
+  * @rx_thread: dp_rx_thread structure containing dummy napi and netdev
+  *
+  * Return: None
+  */
+ static void dp_rx_tm_thread_napi_init(struct dp_rx_thread *rx_thread)
+ {
++	struct net_device *dummy_nd;
++
++	dummy_nd = dp_rx_thread_get_dummy_netdev_ptr(rx_thread);
+ 	/* Todo - optimize to use only one dummy netdev for all thread napis */
+-	qdf_net_if_create_dummy_if((struct qdf_net_if *)&rx_thread->netdev);
+-	qdf_netif_napi_add(&rx_thread->netdev, &rx_thread->napi,
++	qdf_net_if_create_dummy_if((struct qdf_net_if **)&dummy_nd);
++	dp_rx_thread_set_dummy_netdev_ptr(rx_thread, dummy_nd);
++	qdf_netif_napi_add(dummy_nd, &rx_thread->napi,
+ 			   dp_rx_tm_thread_napi_poll, 64);
+ 	qdf_napi_enable(&rx_thread->napi);
+ }
+ 
+ /**
+@@ -857,11 +895,17 @@ static void dp_rx_tm_thread_napi_init(struct dp_rx_thread *rx_thread)
+  *
+  * Return: None
+  */
+ static void dp_rx_tm_thread_napi_deinit(struct dp_rx_thread *rx_thread)
+ {
++	struct net_device *dummy_nd;
++
++	dummy_nd = dp_rx_thread_get_dummy_netdev_ptr(rx_thread);
++	qdf_napi_disable(&rx_thread->napi);
+ 	qdf_netif_napi_del(&rx_thread->napi);
++	qdf_net_if_destroy_dummy_if((struct qdf_net_if *)dummy_nd);
++	dp_rx_thread_set_dummy_netdev_ptr(rx_thread, NULL);
+ }
+ 
+ /*
+  * dp_rx_tm_thread_init() - Initialize dp_rx_thread structure and thread
+  *
+diff --git a/components/dp/core/src/wlan_dp_txrx.c b/components/dp/core/src/wlan_dp_txrx.c
+index 74bd1a812a..dee7a4d253 100644
+--- a/components/dp/core/src/wlan_dp_txrx.c
++++ b/components/dp/core/src/wlan_dp_txrx.c
+@@ -48,10 +48,14 @@
+ 		defined(CONFIG_BERYLLIUM) || \
+ 		defined(CONFIG_RHINE))
+ #include <hif_napi.h>
+ #endif
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0))
++#include <net/gro.h>
++#endif
++
+ uint32_t wlan_dp_intf_get_pkt_type_bitmap_value(void *link_ctx)
+ {
+ 	struct wlan_dp_link *dp_link = (struct wlan_dp_link *)link_ctx;
+ 
+ 	if (qdf_unlikely(!dp_link)) {
+diff --git a/core/hdd/inc/wlan_hdd_power.h b/core/hdd/inc/wlan_hdd_power.h
+index 0f821c9af0..23510ec32c 100644
+--- a/core/hdd/inc/wlan_hdd_power.h
++++ b/core/hdd/inc/wlan_hdd_power.h
+@@ -404,35 +404,59 @@ void hdd_ipv6_notifier_work_queue(struct work_struct *work);
+ 
+ /**
+  * wlan_hdd_cfg80211_get_txpower() - cfg80211 get power handler function
+  * @wiphy: Pointer to wiphy structure.
+  * @wdev: Pointer to wireless_dev structure.
++ * @radio_idx: Radio index
++ * @link_id: Link index
+  * @dbm: dbm
+  *
+  * This is the cfg80211 get txpower handler function which invokes
+  * the internal function @__wlan_hdd_cfg80211_get_txpower with
+  * SSR protection.
+  *
+  * Return: 0 for success, error number on failure.
+  */
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
+ int wlan_hdd_cfg80211_get_txpower(struct wiphy *wiphy,
+ 				  struct wireless_dev *wdev,
++				  int radio_idx,
++				  unsigned int link_id,
+ 				  int *dbm);
++#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++int wlan_hdd_cfg80211_get_txpower(struct wiphy *wiphy,
++				  struct wireless_dev *wdev,
++				  unsigned int link_id,
++				  int *dbm);
++#else
++int wlan_hdd_cfg80211_get_txpower(struct wiphy *wiphy,
++				  struct wireless_dev *wdev,
++				  int *dbm);
++#endif
+ 
+ /**
+  * wlan_hdd_cfg80211_set_txpower() - set TX power
+  * @wiphy: Pointer to wiphy
+  * @wdev: Pointer to network device
++ * @radio_idx: Radio index
+  * @type: TX power setting type
+  * @dbm: TX power in dbm
+  *
+  * Return: 0 for success, non-zero for failure
+  */
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
+ int wlan_hdd_cfg80211_set_txpower(struct wiphy *wiphy,
+ 				  struct wireless_dev *wdev,
++				  int radio_idx,
+ 				  enum nl80211_tx_power_setting type,
+ 				  int dbm);
++#else
++int wlan_hdd_cfg80211_set_txpower(struct wiphy *wiphy,
++				  struct wireless_dev *wdev,
++				  enum nl80211_tx_power_setting type,
++				  int dbm);
++#endif
+ 
+ /**
+  * wlan_hdd_cfg80211_set_power_mgmt() - set cfg80211 power management config
+  * @wiphy: Pointer to wiphy
+  * @dev: Pointer to network device
+diff --git a/core/hdd/src/wlan_hdd_cfg80211.c b/core/hdd/src/wlan_hdd_cfg80211.c
+index 1189b2c417..3828a8114b 100644
+--- a/core/hdd/src/wlan_hdd_cfg80211.c
++++ b/core/hdd/src/wlan_hdd_cfg80211.c
+@@ -28940,15 +28940,22 @@ static int __wlan_hdd_cfg80211_set_wiphy_params(struct wiphy *wiphy,
+ }
+ 
+ /**
+  * wlan_hdd_cfg80211_set_wiphy_params() - set wiphy parameters
+  * @wiphy: Pointer to wiphy
++ * @radio_idx: radio index
+  * @changed: Parameters changed
+  *
+  * Return: 0 for success, non-zero for failure
+  */
+-static int wlan_hdd_cfg80211_set_wiphy_params(struct wiphy *wiphy, u32 changed)
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
++static int wlan_hdd_cfg80211_set_wiphy_params(struct wiphy *wiphy,
++					      int radio_idx, u32 changed)
++#else
++static int wlan_hdd_cfg80211_set_wiphy_params(struct wiphy *wiphy,
++					      u32 changed)
++#endif
+ {
+ 	struct osif_psoc_sync *psoc_sync;
+ 	int errno;
+ 
+ 	errno = osif_psoc_sync_op_start(wiphy_dev(wiphy), &psoc_sync);
+@@ -31376,22 +31383,36 @@ static int __wlan_hdd_cfg80211_set_mon_ch(struct wiphy *wiphy,
+ 	hdd_exit();
+ 
+ 	return 0;
+ }
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
+ /**
+  * wlan_hdd_cfg80211_set_mon_ch() - Set monitor mode capture channel
+  * @wiphy: Handle to struct wiphy to get handle to module context.
++ * @dev: Pointer to network device
+  * @chandef: Contains information about the capture channel to be set.
+  *
+  * This interface is called if and only if monitor mode interface alone is
+  * active.
+  *
+  * Return: 0 success or error code on failure.
+  */
+ static int wlan_hdd_cfg80211_set_mon_ch(struct wiphy *wiphy,
++				       struct net_device *dev,
+ 				       struct cfg80211_chan_def *chandef)
++#else
++/**
++ * wlan_hdd_cfg80211_set_mon_ch() - Set monitor mode capture channel
++ * @wiphy: Handle to struct wiphy to get handle to module context.
++ * @chandef: Contains information about the capture channel to be set.
++ *
++ * Return: 0 success or error code on failure.
++ */
++static int wlan_hdd_cfg80211_set_mon_ch(struct wiphy *wiphy,
++				       struct cfg80211_chan_def *chandef)
++#endif
+ {
+ 	struct osif_psoc_sync *psoc_sync;
+ 	int errno;
+ 
+ 	errno = osif_psoc_sync_op_start(wiphy_dev(wiphy), &psoc_sync);
+@@ -32358,13 +32379,20 @@ static int __wlan_hdd_cfg80211_set_chainmask(struct wiphy *wiphy,
+ 		hdd_err("failed to send TX, RX chain mask params");
+ 
+ 	return ret;
+ }
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
++static int wlan_hdd_cfg80211_set_chainmask(struct wiphy *wiphy,
++					   int radio_idx,
++					   uint32_t tx_mask,
++					   uint32_t rx_mask)
++#else
+ static int wlan_hdd_cfg80211_set_chainmask(struct wiphy *wiphy,
+ 					   uint32_t tx_mask,
+ 					   uint32_t rx_mask)
++#endif
+ {
+ 	struct osif_psoc_sync *psoc_sync;
+ 	int errno;
+ 
+ 	errno = osif_psoc_sync_op_start(wiphy_dev(wiphy), &psoc_sync);
+@@ -32404,13 +32432,20 @@ static int __wlan_hdd_cfg80211_get_chainmask(struct wiphy *wiphy,
+ 	hdd_debug("tx_mask: %d rx_mask: %d", *tx_mask, *rx_mask);
+ 
+ 	return 0;
+ }
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
++static int wlan_hdd_cfg80211_get_chainmask(struct wiphy *wiphy,
++					   int radio_idx,
++					   uint32_t *tx_mask,
++					   uint32_t *rx_mask)
++#else
+ static int wlan_hdd_cfg80211_get_chainmask(struct wiphy *wiphy,
+ 					   uint32_t *tx_mask,
+ 					   uint32_t *rx_mask)
++#endif
+ {
+ 	struct osif_psoc_sync *psoc_sync;
+ 	int errno;
+ 
+ 	errno = osif_psoc_sync_op_start(wiphy_dev(wiphy), &psoc_sync);
+diff --git a/core/hdd/src/wlan_hdd_power.c b/core/hdd/src/wlan_hdd_power.c
+index f755ae1a74..f944ae92f7 100644
+--- a/core/hdd/src/wlan_hdd_power.c
++++ b/core/hdd/src/wlan_hdd_power.c
+@@ -3223,14 +3223,22 @@ static int __wlan_hdd_cfg80211_set_txpower(struct wiphy *wiphy,
+ 
+ 	hdd_exit();
+ 	return 0;
+ }
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
+ int wlan_hdd_cfg80211_set_txpower(struct wiphy *wiphy,
+ 				  struct wireless_dev *wdev,
++				  int radio_idx,
+ 				  enum nl80211_tx_power_setting type,
+ 				  int mbm)
++#else
++int wlan_hdd_cfg80211_set_txpower(struct wiphy *wiphy,
++				  struct wireless_dev *wdev,
++				  enum nl80211_tx_power_setting type,
++				  int mbm)
++#endif
+ {
+ 	struct osif_psoc_sync *psoc_sync;
+ 	int errno;
+ 
+ 	errno = osif_psoc_sync_op_start(wiphy_dev(wiphy), &psoc_sync);
+@@ -3489,13 +3497,26 @@ deliver_son:
+ end:
+ 	hdd_objmgr_put_vdev_by_user(vdev, WLAN_OSIF_POWER_ID);
+ 	return ret;
+ }
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
++int wlan_hdd_cfg80211_get_txpower(struct wiphy *wiphy,
++				  struct wireless_dev *wdev,
++				  int radio_idx,
++				  unsigned int link_id,
++				  int *dbm)
++#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0))
++int wlan_hdd_cfg80211_get_txpower(struct wiphy *wiphy,
++				  struct wireless_dev *wdev,
++				  unsigned int link_id,
++				  int *dbm)
++#else
+ int wlan_hdd_cfg80211_get_txpower(struct wiphy *wiphy,
+-					 struct wireless_dev *wdev,
+-					 int *dbm)
++				  struct wireless_dev *wdev,
++				  int *dbm)
++#endif
+ {
+ 	struct osif_psoc_sync *psoc_sync;
+ 	int errno;
+ 
+ 	errno = osif_psoc_sync_op_start(wiphy_dev(wiphy), &psoc_sync);
+diff --git a/core/hdd/src/wlan_hdd_tx_rx.c b/core/hdd/src/wlan_hdd_tx_rx.c
+index f80c14edbf..6f69b28ab9 100644
+--- a/core/hdd/src/wlan_hdd_tx_rx.c
++++ b/core/hdd/src/wlan_hdd_tx_rx.c
+@@ -862,10 +862,21 @@ static inline bool hdd_netdev_queue_is_locked(struct netdev_queue *txq)
+ {
+ 	return txq->xmit_lock_owner != -1;
+ }
+ #endif
+ 
++static void
++hdd_txq_trans_update(struct net_device *dev, struct netdev_queue *txq)
++{
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0))
++	txq_trans_update(dev, txq);
++#else
++	txq_trans_update(txq);
++#endif
++}
++
++
+ /**
+  * wlan_hdd_update_txq_timestamp() - update txq timestamp
+  * @dev: net device
+  *
+  * Return: none
+@@ -885,11 +896,11 @@ static void wlan_hdd_update_txq_timestamp(struct net_device *dev)
+ 		 * grabs the lock before calling driver's ndo_start_xmit
+ 		 * callback.
+ 		 */
+ 		if (!hdd_netdev_queue_is_locked(txq)) {
+ 			if (__netif_tx_trylock(txq)) {
+-				txq_trans_update(txq);
++				hdd_txq_trans_update(dev, txq);
+ 				__netif_tx_unlock(txq);
+ 			}
+ 		}
+ 	}
+ }
+diff --git a/os_if/dp/src/os_if_dp_txrx.c b/os_if/dp/src/os_if_dp_txrx.c
+index 45eae18cf0..c0545c0d49 100644
+--- a/os_if/dp/src/os_if_dp_txrx.c
++++ b/os_if/dp/src/os_if_dp_txrx.c
+@@ -39,10 +39,14 @@
+ #include <hif_napi.h>
+ #include <hif.h>
+ #include <wlan_hdd_main.h>
+ #include "wlan_hdd_wmm.h"
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0))
++#include <net/gro.h>
++#endif
++
+ /**
+  * osif_dp_classify_pkt() - classify packet
+  * @skb:  sk buff
+  *
+  * Return: none
+@@ -203,10 +207,30 @@ void osif_dp_mark_pkt_type(struct sk_buff *skb)
+ #define DP_IS_EXTRA_GRO_FLUSH_NECESSARY(_gro_ret) \
+ 	((_gro_ret) != GRO_DROP && (_gro_ret) != GRO_NORMAL)
+ #endif
+ #endif
+ 
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0))
++static inline void osif_dp_napi_flush(struct napi_struct *napi)
++{
++	if (napi->gro.rx_count) {
++		netif_receive_skb_list(&napi->gro.rx_list);
++		qdf_init_list_head(&napi->gro.rx_list);
++		napi->gro.rx_count = 0;
++	}
++}
++#else
++static inline void osif_dp_napi_flush(struct napi_struct *napi)
++{
++	if (napi->rx_count) {
++		netif_receive_skb_list(&napi->rx_list);
++		qdf_init_list_head(&napi->rx_list);
++		napi->rx_count = 0;
++	}
++}
++#endif /* KERNEL_VERSION(6, 15, 0)*/
++
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 4, 0))
+ /**
+  * osif_dp_rx_thread_napi_gro_flush() - do gro flush
+  * @napi: napi used to do gro flush
+  * @flush_code: flush_code differentiating low_tput_flush and normal_flush
+@@ -223,15 +247,11 @@ void osif_dp_rx_thread_napi_gro_flush(struct napi_struct *napi,
+ 	if (napi->poll) {
+ 		/* Skipping GRO flush in low TPUT */
+ 		if (flush_code != DP_RX_GRO_LOW_TPUT_FLUSH)
+ 			napi_gro_flush(napi, false);
+ 
+-		if (napi->rx_count) {
+-			netif_receive_skb_list(&napi->rx_list);
+-			qdf_init_list_head(&napi->rx_list);
+-			napi->rx_count = 0;
+-		}
++		osif_dp_napi_flush(napi);
+ 	}
+ }
+ #else
+ static inline
+ void osif_dp_rx_thread_napi_gro_flush(struct napi_struct *napi,
+-- 
+2.34.1
