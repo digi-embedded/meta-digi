@@ -84,6 +84,11 @@ EXTRA_OEMAKE += "${@oe.utils.conditional('QUALCOMM_WIFI_INTERFACE', 'pci' , '${F
 # Flag to compile the debug version (y - enabled, n - disabled)
 EXTRA_OEMAKE += "BUILD_DEBUG_VERSION=n"
 
+# Fix buildpaths issue
+DEBUG_PREFIX_MAP:append = " \
+    -ffile-prefix-map=${UNPACKDIR}/qca-wifi-host-cmn=${TARGET_DBGSRC_DIR}/cmn \
+"
+
 do_compile:prepend() {
 	export BUILD_VER=${PV}
 }
