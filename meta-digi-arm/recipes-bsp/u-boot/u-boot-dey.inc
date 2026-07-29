@@ -140,7 +140,7 @@ build_uboot_scripts() {
 					-e 's,##INSTALL_LINUX_FW_FILE##,'${f%.*}',g' \
 					${UNPACKDIR}/fit-install-template.its > ${TMP_FIT_ITS}
 
-				# Generate the signed FIT image	
+				# Generate the signed FIT image
 				mkimage -f ${TMP_FIT_ITS} ${DEPLOYDIR}/install_linux_fw.scr
 				mkimage -F -k ${TRUSTFENCE_SIGN_KEYS_PATH}/fit -r ${DEPLOYDIR}/install_linux_fw.scr
 				# copy FIT image installer using the same names we use for the normal script
@@ -220,14 +220,14 @@ sign_uboot() {
             j=$(expr $j + 1)
             if [ $j -eq $i ]; then
                 cd ${DEPLOYDIR}
-                cp -fp ${B}/${config}/SRK_efuses.bin SRK_efuses-${PV}-${PR}.bin
+                cp -fp ${B}/${config}-${type}/SRK_efuses.bin SRK_efuses-${PV}-${PR}.bin
                 ln -sf SRK_efuses-${PV}-${PR}.bin SRK_efuses.bin
-                cp -fp ${B}/${config}/${UBOOT_BINARYNAME}-dtb-signed.imx ${UBOOT_BINARYNAME}-signed-${type}-${PV}-${PR}.${UBOOT_SUFFIX}
+                cp -fp ${B}/${config}-${type}/${UBOOT_BINARYNAME}-dtb-signed.imx ${UBOOT_BINARYNAME}-signed-${type}-${PV}-${PR}.${UBOOT_SUFFIX}
                 ln -sf ${UBOOT_BINARYNAME}-signed-${type}-${PV}-${PR}.${UBOOT_SUFFIX} ${UBOOT_BINARYNAME}-signed-${type}.${UBOOT_SUFFIX}
-                cp -fp ${B}/${config}/${UBOOT_BINARYNAME}-dtb-usb-signed.imx ${UBOOT_BINARYNAME}-usb-signed-${type}-${PV}-${PR}.${UBOOT_SUFFIX}
+                cp -fp ${B}/${config}-${type}/${UBOOT_BINARYNAME}-dtb-usb-signed.imx ${UBOOT_BINARYNAME}-usb-signed-${type}-${PV}-${PR}.${UBOOT_SUFFIX}
                 ln -sf ${UBOOT_BINARYNAME}-usb-signed-${type}-${PV}-${PR}.${UBOOT_SUFFIX} ${UBOOT_BINARYNAME}-usb-signed-${type}.${UBOOT_SUFFIX}
                 if [ "${TRUSTFENCE_ENCRYPT}" = "1" ]; then
-                    cp -fp ${B}/${config}/${UBOOT_BINARYNAME}-dtb-encrypted.imx ${UBOOT_BINARYNAME}-encrypted-${type}-${PV}-${PR}.${UBOOT_SUFFIX}
+                    cp -fp ${B}/${config}-${type}/${UBOOT_BINARYNAME}-dtb-encrypted.imx ${UBOOT_BINARYNAME}-encrypted-${type}-${PV}-${PR}.${UBOOT_SUFFIX}
                     ln -sf ${UBOOT_BINARYNAME}-encrypted-${type}-${PV}-${PR}.${UBOOT_SUFFIX} ${UBOOT_BINARYNAME}-encrypted-${type}.${UBOOT_SUFFIX}
                 fi
             fi
@@ -246,7 +246,7 @@ do_compile:append:ccmp1() {
 			i=$(expr $i + 1);
 			for devicetree in ${UBOOT_DEVICETREE}; do
 				# Cleanup previous build artifact
-				[ -f "${B}/${config}/dts/dt.dtb" ] && rm "${B}/${config}/dts/dt.dtb"
+				[ -f "${B}/${config}-${type}/dts/dt.dtb" ] && rm "${B}/${config}-${type}/dts/dt.dtb"
 				# Build target for specific device tree
 				oe_runmake -C ${S} O=${B}/${config} DEVICE_TREE=${devicetree} DEVICE_TREE_EXT=${devicetree}.dtb
 				# Install specific binary
@@ -254,7 +254,7 @@ do_compile:append:ccmp1() {
 					j=$(expr $j + 1);
 					if [ $j -eq $i ]; then
 						binarysuffix=$(echo ${binary} | cut -d'.' -f2)
-						install -m 644 ${B}/${config}/${binary} ${B}/${config}/u-boot-${devicetree}.${binarysuffix}
+						install -m 644 ${B}/${config}-${type}/${binary} ${B}/${config}-${type}/u-boot-${devicetree}.${binarysuffix}
 					fi
 				done
 				unset j
@@ -294,18 +294,18 @@ do_deploy:append:stm32mpcommon() {
 	if [ -n "${UBOOT_DEVICETREE}" ]; then
 		for devicetree in ${UBOOT_DEVICETREE}; do
 			# Install u-boot dtb
-			install -m 644 ${B}/${config}/arch/arm/dts/${devicetree}.dtb ${DEPLOYDIR}/${BOOT_TOOLS}/${FIP_UBOOT_DTB}-${devicetree}.dtb
+			install -m 644 ${B}/${config}-${type}/arch/arm/dts/${devicetree}.dtb ${DEPLOYDIR}/${BOOT_TOOLS}/${FIP_UBOOT_DTB}-${devicetree}.dtb
 
 			if [ "${UBOOT_SIGN_ENABLE}" = "1" ]; then
 				# Keep u-boot devicetree without signature
-				ubootdevicetree="${B}/${config}/arch/arm/dts/${devicetree}.dtb"
+				ubootdevicetree="${B}/${config}-${type}/arch/arm/dts/${devicetree}.dtb"
 				namewithoutsignature=`echo $ubootdevicetree | sed "s/\.dtb/-without-signature.dtb/g"`
 				# Install unsigned U-Boot dtb
 				install -m 644 ${namewithoutsignature} ${DEPLOYDIR}/${BOOT_TOOLS}/${FIP_UBOOT_DTB}-${devicetree}-without-signature.dtb
 			fi
 		done
 	fi
-	install -m 0777 ${B}/${config}/u-boot-nodtb.bin  ${DEPLOYDIR}/${BOOT_TOOLS}/u-boot-nodtb.bin
+	install -m 0777 ${B}/${config}-${type}/u-boot-nodtb.bin  ${DEPLOYDIR}/${BOOT_TOOLS}/u-boot-nodtb.bin
 }
 
 do_uboot_assemble_fitimage:append:stm32mpcommon() {
@@ -313,7 +313,7 @@ do_uboot_assemble_fitimage:append:stm32mpcommon() {
 		if [ -n "${UBOOT_DEVICETREE}" ] && [ "${UBOOT_SIGN_ENABLE}" = "1" ]; then
 			for devicetree in ${UBOOT_DEVICETREE}; do
 				# Keep u-boot devicetree without signature
-				ubootdevicetree="${B}/${config}/arch/arm/dts/${devicetree}.dtb"
+				ubootdevicetree="${B}/${config}-${type}/arch/arm/dts/${devicetree}.dtb"
 				namewithoutsignature=`echo $ubootdevicetree | sed "s/\.dtb/-without-signature.dtb/g"`
 				cp $ubootdevicetree $namewithoutsignature
 
@@ -352,9 +352,9 @@ u_boot_sysroot_populate() {
 		if [ -n "${UBOOT_DEVICETREE}" ]; then
 			for devicetree in ${UBOOT_DEVICETREE}; do
 				# Install u-boot dtb
-				install -m 644 ${B}/${config}/arch/arm/dts/${devicetree}.dtb ${dest}/${FIP_UBOOT_DTB}-${devicetree}.dtb
+				install -m 644 ${B}/${config}-${type}/arch/arm/dts/${devicetree}.dtb ${dest}/${FIP_UBOOT_DTB}-${devicetree}.dtb
 				# Install u-boot binary
-				install -m 0777 ${B}/${config}/u-boot-nodtb.bin  ${dest}/u-boot-nodtb-${devicetree}.bin
+				install -m 0777 ${B}/${config}-${type}/u-boot-nodtb.bin  ${dest}/u-boot-nodtb-${devicetree}.bin
 			done
 		fi
 	done

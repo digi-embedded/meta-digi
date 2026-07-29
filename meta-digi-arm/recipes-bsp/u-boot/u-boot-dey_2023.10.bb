@@ -26,7 +26,7 @@ install_helper_files() {
 	# can use it for signing, and kernel will deploy after signs it.
 	if [ -n "${UBOOT_DEVICETREE}" ]; then
 		for devicetree in ${UBOOT_DEVICETREE}; do
-			install -Dm 0644 ${B}/${config}/arch/arm/dts/${devicetree}.dtb ${D}${datadir}/${devicetree}.dtb
+			install -Dm 0644 ${B}/${config}-${type}/arch/arm/dts/${devicetree}.dtb ${D}${datadir}/${devicetree}.dtb
 		done
 	else
 		bbwarn "${UBOOT_DEVICETREE} not found"
