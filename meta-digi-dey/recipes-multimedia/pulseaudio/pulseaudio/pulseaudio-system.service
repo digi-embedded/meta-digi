@@ -1,10 +1,12 @@
 [Unit]
 Description=System-wide sound service
-After=dbus.service
+Requires=dev-snd-controlC0.device
+After=dbus.service dev-snd-controlC0.device
 
 [Service]
 Type=forking
 PIDFile=/run/pulse/pid
+ExecStartPre=-/usr/sbin/alsactl --no-ucm restore
 ExecStart=/etc/pulseaudio-init
 ExecStop=kill -HUP $MAINPID
 
