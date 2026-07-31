@@ -31,6 +31,7 @@ do_install:append() {
     install -Dm0755 ${UNPACKDIR}/profile ${D}${sysconfdir}/profile.d/weston.sh
     install -Dm0644 "${WESTON_BACKGROUND_PNG}" ${D}${datadir}/weston/backgrounds/background.png
 
+    sed -i -e "/^\[core\]/a require-outputs=none" ${D}${sysconfdir}/xdg/weston/weston.ini
     printf "\n[launcher]\nicon=${datadir}/weston/terminal.png\npath=${bindir}/weston-terminal\n" >> ${D}${sysconfdir}/xdg/weston/weston.ini
 }
 
