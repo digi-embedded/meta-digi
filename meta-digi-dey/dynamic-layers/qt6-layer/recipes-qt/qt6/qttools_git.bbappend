@@ -1,4 +1,4 @@
-# Copyright (C) 2025, Digi International Inc.
+# Copyright (C) 2025,2026, Digi International Inc.
 
 # The native and nativesdk versions of this recipe automatically pull in a
 # clang dependency as soon as meta-clang is included in the bblayers. Change
@@ -7,4 +7,4 @@
 QTTOOLS_USE_CLANG = ""
 
 # This check is copied as-is from meta-qt6
-QTTOOLS_USE_CLANG:toolchain-clang = "${@ 'clang' if bb.utils.vercmp_string_op(d.getVar('LLVMVERSION') or '', '17', '>') else ''}"
+QTTOOLS_USE_CLANG:toolchain-clang = "${@ 'clang' if bb.utils.to_boolean(d.getVar('CAN_USE_CLANG')) else ''}"
