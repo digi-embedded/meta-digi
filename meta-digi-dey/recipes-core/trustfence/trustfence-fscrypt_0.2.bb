@@ -30,17 +30,17 @@ SRC_URI:append = " \
 do_install:append() {
     # systemd unit
     install -d ${D}${systemd_unitdir}/system
-    install -m 0644 ${WORKDIR}/secure-storage-init.service \
+    install -m 0644 ${UNPACKDIR}/secure-storage-init.service \
         ${D}${systemd_unitdir}/system/secure-storage-init.service
 
     # script
     install -d ${D}${sbindir}
-    install -m 0755 ${WORKDIR}/secure-storage-init.sh \
+    install -m 0755 ${UNPACKDIR}/secure-storage-init.sh \
         ${D}${sbindir}/secure-storage-init.sh
 
     # environment
     install -d ${D}${sysconfdir}/default/
-    install -m 0644 ${WORKDIR}/secure-storage \
+    install -m 0644 ${UNPACKDIR}/secure-storage \
         ${D}${sysconfdir}/default/secure-storage
     sed -i -e 's,@TRUSTFENCE_SECURE_STORAGE_DIR@,${TRUSTFENCE_FILE_BASED_ENCRYPT_DIR},g' ${D}${sysconfdir}/default/secure-storage
 }

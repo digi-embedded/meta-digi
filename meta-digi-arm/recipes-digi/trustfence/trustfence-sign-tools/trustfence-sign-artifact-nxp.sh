@@ -103,6 +103,7 @@ done<<-_EOF_
 	ccimx8x     0x80280000  0x82100000  0x82000000  -           AHAB  -       "-a -d sha512 -s sha512"
 	ccimx91     -           -           -           0x84000000  AHAB  -       "-a -d sha256 -s sha512"
 	ccimx93     -           -           -           0x84000000  AHAB  -       "-a -d sha256 -s sha512"
+	ccimx95     -           -           -           0x90400000  AHAB  -       "-a 2 -s sha384"
 _EOF_
 
 if ! echo "${AVAILABLE_PLATFORMS}" | grep -qs -F -w "${PLATFORM}"; then
@@ -317,8 +318,13 @@ elif [ "${CONFIG_SIGN_MODE}" = "AHAB" ]; then
 
 	# Prepare the image container
 	if echo "${PLATFORM}" | grep -qs "ccimx9"; then
+		if echo "${PLATFORM}" | grep -qs "ccimx95"; then
+			CNTR_VERSION="2"
+		else
+			CNTR_VERSION="0"
+		fi
 		# Only FIT image supported for CC9
-		mkimage_imx8 -soc IMX9 -c -ap ${UIMAGE_PATH} a55 ${CONFIG_FIT_LOADADDR} -out temp-mkimg
+		mkimage_imx8 -soc IMX9 -cntr_version ${CNTR_VERSION} -c -ap ${UIMAGE_PATH} a55 ${CONFIG_FIT_LOADADDR} -out temp-mkimg
 	else
 		mkimage_imx8 -soc "QX" -rev "B0" -c -ap ${UIMAGE_PATH} a35 ${CONFIG_RAM_START} -out temp-mkimg
 	fi
