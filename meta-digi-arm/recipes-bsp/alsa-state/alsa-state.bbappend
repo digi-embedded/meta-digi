@@ -4,8 +4,6 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
 ALSA_CARD_NAME ?= "max98088audio"
 ALSA_CARD_NAME:ccimx6 = "sgtl5000audio"
-ALSA_CARD_NAME:ccmp1 = "stm32max98088"
-ALSA_CARD_NAME:ccmp2 = "ccmp25dvk"
 
 # Rename and use this asound.conf, if not other layers (NXP) will take preference as they
 #  use machine override
