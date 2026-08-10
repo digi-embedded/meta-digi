@@ -235,6 +235,7 @@ python () {
             if (d.getVar("TRUSTFENCE_SIGN_FIT_NXP") == "1"):
                 d.appendVar("UBOOT_TF_CONF", '"# CONFIG_CMD_BOOTI is not set" ')
                 d.appendVar("UBOOT_TF_CONF", '"# CONFIG_LEGACY_IMAGE_FORMAT is not set" ')
+                d.appendVar("UBOOT_TF_CONF", "CONFIG_SHA256=y ")
         if (d.getVar("TRUSTFENCE_READ_ONLY_ROOTFS") == "1"):
             d.appendVar("UBOOT_TF_CONF", "CONFIG_AUTHENTICATE_SQUASHFS_ROOTFS=y ")
         if d.getVar("TRUSTFENCE_KEYS_PATH"):
