@@ -419,8 +419,8 @@ EXTRA_IMAGEDEPENDS += "u-boot"
 WIC_CREATE_EXTRA_ARGS ?= "--no-fstab-update"
 
 IMAGE_BOOT_FILES ?= " \
-    ${KERNEL_IMAGETYPE}-${MACHINE}.bin \
-    ${@bb.utils.contains('KERNEL_IMAGETYPE', 'fitImage', '', '${@make_dtb_boot_files(d)} boot.scr', d)} \
+    ${DIGI_KERNEL_IMAGETYPE}-${MACHINE}.bin \
+    ${@oe.utils.conditional('DIGI_KERNEL_IMAGETYPE', 'fitImage', '', '${@make_dtb_boot_files(d)} boot.scr', d)} \
 "
 
 WKS_FILE_DEPENDS ?= " \
@@ -439,6 +439,7 @@ WKS_FILE ?= "${SOC_DEFAULT_WKS_FILE}"
 
 KERNEL_IMAGETYPE = "zImage"
 KERNEL_IMAGETYPE:aarch64 = "Image.gz"
+DIGI_KERNEL_IMAGETYPE ?= "${KERNEL_IMAGETYPE}"
 
 MACHINE_FEATURES = "usbgadget usbhost vfat alsa touchscreen screen"
 

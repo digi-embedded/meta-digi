@@ -35,7 +35,7 @@ install_helper_files() {
 
 do_install:append() {
 	# Copy additional files, so kernel can use it when creating the FIT image
-	if [ "${KERNEL_IMAGETYPE}" = "fitImage" ]; then
+	if [ "${DIGI_KERNEL_IMAGETYPE}" = "fitImage" ]; then
 		install_helper_files
 	fi
 }

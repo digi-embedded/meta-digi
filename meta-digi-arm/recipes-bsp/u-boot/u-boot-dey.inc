@@ -349,7 +349,7 @@ do_uboot_assemble_fitimage:append:stm32mpcommon() {
 do_uboot_assemble_fitimage[depends] += " \
 	${@'virtual/kernel:do_kernel_generate_rsa_keys' \
 	if "stm32mpcommon" in d.getVar('MACHINEOVERRIDES') \
-	and "fitImage" in d.getVar('KERNEL_IMAGETYPE') else ''} \
+	and "fitImage" in d.getVar('DIGI_KERNEL_IMAGETYPE') else ''} \
 "
 
 FIP_DIR_UBOOT  ?= "/u-boot"

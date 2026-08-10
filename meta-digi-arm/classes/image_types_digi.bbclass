@@ -20,10 +20,10 @@ do_image_boot_vfat[depends] += " \
 "
 
 IMAGE_CMD:boot-vfat() {
-	BOOTIMG_FILES="$(readlink -e ${DEPLOY_DIR_IMAGE}/${KERNEL_IMAGETYPE}-${MACHINE}.bin)"
-	BOOTIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${KERNEL_IMAGETYPE}-${MACHINE}.bin"
+	BOOTIMG_FILES="$(readlink -e ${DEPLOY_DIR_IMAGE}/${DIGI_KERNEL_IMAGETYPE}-${MACHINE}.bin)"
+	BOOTIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${DIGI_KERNEL_IMAGETYPE}-${MACHINE}.bin"
 	# Exclude DTB and DTBO from VFAT image when creating a FIT image
-	if [ "${KERNEL_IMAGETYPE}" != "fitImage" ]; then
+	if [ "${DIGI_KERNEL_IMAGETYPE}" != "fitImage" ]; then
 		if [ -n "${KERNEL_DEVICETREE}" ]; then
 			for DTB in ${KERNEL_DEVICETREE}; do
 				# Remove potential sub-folders
@@ -62,7 +62,7 @@ IMAGE_CMD:boot-vfat() {
 	mcopy -i ${IMGDEPLOYDIR}/${IMAGE_NAME}.boot.vfat ${BOOTIMG_FILES_SYMLINK} ::/
 
 	# Exclude boot scripts from VFAT image when creating a FIT image
-	if [ "${KERNEL_IMAGETYPE}" != "fitImage" ]; then
+	if [ "${DIGI_KERNEL_IMAGETYPE}" != "fitImage" ]; then
 		# Copy boot scripts into the VFAT image
 		for item in ${BOOT_SCRIPTS}; do
 			src=`echo $item | awk -F':' '{ print $1 }'`
@@ -94,9 +94,9 @@ do_image_boot_ubifs[depends] += " \
 "
 
 IMAGE_CMD:boot-ubifs() {
-	BOOTIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${KERNEL_IMAGETYPE}-${MACHINE}.bin"
+	BOOTIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${DIGI_KERNEL_IMAGETYPE}-${MACHINE}.bin"
 	# Exclude DTB and DTBO from final image, when creating a FIT file
-	if [ "${KERNEL_IMAGETYPE}" != "fitImage" ]; then
+	if [ "${DIGI_KERNEL_IMAGETYPE}" != "fitImage" ]; then
 		if [ -n "${KERNEL_DEVICETREE}" ]; then
 			for DTB in ${KERNEL_DEVICETREE}; do
 				# Remove potential sub-folders
@@ -123,7 +123,7 @@ IMAGE_CMD:boot-ubifs() {
 	done
 
 	# Exclude boot scripts from final image, when creating a FIT file
-	if [ "${KERNEL_IMAGETYPE}" != "fitImage" ]; then
+	if [ "${DIGI_KERNEL_IMAGETYPE}" != "fitImage" ]; then
 		# Hard-link boot scripts into the temporary folder
 		for item in ${BOOT_SCRIPTS}; do
 			src="$(echo ${item} | awk -F':' '{ print $1 }')"
@@ -160,7 +160,7 @@ IMAGE_CMD:recovery-vfat() {
 	cp --remove-destination ${IMGDEPLOYDIR}/${IMAGE_NAME}.boot.vfat ${IMGDEPLOYDIR}/${IMAGE_NAME}.recovery.vfat
 
 	# Exclude initRAMFS from VFAT image when creating a FIT image
-	if [ "${KERNEL_IMAGETYPE}" != "fitImage" ]; then
+	if [ "${DIGI_KERNEL_IMAGETYPE}" != "fitImage" ]; then
 		# Copy the recovery initramfs into the VFAT image
 		mcopy -i ${IMGDEPLOYDIR}/${IMAGE_NAME}.recovery.vfat -s ${DEPLOY_DIR_IMAGE}/${RECOVERY_INITRAMFS_IMAGE}-${MACHINE}.cpio.gz.u-boot.tf ::/uramdisk-recovery.img
 	fi
@@ -184,13 +184,13 @@ do_image_recovery_ubifs[depends] += " \
 "
 
 IMAGE_CMD:recovery-ubifs() {
-	if [ "${KERNEL_IMAGETYPE}" = "fitImage" ]; then
-		RECOVERYIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${KERNEL_IMAGETYPE}-${RECOVERY_INITRAMFS_IMAGE}-${MACHINE}-${MACHINE}"
+	if [ "${DIGI_KERNEL_IMAGETYPE}" = "fitImage" ]; then
+		RECOVERYIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${DIGI_KERNEL_IMAGETYPE}-${RECOVERY_INITRAMFS_IMAGE}-${MACHINE}-${MACHINE}"
 	else
-		RECOVERYIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${KERNEL_IMAGETYPE}-${MACHINE}.bin"
+		RECOVERYIMG_FILES_SYMLINK="${DEPLOY_DIR_IMAGE}/${DIGI_KERNEL_IMAGETYPE}-${MACHINE}.bin"
 	fi
 	# Exclude DTB and DTBO from final image, when creating a FIT file
-	if [ "${KERNEL_IMAGETYPE}" != "fitImage" ]; then
+	if [ "${DIGI_KERNEL_IMAGETYPE}" != "fitImage" ]; then
 		if [ -n "${KERNEL_DEVICETREE}" ]; then
 			for DTB in ${KERNEL_DEVICETREE}; do
 				# Remove potential sub-folders
@@ -212,9 +212,9 @@ IMAGE_CMD:recovery-ubifs() {
 	done
 
 	# Exclude bootscript from final image when creating a FIT file
-	if [ "${KERNEL_IMAGETYPE}" = "fitImage" ]; then
+	if [ "${DIGI_KERNEL_IMAGETYPE}" = "fitImage" ]; then
 		# rename FITimage to u-boot default kernel load name
-		mv ${TMP_RECOVERYDIR}/${KERNEL_IMAGETYPE}-${RECOVERY_INITRAMFS_IMAGE}-${MACHINE}-${MACHINE} ${TMP_RECOVERYDIR}/${KERNEL_IMAGETYPE}-${MACHINE}.bin
+		mv ${TMP_RECOVERYDIR}/${DIGI_KERNEL_IMAGETYPE}-${RECOVERY_INITRAMFS_IMAGE}-${MACHINE}-${MACHINE} ${TMP_RECOVERYDIR}/${DIGI_KERNEL_IMAGETYPE}-${MACHINE}.bin
 	else
 		# Hard-link boot scripts into the temporary folder
 		for item in ${BOOT_SCRIPTS}; do

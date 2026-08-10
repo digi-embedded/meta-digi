@@ -21,7 +21,7 @@ IMAGE_LINGUAS = ""
 
 python() {
     # If Kernel image is FIT create different initramfs file without u-boot header
-    if (d.getVar("KERNEL_IMAGETYPE") == "fitImage"):
+    if (d.getVar("DIGI_KERNEL_IMAGETYPE") == "fitImage"):
         d.setVar('IMAGE_FSTYPES', 'cpio.gz')
     else:
         d.setVar('IMAGE_FSTYPES', 'cpio.gz.u-boot.tf')
