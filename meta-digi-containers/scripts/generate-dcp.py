@@ -241,22 +241,42 @@ def build_output_name(*, package_id: str, runtime: str, device_type: str) -> str
 
 
 def ensure_lxc_layout(payload: Path) -> tuple[str, str]:
-    with tempfile.TemporaryDirectory(prefix="dcp-lxc-validate-") as tmpdir:
-        root = Path(tmpdir)
-        try:
-            with tarfile.open(payload, tar_mode_for_path(payload)) as tar:
-                tar.extractall(root)
-        except (tarfile.TarError, OSError) as exc:
-            fail(f"invalid payload: cannot unpack LXC archive {payload}: {exc}")
+    try:
+        with tarfile.open(payload, tar_mode_for_path(payload)) as tar:
+            members = tar.getmembers()
+    except (tarfile.TarError, OSError) as exc:
+        fail(f"invalid payload: cannot inspect LXC archive {payload}: {exc}")
 
-        if (root / "rootfs").is_dir() and (root / "config").is_file():
-            return "", ""
+    entries: list[tuple[tuple[str, ...], tarfile.TarInfo]] = []
+    for member in members:
+        parts = tuple(part for part in Path(member.name).parts if part not in ("", "."))
+        if member.name.startswith("/") or ".." in parts:
+            fail(f"invalid payload: unsafe LXC archive path {member.name!r}")
+        if parts:
+            entries.append((parts, member))
 
-        dirs = [item for item in root.iterdir() if item.is_dir()]
-        if len(dirs) == 1 and (dirs[0] / "rootfs").is_dir() and (dirs[0] / "config").is_file():
-            return dirs[0].name, dirs[0].name
+    def has_layout(prefix: tuple[str, ...]) -> bool:
+        config = prefix + ("config",)
+        rootfs = prefix + ("rootfs",)
+        has_config = any(parts == config and member.isfile() for parts, member in entries)
+        has_rootfs = any(
+            parts == rootfs or parts[: len(rootfs)] == rootfs
+            for parts, _member in entries
+        )
+        return has_config and has_rootfs
+
+    if has_layout(()):
+        return "", ""
+
+    top_level_dirs = {parts[0] for parts, _member in entries if len(parts) > 1}
+    if len(top_level_dirs) == 1:
+        prefix = next(iter(top_level_dirs))
+        if has_layout((prefix,)):
+            return prefix, prefix
 
     fail("invalid payload: LXC archive must contain rootfs/ and config")
+
+
 def write_default_readme(
     path: Path,
     manifest: dict,
