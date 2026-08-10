@@ -16,6 +16,17 @@ do_clean_old_container_artifacts() {
 
     for runtime in lxc podman; do
         artifact_path="${DEPLOY_DIR_IMAGE}/${DCP_NAME}-${runtime}-${primary_device_type}.tar.gz"
+        if [ "${runtime}" = "lxc" ]; then
+            payload_path="${DEPLOY_DIR_IMAGE}/${LXC_OUTPUT_NAME}"
+        else
+            payload_path="${DEPLOY_DIR_IMAGE}/${PODMAN_OUTPUT_NAME}"
+        fi
+
+        if [ ! -f "${payload_path}" ] && [ -f "${artifact_path}" ]; then
+            bbnote "Preserving old ${runtime} artifact for payload recovery: ${artifact_path}"
+            continue
+        fi
+
         bbnote "Removing old ${runtime} container artifact ${artifact_path}"
         rm -f "${artifact_path}"
     done
@@ -41,11 +52,46 @@ do_image_container_artifacts() {
         bbnote "Using default artifact template dir: ${default_template_dir}"
     fi
 
+    primary_device_type="$(DEVICE_TYPES_JSON="${CONTAINER_DEVICE_TYPES_JSON}" python3 -c 'import json, os; data = json.loads(os.environ["DEVICE_TYPES_JSON"]); print(data[0])' 2>/dev/null)"
+    if [ -z "${primary_device_type}" ]; then
+        bbfatal "Unable to determine primary device type from CONTAINER_DEVICE_TYPES_JSON=${CONTAINER_DEVICE_TYPES_JSON}"
+    fi
+
+    recover_payload() {
+        artifact="$1"
+        member="$2"
+        output="$3"
+
+        if [ ! -f "${artifact}" ]; then
+            return 1
+        fi
+
+        bbnote "Recovering ${member} from existing artifact ${artifact}"
+        tar -xzf "${artifact}" -O "${member}" > "${output}"
+        if [ ! -s "${output}" ]; then
+            bbfatal "Unable to recover ${member} from ${artifact}"
+        fi
+    }
+
     if [ ! -f "${lxc_bundle}" ]; then
-        bbfatal "Expected LXC bundle not found: ${lxc_bundle}"
+        lxc_artifact="${DEPLOY_DIR_IMAGE}/${DCP_NAME}-lxc-${primary_device_type}.tar.gz"
+        recovered_lxc_bundle="${workdir}/${LXC_OUTPUT_NAME}"
+        if recover_payload "${lxc_artifact}" \
+                "payload/${LXC_OUTPUT_NAME}" "${recovered_lxc_bundle}"; then
+            lxc_bundle="${recovered_lxc_bundle}"
+        else
+            bbfatal "Expected LXC bundle not found: ${lxc_bundle}"
+        fi
     fi
     if [ ! -f "${podman_archive}" ]; then
-        bbfatal "Expected Podman archive not found: ${podman_archive}"
+        podman_artifact="${DEPLOY_DIR_IMAGE}/${DCP_NAME}-podman-${primary_device_type}.tar.gz"
+        recovered_podman_archive="${workdir}/${PODMAN_OUTPUT_NAME}"
+        if recover_payload "${podman_artifact}" \
+                "payload/image.tar" "${recovered_podman_archive}"; then
+            podman_archive="${recovered_podman_archive}"
+        else
+            bbfatal "Expected Podman archive not found: ${podman_archive}"
+        fi
     fi
 
     compose_podman_create_args() {
@@ -104,14 +150,8 @@ open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(payload, indent=2) + "
         manifest_path="${workdir}/${runtime}-manifest.json"
         readme_arg=""
         changelog_arg=""
-        primary_device_type="$(DEVICE_TYPES_JSON="${CONTAINER_DEVICE_TYPES_JSON}" python3 -c 'import json, os; data = json.loads(os.environ["DEVICE_TYPES_JSON"]); print(data[0])' 2>/dev/null)"
-
         if [ "${runtime}" = "podman" ]; then
             create_args="$(compose_podman_create_args "${create_args}")"
-        fi
-
-        if [ -z "${primary_device_type}" ]; then
-            bbfatal "Unable to determine primary device type from CONTAINER_DEVICE_TYPES_JSON=${CONTAINER_DEVICE_TYPES_JSON}"
         fi
 
         build_id="${CONTAINER_ARTIFACT_BUILD_ID}"
