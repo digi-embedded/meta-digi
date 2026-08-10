@@ -28,4 +28,4 @@ lxc.mount.entry = /dev/tty1 dev/tty1 none bind,create=file
 lxc.mount.entry = /dev/tty7 dev/tty7 none bind,create=file
 lxc.mount.entry = /run/udev run/udev none bind,ro,create=dir
 lxc.pty.max = 1024
-lxc.mount.entry = devpts dev/pts devpts rw,nosuid,noexec,relatime,mode=0620,ptmxmod
+lxc.mount.entry = devpts dev/pts devpts rw,nosuid,noexec,relatime,mode=0620,ptmxmode=0666,newinstance 0 0
