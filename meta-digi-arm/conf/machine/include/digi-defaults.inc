@@ -87,8 +87,9 @@ IMAGE_LINK_NAME = "${IMAGE_BASENAME}${IMAGE_MACHINE_SUFFIX}"
 # List of graphical images names (for install scripts)
 GRAPHICAL_IMAGES ?= "dey-image-qt dey-image-webkit dey-image-lvgl dey-image-chromium"
 
-# Default wayland socket
-WAYLAND_DISPLAY ?= "wayland-1"
+# Default Wayland socket. NXP's Weston 15 and the older Weston 10 used by
+# i.MX6 allocate wayland-0.
+WAYLAND_DISPLAY ?= "wayland-0"
 
 # Include DEY SELinux policy modifications by default
 DEY_SELINUX_POLICY ?= "1"

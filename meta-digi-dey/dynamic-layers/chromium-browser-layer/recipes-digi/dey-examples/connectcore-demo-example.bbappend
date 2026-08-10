@@ -9,6 +9,8 @@ do_install:append() {
     if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
         install -d ${D}${systemd_system_unitdir}
         install -m 0644 ${UNPACKDIR}/connectcore-demo-example-chromium.service ${D}${systemd_system_unitdir}/
+        sed -i -e "s|@WAYLAND_DISPLAY@|${WAYLAND_DISPLAY}|g" \
+            ${D}${systemd_system_unitdir}/connectcore-demo-example-chromium.service
     fi
 }
 

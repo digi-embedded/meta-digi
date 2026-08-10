@@ -62,6 +62,9 @@ STORAGE_MEDIA = "mmc"
 # Enable STM specific features
 DEY_SOC_VENDOR = "STM"
 
+# STM32MP uses socket activation and allocates wayland-1 for the compositor
+WAYLAND_DISPLAY = "wayland-1"
+
 # SWUpdate sw-description configuration
 BOOTFS_EXT ?= ".boot.vfat"
 ROOTFS_EXT ?= '${@bb.utils.contains("IMAGE_FEATURES", "read-only-rootfs", ".squashfs", ".ext4.gz", d)}'

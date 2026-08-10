@@ -1,7 +1,7 @@
 #!/bin/sh
 #===============================================================================
 #
-#  Copyright (C) 2024,2025, by Digi International Inc.
+#  Copyright (C) 2024-2026, by Digi International Inc.
 #  All rights reserved.
 #
 #  This program is free software; you can redistribute it and/or modify it
@@ -19,7 +19,7 @@ DEFAULT_DEMO="pose_estimation"
 # Configure Wayland/Weston settings.
 export "DISPLAY=:0.0"
 export "XDG_RUNTIME_DIR=/run/user/0"
-export "WAYLAND_DISPLAY=wayland-1"
+export "WAYLAND_DISPLAY=@WAYLAND_DISPLAY@"
 
 # Wait until Wayland framework is ready.
 wait_for_wayland() {
@@ -35,7 +35,10 @@ wait_for_wayland() {
     done
     return 0
 }
-[ -d "/usr/share/wayland" ] && wait_for_wayland
+if [ -d "/usr/share/wayland" ] && ! wait_for_wayland; then
+    echo "Wayland socket '${WAYLAND_DISPLAY}' is not available" >&2
+    exit 1
+fi
 
 # Try to extract the demo to launch from the script name.
 DEMO=${DEFAULT_DEMO}
