@@ -325,6 +325,12 @@ Relevant variables:
 - `CONTAINER_ARTIFACT_BUILD_ID`
 - `CONTAINER_ARTIFACT_LABELS_JSON`
 
+`CONTAINER_CREATE_ARGS_PODMAN` defaults to a privileged container with host
+networking, a private `/dev/shm`, access to the udev database, and a TTY.
+Privileged Podman containers inherit all device nodes that exist on the host,
+simplifying the setup. As note, an explicit device makes container creation
+fail when that node is absent.
+
 ## Optional Artifact Metadata Template
 
 If you set:

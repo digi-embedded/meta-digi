@@ -61,7 +61,13 @@ META_DIGI_REPO_DIR ?= "${THISDIR}/../../.."
 CONTAINER_FRIENDLY_NAME ?= "${DCP_NAME}"
 CONTAINER_ARTIFACT_VERSION ?= "${PV}"
 CONTAINER_CREATE_ARGS ?= ""
-CONTAINER_CREATE_ARGS_PODMAN ?= "${CONTAINER_CREATE_ARGS}"
+CONTAINER_CREATE_ARGS_PODMAN ?= " \
+    --privileged \
+    --network host \
+    --tmpfs /dev/shm:rw,nosuid,nodev,mode=1777 \
+    --volume /run/udev:/run/udev:ro \
+    --tty \
+"
 CONTAINER_FIRMWARE_VERSIONS ?= ""
 CONTAINER_DEVICE_TYPES_JSON ?= "[\"${MACHINE}\"]"
 CONTAINER_ARTIFACT_DESCRIPTION ?= ""
@@ -109,35 +115,6 @@ IMAGE_INSTALL = " \
 ########################
 CONTAINER_INIT_SCRIPT:container-lvgl-demo = "/start-lvgl-demo.sh"
 CONTAINER_FRIENDLY_NAME:container-lvgl-demo = "LVGL Demo"
-CONTAINER_CREATE_ARGS_PODMAN:container-lvgl-demo:ccmp25 = " \
-    --privileged \
-    --network none \
-    --tmpfs /dev/shm:rw,nosuid,nodev,mode=1777 \
-    --device /dev/dri \
-    --device /dev/input \
-    --device /dev/galcore \
-    --device /dev/tty \
-    --device /dev/tty0 \
-    --device /dev/tty1 \
-    --device /dev/tty7 \
-    --volume /run/udev:/run/udev:ro \
-    --tty \
-"
-CONTAINER_CREATE_ARGS_PODMAN:container-lvgl-demo:ccimx95 = " \
-    --privileged \
-    --network none \
-    --tmpfs /dev/shm:rw,nosuid,nodev,mode=1777 \
-    --device /dev/dri \
-    --device /dev/input \
-    --device /dev/mali0 \
-    --device /dev/dma_heap \
-    --device /dev/tty \
-    --device /dev/tty0 \
-    --device /dev/tty1 \
-    --device /dev/tty7 \
-    --volume /run/udev:/run/udev:ro \
-    --tty \
-"
 IMAGE_INSTALL:append:container-lvgl-demo = " \
     lvgl-demo \
     weston \
@@ -151,42 +128,7 @@ DISTRO_FEATURES:remove:container-lvgl-demo = " wayland"
 ########################
 CONTAINER_INIT_SCRIPT:container-webkit-demo = "/start-webkit-demo.sh"
 CONTAINER_FRIENDLY_NAME:container-webkit-demo = "WebKit Demo"
-CONTAINER_CREATE_ARGS_PODMAN:container-webkit-demo:ccmp25 = " \
-    --privileged \
-    --network host \
-    --tmpfs /dev/shm:rw,nosuid,nodev,mode=1777 \
-    --device /dev/dri \
-    --device /dev/input \
-    --device /dev/galcore \
-    --device /dev/fb0 \
-    --device /dev/snd \
-    --device /dev/tty \
-    --device /dev/tty0 \
-    --device /dev/tty1 \
-    --device /dev/tty7 \
-    --device /dev/gpiochip5 \
-    --device /dev/mmcblk0boot0 \
-    --device /dev/mmcblk0boot1 \
-    --device /dev/mailbox0 \
-    --device /dev/video0 \
-    --device /dev/video1 \
-    --device /dev/video2 \
-    --device /dev/video3 \
-    --device /dev/video4 \
-    --device /dev/video5 \
-    --device /dev/video6 \
-    --device /dev/media0 \
-    --device /dev/media1 \
-    --device /dev/media2 \
-    --device /dev/v4l-subdev0 \
-    --device /dev/v4l-subdev1 \
-    --device /dev/v4l-subdev2 \
-    --device /dev/v4l-subdev3 \
-    --device /dev/v4l-subdev4 \
-    --device /dev/v4l-subdev5 \
-    --device /dev/v4l-subdev6 \
-    --device /dev/v4l-subdev7 \
-    --volume /run/udev:/run/udev:ro \
+CONTAINER_CREATE_ARGS_PODMAN:append:container-webkit-demo:ccmp25 = " \
     --volume /etc/asound.conf:/etc/asound.conf:ro \
     --volume /run/pulse:/run/pulse \
     --volume /run/dbus/system_bus_socket:/run/dbus/system_bus_socket \
@@ -194,7 +136,6 @@ CONTAINER_CREATE_ARGS_PODMAN:container-webkit-demo:ccmp25 = " \
     --volume /run/systemd/journal:/run/systemd/journal \
     --volume /etc/fw_env.config:/etc/fw_env.config:ro \
     --env PULSE_SERVER=unix:/run/pulse/native \
-    --tty \
 "
 IMAGE_INSTALL:append:container-webkit-demo = " \
     adwaita-icon-theme-symbolic \
@@ -236,32 +177,8 @@ IMAGE_INSTALL:append:container-webkit-demo:ccmp25 = " \
 # Container type customizations chromium
 ########################
 CONTAINER_INIT_SCRIPT:container-chromium-demo = "/start-chromium-demo.sh"
-CONTAINER_CREATE_ARGS_PODMAN:container-chromium-demo = " \
-    --privileged \
-    --network host \
-    --tmpfs /dev/shm:rw,nosuid,nodev,mode=1777 \
+CONTAINER_CREATE_ARGS_PODMAN:append:container-chromium-demo:ccimx95 = " \
     --volume /etc/resolv.conf:/etc/resolv.conf:ro \
-    --device /dev/dri \
-    --device /dev/input \
-    --device /dev/mali0 \
-    --device /dev/dma_heap \
-    --device /dev/fb0 \
-    --device /dev/snd \
-    --device /dev/tty \
-    --device /dev/tty0 \
-    --device /dev/tty1 \
-    --device /dev/tty7 \
-    --device /dev/gpiochip5 \
-    --device /dev/mmcblk0boot0 \
-    --device /dev/mmcblk0boot1 \
-    --device /dev/mailbox0 \
-    --device /dev/video0 \
-    --device /dev/video1 \
-    --device /dev/video2 \
-    --device /dev/video3 \
-    --device /dev/video4 \
-    --device /dev/media0 \
-    --volume /run/udev:/run/udev:ro \
     --volume /etc/asound.conf:/etc/asound.conf:ro \
     --volume /run/pulse:/run/pulse \
     --volume /run/dbus/system_bus_socket:/run/dbus/system_bus_socket \
@@ -269,7 +186,6 @@ CONTAINER_CREATE_ARGS_PODMAN:container-chromium-demo = " \
     --volume /run/systemd/journal:/run/systemd/journal \
     --volume /etc/fw_env.config:/etc/fw_env.config:ro \
     --env PULSE_SERVER=unix:/run/pulse/native \
-    --tty \
 "
 IMAGE_INSTALL:append:container-chromium-demo = " \
     adwaita-icon-theme-symbolic \
@@ -305,35 +221,6 @@ IMAGE_INSTALL:append:container-chromium-demo = " \
 ########################
 CONTAINER_INIT_SCRIPT:container-flutter-demo = "/start-flutter-demo.sh"
 CONTAINER_FRIENDLY_NAME:container-flutter-demo = "Flutter Demo"
-CONTAINER_CREATE_ARGS_PODMAN:container-flutter-demo:ccmp25 = " \
-    --privileged \
-    --network none \
-    --tmpfs /dev/shm:rw,nosuid,nodev,mode=1777 \
-    --device /dev/dri \
-    --device /dev/input \
-    --device /dev/galcore \
-    --device /dev/tty \
-    --device /dev/tty0 \
-    --device /dev/tty1 \
-    --device /dev/tty7 \
-    --volume /run/udev:/run/udev:ro \
-    --tty \
-"
-CONTAINER_CREATE_ARGS_PODMAN:container-flutter-demo:ccimx95 = " \
-    --privileged \
-    --network none \
-    --tmpfs /dev/shm:rw,nosuid,nodev,mode=1777 \
-    --device /dev/dri \
-    --device /dev/input \
-    --device /dev/mali0 \
-    --device /dev/dma_heap \
-    --device /dev/tty \
-    --device /dev/tty0 \
-    --device /dev/tty1 \
-    --device /dev/tty7 \
-    --volume /run/udev:/run/udev:ro \
-    --tty \
-"
 IMAGE_INSTALL:append:container-flutter-demo = " \
     liberation-fonts \
     packagegroup-dey-flutter \
