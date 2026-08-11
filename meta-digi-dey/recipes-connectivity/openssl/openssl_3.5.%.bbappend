@@ -10,5 +10,8 @@ SRC_URI += "file://openssl-3.0-add-Kernel-TLS-configuration.patch \
 
 PACKAGECONFIG:append:imx-nxp-bsp = " cryptodev-linux"
 
+# Keep compatibility with credentials encrypted using legacy algorithms.
+PACKAGECONFIG:append = " legacy"
+
 EXTRA_OECONF:append = " enable-ktls"
 EXTRA_OECONF:append = " enable-weak-ssl-ciphers"
