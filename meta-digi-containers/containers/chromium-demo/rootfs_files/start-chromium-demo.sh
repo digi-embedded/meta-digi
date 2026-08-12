@@ -43,6 +43,10 @@ while :; do
 done
 sleep 0.1
 
+if ! /usr/sbin/httpd -h /srv/www; then
+    echo "Warning: failed to start the HTTP server" >&2
+fi
+
 /etc/connectcore-demo-server start
 
 # wait for server to be ready
