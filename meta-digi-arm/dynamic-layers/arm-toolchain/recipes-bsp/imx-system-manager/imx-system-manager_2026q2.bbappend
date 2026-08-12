@@ -7,7 +7,7 @@ IMX_SYSTEM_MANAGER_SRC:dey = "${@oe.utils.conditional('DIGI_INTERNAL_GIT', '1', 
 
 SRCBRANCH:dey = "dey-6.0/master"
 # # NXP's 'lf-6.18.20-2.0.0' release + patches
-SRCREV:dey = "ecd89d0bc35687c7e1e19b47cf6bcdefc3a3fe68"
+SRCREV:dey = "d3d9dd4d20121cd9a9670270cd9962b0ff7ceaa1"
 
 # Disable debug monitor by default
 SYSTEM_MANAGER_MONITOR_MODE ??= "0"
