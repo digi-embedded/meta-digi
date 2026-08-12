@@ -56,7 +56,12 @@ do_install() {
 
 PACKAGES += "${PN}-${PYTHON_PN}"
 FILES:${PN}-${PYTHON_PN} = "${PYTHON_SITEPACKAGES_DIR}"
-RDEPENDS:${PN}-${PYTHON_PN} = "${PN} ${PYTHON_PN}-core ${PYTHON_PN}-ctypes"
+RDEPENDS:${PN}-${PYTHON_PN} = " \
+    ldconfig \
+    ${PN} \
+    ${PYTHON_PN}-core \
+    ${PYTHON_PN}-ctypes \
+"
 
 USERADD_PACKAGES = "${PN}"
 GROUPADD_PARAM:${PN} = "-r digiapix"
