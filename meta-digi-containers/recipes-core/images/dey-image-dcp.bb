@@ -59,7 +59,8 @@ CONTAINER_ARTIFACT_TEMPLATE_DIR ?= ""
 CONTAINER_DEFAULT_ARTIFACT_TEMPLATE_DIR ?= "${CONTAINER_PROFILE_DIR}/artifact"
 META_DIGI_REPO_DIR ?= "${THISDIR}/../../.."
 CONTAINER_FRIENDLY_NAME ?= "${DCP_NAME}"
-CONTAINER_ARTIFACT_VERSION ?= "${PV}"
+CONTAINER_ARTIFACT_VERSION ?= "${DISTRO_VERSION}"
+CONTAINER_MAIN_PACKAGE ?= ""
 CONTAINER_CREATE_ARGS ?= ""
 CONTAINER_CREATE_ARGS_PODMAN ?= " \
     --privileged \
@@ -115,6 +116,7 @@ IMAGE_INSTALL = " \
 ########################
 CONTAINER_INIT_SCRIPT:container-lvgl-demo = "/start-lvgl-demo.sh"
 CONTAINER_FRIENDLY_NAME:container-lvgl-demo = "LVGL Demo"
+CONTAINER_MAIN_PACKAGE:container-lvgl-demo = "lvgl-demo"
 IMAGE_INSTALL:append:container-lvgl-demo = " \
     lvgl-demo \
     weston \
@@ -177,6 +179,7 @@ IMAGE_INSTALL:append:container-webkit-demo:ccmp25 = " \
 # Container type customizations chromium
 ########################
 CONTAINER_INIT_SCRIPT:container-chromium-demo = "/start-chromium-demo.sh"
+CONTAINER_MAIN_PACKAGE:container-chromium-demo = "chromium-ozone-wayland"
 CONTAINER_CREATE_ARGS_PODMAN:append:container-chromium-demo:ccimx95 = " \
     --volume /etc/resolv.conf:/etc/resolv.conf:ro \
     --volume /etc/asound.conf:/etc/asound.conf:ro \
@@ -221,6 +224,7 @@ IMAGE_INSTALL:append:container-chromium-demo = " \
 ########################
 CONTAINER_INIT_SCRIPT:container-flutter-demo = "/start-flutter-demo.sh"
 CONTAINER_FRIENDLY_NAME:container-flutter-demo = "Flutter Demo"
+CONTAINER_MAIN_PACKAGE:container-flutter-demo = "flutter-samples-veggieseasons"
 IMAGE_INSTALL:append:container-flutter-demo = " \
     liberation-fonts \
     packagegroup-dey-flutter \

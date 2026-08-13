@@ -96,7 +96,6 @@ In those manifests:
 - `package_id` is the stable target identifier.
 - `friendly_name` is the user-facing label shown by DRM and the manager output
   when available.
-- the final DCP manifest does not include a second container identifier
 
 ## Digi Remote Manager metrics support
 
@@ -235,6 +234,7 @@ PODMAN_TAG = "myprofile-tag"
 IMAGE_INSTALL:append:container-myprofile = " package-a package-b"
 CONTAINER_INIT_MANAGER:container-myprofile = "/usr/bin/docker-init"
 CONTAINER_INIT_SCRIPT:container-myprofile = "/usr/bin/my-app --foreground"
+CONTAINER_MAIN_PACKAGE:container-myprofile = "my-app"
 
 # Manifest-related overrides can also be profile-specific:
 CONTAINER_ARTIFACT_VERSION:container-myprofile = "1.2.0"
@@ -295,7 +295,7 @@ The artifact manifest is generated automatically and includes:
 - `version`
 - `runtime`
 - `artifact_type`
-- `create_args` [optional] for Podman artifacts (only when non-empty)
+- `create_args` for Podman artifacts (required for Podman, omitted for LXC)
 - `created_at`
 - `digest`
 - `device_types`
@@ -310,11 +310,20 @@ The artifact manifest is generated automatically and includes:
 - Uses `CONTAINER_ARTIFACT_BUILD_ID` if explicitly set.
 - Otherwise uses the current `meta-digi` git commit SHA (`git rev-parse HEAD`).
 
+The generated Digi demo DCP metadata also includes:
+
+- `version` set to `${DISTRO_VERSION}` (for example, `6.0-r1`).
+- `main_package` and `main_package_version` labels. The package version is read
+  from pkgdata using `CONTAINER_MAIN_PACKAGE`. These label names are reserved
+  and generated values override matching entries in
+  `CONTAINER_ARTIFACT_LABELS_JSON`.
+
 Relevant variables:
 
 - `DCP_NAME`
 - `CONTAINER_FRIENDLY_NAME`
 - `CONTAINER_ARTIFACT_VERSION`
+- `CONTAINER_MAIN_PACKAGE`
 - `CONTAINER_CREATE_ARGS_PODMAN`
 - `CONTAINER_DRM_ENABLED`
 - `CONTAINER_DRM_STATS_SAMPLE_INTERVAL`

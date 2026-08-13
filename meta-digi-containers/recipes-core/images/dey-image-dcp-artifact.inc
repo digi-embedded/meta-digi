@@ -115,6 +115,8 @@ do_image_container_artifacts() {
         manifest_path="$2"
         create_args="$3"
         build_id="$4"
+        main_package="$5"
+        main_package_version="$6"
         PACKAGE_ID="${DCP_NAME}" \
         FRIENDLY_NAME="${CONTAINER_FRIENDLY_NAME}" \
         VERSION="${CONTAINER_ARTIFACT_VERSION}" \
@@ -134,9 +136,15 @@ do_image_container_artifacts() {
         BUILD_ID="${build_id}" \
         DESCRIPTION="${CONTAINER_ARTIFACT_DESCRIPTION}" \
         LABELS_JSON="${CONTAINER_ARTIFACT_LABELS_JSON}" \
+        MAIN_PACKAGE="${main_package}" \
+        MAIN_PACKAGE_VERSION="${main_package_version}" \
         python3 -c 'import json, os, sys; \
 parse_bool = lambda name: os.environ[name].strip().lower() == "true"; \
-payload = {"package_id": os.environ["PACKAGE_ID"], "friendly_name": os.environ["FRIENDLY_NAME"], "version": os.environ["VERSION"], "runtime": os.environ["RUNTIME"], "registration_defaults": {"autostart": parse_bool("AUTOSTART"), "monitor": parse_bool("MONITOR"), "drm": {"enabled": parse_bool("DRM_ENABLED"), "stats_sample_interval_s": int(os.environ["DRM_STATS_SAMPLE_INTERVAL"]), "stats_list_of_metrics": json.loads(os.environ["DRM_STATS_LIST_OF_METRICS"])}, "restart": {"enabled": parse_bool("RESTART_ENABLED"), "max_retries": int(os.environ["RESTART_MAX_RETRIES"]), "window": int(os.environ["RESTART_WINDOW"]), "retry_delay": int(os.environ["RESTART_RETRY_DELAY"]) } }, "device_types": json.loads(os.environ["DEVICE_TYPES_JSON"]), "firmware_versions": os.environ["FIRMWARE_VERSIONS"], "build_id": os.environ["BUILD_ID"], "description": os.environ["DESCRIPTION"], "labels": json.loads(os.environ["LABELS_JSON"])}; \
+labels = json.loads(os.environ["LABELS_JSON"]); \
+main_package = os.environ["MAIN_PACKAGE"]; \
+main_package_version = os.environ["MAIN_PACKAGE_VERSION"]; \
+labels.update({"main_package": main_package, "main_package_version": main_package_version} if main_package else {}); \
+payload = {"package_id": os.environ["PACKAGE_ID"], "friendly_name": os.environ["FRIENDLY_NAME"], "version": os.environ["VERSION"], "runtime": os.environ["RUNTIME"], "registration_defaults": {"autostart": parse_bool("AUTOSTART"), "monitor": parse_bool("MONITOR"), "drm": {"enabled": parse_bool("DRM_ENABLED"), "stats_sample_interval_s": int(os.environ["DRM_STATS_SAMPLE_INTERVAL"]), "stats_list_of_metrics": json.loads(os.environ["DRM_STATS_LIST_OF_METRICS"])}, "restart": {"enabled": parse_bool("RESTART_ENABLED"), "max_retries": int(os.environ["RESTART_MAX_RETRIES"]), "window": int(os.environ["RESTART_WINDOW"]), "retry_delay": int(os.environ["RESTART_RETRY_DELAY"]) } }, "device_types": json.loads(os.environ["DEVICE_TYPES_JSON"]), "firmware_versions": os.environ["FIRMWARE_VERSIONS"], "build_id": os.environ["BUILD_ID"], "description": os.environ["DESCRIPTION"], "labels": labels}; \
 create_args = os.environ["CREATE_ARGS"].strip(); \
 payload.update({"create_args": create_args} if create_args else {}); \
 open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(payload, indent=2) + "\n")' \
@@ -161,7 +169,24 @@ open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(payload, indent=2) + "
             fi
         fi
 
-        write_input_manifest "${runtime}" "${manifest_path}" "${create_args}" "${build_id}"
+        main_package="${CONTAINER_MAIN_PACKAGE}"
+        main_package_version=""
+        if [ -n "${main_package}" ]; then
+            package_data="${PKGDATA_DIR}/runtime/${main_package}"
+            if [ ! -f "${package_data}" ]; then
+                bbnote "Package data not found for ${main_package}; omitting main package labels"
+                main_package=""
+            else
+                main_package_version="$(sed -n 's/^PKGV: //p' "${package_data}")"
+                if [ -z "${main_package_version}" ]; then
+                    bbnote "PKGV not found for ${main_package}; using unknown version"
+                    main_package_version="unknown"
+                fi
+            fi
+        fi
+
+        write_input_manifest "${runtime}" "${manifest_path}" "${create_args}" \
+            "${build_id}" "${main_package}" "${main_package_version}"
 
         if [ -n "${template_dir}" ] && [ ! -d "${template_dir}" ]; then
             bbfatal "CONTAINER_ARTIFACT_TEMPLATE_DIR does not exist: ${template_dir}"
