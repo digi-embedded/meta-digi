@@ -4,6 +4,13 @@
 ########################
 # Rootfs postprocess
 ########################
+# The profile overlays live outside SRC_URI, so BitBake cannot discover them
+# as inputs on its own. Track the directories explicitly to invalidate
+# do_rootfs whenever a startup script or another overlay file changes.
+do_rootfs[file-checksums] += "${CONTAINER_DEFAULT_ROOTFS_DIR}:True"
+do_rootfs[file-checksums] += "${@' '.join(path + ':True' for path in d.getVar('CONTAINER_ROOTFS_OVERLAY_DIRS').split())}"
+do_rootfs[file-checksums] += "${@' '.join(path + ':True' for path in d.getVar('CONTAINER_ROOTFS_OVERLAY_TARBALLS').split())}"
+
 ROOTFS_POSTPROCESS_COMMAND += "apply_container_rootfs_overlays; "
 apply_container_rootfs_overlays() {
     overlay_dirs="${CONTAINER_ROOTFS_OVERLAY_DIRS}"
