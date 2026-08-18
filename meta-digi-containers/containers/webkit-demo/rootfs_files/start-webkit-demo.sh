@@ -21,11 +21,15 @@ rm -rf /tmp/.X11-unix
 mkdir -p /tmp/.X11-unix
 chmod 1777 /tmp/.X11-unix
 
+mkdir -p /dev/shm
+chmod 1777 /dev/shm
+
 rm -f /tmp/weston.log
 
 weston \
     --backend=drm-backend.so \
     --modules=systemd-notify.so \
+    --socket="${WAYLAND_DISPLAY}" \
     --idle-time=0 \
     --log=/tmp/weston.log \
     ${OPTARGS} &
@@ -38,14 +42,28 @@ while :; do
 done
 sleep 0.1
 
+if ! /usr/sbin/httpd -h /srv/www; then
+    echo "Warning: failed to start the HTTP server" >&2
+fi
+
+export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/dbus/system_bus_socket"
 /etc/connectcore-demo-server start
+unset DBUS_SESSION_BUS_ADDRESS
 
 # wait for server to be ready
 until nc -w 1 localhost 9090 </dev/null >/dev/null 2>&1; do
     sleep 0.1
 done
 
-/etc/connectcore-demo-example-webkit start
-# Keep one foreground process alive; the container entrypoint already runs
-# docker-init, so there is no need to chain a second instance here.
-exec sleep infinity
+export DISPLAY=":0.0"
+export COG_PLATFORM_WL_VIEW_FULLSCREEN=1
+
+# Run Cog in the foreground so a graphical demo failure also stops the
+# container and lets the manager apply its restart policy.
+exec /usr/bin/cog \
+    --allow-file-access-from-file-urls=true \
+    --allow-universal-access-from-file-urls=false \
+    --enable-offline-web-application-cache=false \
+    --enable-page-cache=false \
+    --allow-modal-dialogs=true \
+    /srv/www/index.html
