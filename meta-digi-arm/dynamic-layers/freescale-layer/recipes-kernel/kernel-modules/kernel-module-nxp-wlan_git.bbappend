@@ -7,6 +7,10 @@ SRC_URI = "${MRVL_SRC};branch=${SRCBRANCH}"
 SRCBRANCH = "lf-6.18.20_2.0.0"
 SRCREV = "2e481212d262758cbd4d0fc7ea95a2ad5f704bc3"
 
+# The module must be loaded by load_iw612.sh so the Digi-specific interface,
+# operating mode, MAC address, power and firmware parameters are applied.
+KERNEL_MODULE_AUTOLOAD:remove = "moal"
+
 SRC_URI:append = " \
     file://81-iw612-wifi.rules \
     file://load_iw612.sh \
