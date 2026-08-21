@@ -1,0 +1,47 @@
+From: Isaac Hermida <isaac.hermida@digi.com>
+Date: Fri, 21 Aug 2026 12:00:00 +0200
+Subject: [PATCH] imxv4l2src: prefer 15 fps on CC6UL
+
+GStreamer 1.28 sorts the simplified OV5640 framerate list in descending
+order, making the inherited source fixate method select 30 fps. Earlier
+GStreamer releases kept the V4L2 enumeration order and selected 15 fps.
+
+The 30 fps OV5640 parallel capture mode is not reliable on CC6UL and
+produces corrupted frames with green and magenta lines. Prefer the proven
+15 fps mode when the downstream pipeline does not request a framerate.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
+---
+ plugins/v4l2/gstimxv4l2src.c | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/plugins/v4l2/gstimxv4l2src.c b/plugins/v4l2/gstimxv4l2src.c
+index c9ccdd4..ee969a2 100755
+--- a/plugins/v4l2/gstimxv4l2src.c
++++ b/plugins/v4l2/gstimxv4l2src.c
+@@ -191,7 +191,23 @@ gst_imx_v4l2src_get_caps (GstBaseSrc * src, GstCaps * filter)
+ static GstCaps *
+ gst_imx_v4l2src_fixate (GstBaseSrc * bsrc, GstCaps * caps)
+ {
++  guint i;
++
++  caps = gst_caps_make_writable (caps);
++
++  /*
++   * Preserve the 15 fps default used before GStreamer 1.28. The OV5640
++   * parallel interface produces corrupted frames at 30 fps on CC6UL.
++   */
++  for (i = 0; i < gst_caps_get_size (caps); i++) {
++    GstStructure *structure = gst_caps_get_structure (caps, i);
++
++    if (gst_structure_has_field (structure, "framerate"))
++      gst_structure_fixate_field_nearest_fraction (structure,
++          "framerate", 15, 1);
++  }
++
+   caps = GST_BASE_SRC_CLASS (parent_class)->fixate (bsrc, caps);
+ 
+   return caps;
+ }
