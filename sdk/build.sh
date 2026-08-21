@@ -368,6 +368,9 @@ for platform in ${DY_PLATFORMS}; do
 			sed -i  -e "/^#DL_DIR ?=/cDL_DIR ?= \"${YOCTO_DOWNLOAD_DIR}\"" \
 				-e "/^#SSTATE_DIR ?=/cSSTATE_DIR ?= \"${YOCTO_SSTATE_DIR}\"" \
 				conf/local.conf
+			if ! grep -q '^BB_HASHSERVE_DB_DIR ?=' conf/local.conf; then
+				sed -i '/^SSTATE_DIR ?=/aBB_HASHSERVE_DB_DIR ?= "${SSTATE_DIR}"' conf/local.conf
+			fi
 			# Set the DISTRO and remove 'meta-digi-dey' layer if distro is not DEY based
 			sed -i -e "/^DISTRO ?=/cDISTRO ?= \"${DY_DISTRO}\"" conf/local.conf
 			if ! echo "${DY_DISTRO}" | grep -qs "dey"; then

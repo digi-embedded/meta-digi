@@ -213,6 +213,9 @@ for platform in ${DY_PLATFORMS}; do
 			sed -i  -e "/^#DL_DIR ?=/cDL_DIR ?= \"${YOCTO_DOWNLOAD_DIR}\"" \
 				-e "/^#SSTATE_DIR ?=/cSSTATE_DIR ?= \"${YOCTO_PROJ_DIR}/sstate-cache\"" \
 				conf/local.conf
+			if ! grep -q '^BB_HASHSERVE_DB_DIR ?=' conf/local.conf; then
+				sed -i '/^SSTATE_DIR ?=/aBB_HASHSERVE_DB_DIR ?= "${SSTATE_DIR}"' conf/local.conf
+			fi
 			{
 				printf "%s" "${RM_WORK_CFG}"
 				printf "%s" "${SDCARD_FSTYPE}"
