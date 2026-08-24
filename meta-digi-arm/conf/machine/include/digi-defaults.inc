@@ -10,15 +10,15 @@ PREFERRED_PROVIDER_virtual/xserver = "xserver-xorg"
 #
 # Platform      Linux              U-Boot
 # -------------------------------------------------
-# ccimx6        6.6               2024.04
-# ccimx6qp      6.6               2024.04
-# ccimx6ul      6.6               2024.04
-# ccimx8x       6.6               2024.04 (packaged in imx-boot)
-# ccimx8mn      6.6               2024.04 (packaged in imx-boot)
-# ccimx8mm      6.6               2024.04 (packaged in imx-boot)
-# ccimx91       6.6               2024.04 (packaged in imx-boot)
-# ccimx93       6.6               2024.04 (packaged in imx-boot)
-# ccimx95       6.6               2024.04 (packaged in imx-boot)
+# ccimx6        6.6               2026.04
+# ccimx6qp      6.6               2026.04
+# ccimx6ul      6.6               2026.04
+# ccimx8x       6.6               2026.04 (packaged in imx-boot)
+# ccimx8mn      6.6               2026.04 (packaged in imx-boot)
+# ccimx8mm      6.6               2026.04 (packaged in imx-boot)
+# ccimx91       6.6               2026.04 (packaged in imx-boot)
+# ccimx93       6.6               2026.04 (packaged in imx-boot)
+# ccimx95       6.6               2026.04 (packaged in imx-boot)
 # ccmp15        6.6               2023.10
 # ccmp13        6.6               2023.10
 # ccmp25        6.6               2023.10

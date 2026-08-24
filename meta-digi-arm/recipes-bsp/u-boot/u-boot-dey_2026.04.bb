@@ -9,4 +9,4 @@ DEPENDS += "flex-native bison-native"
 SRCBRANCH = "v2026.04/master"
 SRCREV = "${AUTOREV}"
 
-COMPATIBLE_MACHINE = "(ccimx6$|ccimx6ul|ccimx93|ccimx95)"
+COMPATIBLE_MACHINE = "(ccimx6$|ccimx6ul|ccimx8m|ccimx8x|ccimx9)"
