@@ -1,4 +1,4 @@
-# Copyright (C) 2022-2025, Digi International Inc.
+# Copyright (C) 2022-2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
@@ -14,6 +14,10 @@ SRC_URI:append:dey = " \
     file://0007-imx91-soc.mak-capture-commands-output-into-a-log-fil.patch \
     file://0008-imx95-soc.mak-capture-commands-output-into-a-log-fil.patch \
 "
+
+# NXP's 'lf-6.18.20-2.0.0' release + patches
+SRCBRANCH:dey = "lf-6.18.20_2.0.0"
+SRCREV:dey = "1b577853ae1afe1f26cdef27548da52fb424af48"
 
 IMXBOOT_TARGETS:append:ccimx95 = "${@' flash_all' if os.path.exists(d.getVar('CORTEXM_DEFAULT_IMAGE') or '') else ''}"
 IMXBOOT_TARGETS:append:ccimx93 = "${@' flash_singleboot_m33' if os.path.exists(d.getVar('CORTEXM_DEFAULT_IMAGE') or '') else ''}"
