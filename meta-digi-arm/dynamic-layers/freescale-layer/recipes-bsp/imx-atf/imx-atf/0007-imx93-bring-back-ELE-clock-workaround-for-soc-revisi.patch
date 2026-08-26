@@ -27,7 +27,7 @@ index 453ec5f4f..e8461c761 100644
 +		mmio_clrbits_32(0x44450200, GENMASK_32(9, 8));
 +#endif
  	}
-
+ 
  	if (is_local_state_retn(SYSTEM_PWR_STATE(target_state))) {
 @@ -888,6 +893,11 @@ void imx_pwr_domain_suspend_finish(const psci_power_state_t *target_state)
  	if (!is_local_state_run(CLUSTER_PWR_STATE(target_state))) {
@@ -39,7 +39,7 @@ index 453ec5f4f..e8461c761 100644
 +		mmio_setbits_32(0x44450200, BIT(9));
 +#endif
  	}
-
+ 
  	/* do core level */
 diff --git a/plat/imx/imx93/platform.mk b/plat/imx/imx93/platform.mk
 index 9db734be4..b73bdacd4 100644

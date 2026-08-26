@@ -1,7 +1,6 @@
 From: Hector Bujanda <hector.bujanda@digi.com>
 Date: Tue, 11 Aug 2026 09:39:41 +0200
-Subject: [PATCH] ccimx95: reserve gpio1_15 for SM (secure) to handle
- WDOG_ANY
+Subject: [PATCH] ccimx95: reserve gpio1_15 for SM (secure) to handle WDOG_ANY
 
 https://onedigi.atlassian.net/browse/DEL-10136
 
@@ -30,5 +29,3 @@ index 55bd95cea..445c40749 100644
  
  	/*
  	 * Route GPIO1 interrupt lines as follows:
-
-

@@ -54,5 +54,3 @@ index 5ac95d7d8..55bd95cea 100644
  	mmap_add_region(BL31_BASE, BL31_BASE, (BL31_LIMIT - BL31_BASE),
  		MT_MEMORY | MT_RW | MT_SECURE);
  	mmap_add_region(BL_CODE_BASE, BL_CODE_BASE, (BL_CODE_END - BL_CODE_BASE),
-
-

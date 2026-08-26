@@ -19,7 +19,7 @@ index 7dc80524b..5a3f3a86f 100644
 @@ -185,7 +185,7 @@ $(eval $(call add_define,BL32_BASE))
  BL32_SIZE		?=	0x2000000
  $(eval $(call add_define,BL32_SIZE))
-
+ 
 -IMX_BOOT_UART_BASE	?=	0x30890000
 +IMX_BOOT_UART_BASE	?=	0x30860000
  ifeq (${IMX_BOOT_UART_BASE},auto)

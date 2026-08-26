@@ -14,6 +14,8 @@ still on.
 With this change, the TF-A sens SCMI_SYS_STATE_FULL_SHUTDOWN (0x1)
 which SM interprets as full SoC shutdown.
 
+Upstream-Status: Inappropriate [DEY specific]
+
 Signed-off-by: Hector Palacios <hector.palacios@digi.com>
 Signed-off-by: Hector Bujanda <hector.bujanda@digi.com>
 ---
@@ -33,4 +35,3 @@ index 386ffdc4b..45e274348 100644
  $(eval $(call add_define,SYS_PWR_FULL_CTRL))
  
  BL32_BASE               ?=      0x8C000000
-

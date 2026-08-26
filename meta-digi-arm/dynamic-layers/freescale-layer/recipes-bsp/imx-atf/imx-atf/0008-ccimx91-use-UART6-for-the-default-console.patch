@@ -16,7 +16,7 @@ index 9ba7dd000..2b129068d 100644
 @@ -54,7 +54,7 @@
  #define MAX_MMAP_REGIONS		17
  #endif
-
+ 
 -#define IMX_LPUART_BASE			0x44380000
 +#define IMX_LPUART_BASE			0x425a0000
  #define IMX_BOOT_UART_CLK_IN_HZ		24000000 /* Select 24MHz oscillator */

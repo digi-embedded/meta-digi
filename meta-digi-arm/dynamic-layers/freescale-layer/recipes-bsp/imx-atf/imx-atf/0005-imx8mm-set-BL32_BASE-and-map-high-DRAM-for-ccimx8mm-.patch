@@ -17,7 +17,7 @@ Signed-off-by: Javier Viguera <javier.viguera@digi.com>
  3 files changed, 6 insertions(+), 3 deletions(-)
 
 diff --git a/plat/imx/imx8m/imx8mm/imx8mm_bl31_setup.c b/plat/imx/imx8m/imx8mm/imx8mm_bl31_setup.c
-index e8d1ed0e3..96162261f 100644
+index baa4732b2..e86193488 100644
 --- a/plat/imx/imx8m/imx8mm/imx8mm_bl31_setup.c
 +++ b/plat/imx/imx8m/imx8mm/imx8mm_bl31_setup.c
 @@ -52,6 +52,7 @@ static const mmap_region_t imx_mmap[] = {
@@ -35,12 +35,12 @@ index 86d9d056c..13ef65ec8 100644
 @@ -71,8 +71,8 @@
  #define PLAT_GICD_BASE			U(0x38800000)
  #define PLAT_GICR_BASE			U(0x38880000)
-
+ 
 -#define PLAT_VIRT_ADDR_SPACE_SIZE	(1ull << 32)
 -#define PLAT_PHY_ADDR_SPACE_SIZE	(1ull << 32)
 +#define PLAT_VIRT_ADDR_SPACE_SIZE	(1ull << 34)
 +#define PLAT_PHY_ADDR_SPACE_SIZE	(1ull << 34)
-
+ 
  #ifdef SPD_trusty
  #define MAX_XLAT_TABLES			10
 @@ -134,6 +134,8 @@
@@ -51,7 +51,7 @@ index 86d9d056c..13ef65ec8 100644
 +#define IMX_DRAM2_SIZE			U(0x40000000)
  #define IMX_TCM_BASE			U(0x7E0000)
  #define IMX_TCM_SIZE			U(0x40000)
-
+ 
 diff --git a/plat/imx/imx8m/imx8mm/platform.mk b/plat/imx/imx8m/imx8mm/platform.mk
 index 5a3f3a86f..70c6f55e7 100644
 --- a/plat/imx/imx8m/imx8mm/platform.mk
@@ -59,9 +59,9 @@ index 5a3f3a86f..70c6f55e7 100644
 @@ -179,7 +179,7 @@ ifneq (${PRELOADED_BL33_BASE},)
  $(eval $(call add_define_val,PLAT_NS_IMAGE_OFFSET,${PRELOADED_BL33_BASE}))
  endif
-
+ 
 -BL32_BASE		?=	0xbe000000
 +BL32_BASE		?=	0x7e000000
  $(eval $(call add_define,BL32_BASE))
-
+ 
  BL32_SIZE		?=	0x2000000

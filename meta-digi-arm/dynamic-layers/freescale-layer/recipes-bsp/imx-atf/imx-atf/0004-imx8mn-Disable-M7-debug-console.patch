@@ -10,20 +10,30 @@ Upstream-Status: Inappropriate [DEY specific]
 Signed-off-by: Mike Engel <Mike.Engel@digi.com>
 Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
 Signed-off-by: Gabriel Valcazar <gabriel.valcazar@digi.com>
+Signed-off-by: Hector Palacios <hector.palacios@digi.com>
 ---
- plat/imx/imx8m/imx8mn/imx8mn_bl31_setup.c | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ plat/imx/imx8m/imx8mn/imx8mn_bl31_setup.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/plat/imx/imx8m/imx8mn/imx8mn_bl31_setup.c b/plat/imx/imx8m/imx8mn/imx8mn_bl31_setup.c
-index 3f7de7a21..bcc35f645 100644
+index ca16d3561..7dd159db0 100644
 --- a/plat/imx/imx8m/imx8mn/imx8mn_bl31_setup.c
 +++ b/plat/imx/imx8m/imx8mn/imx8mn_bl31_setup.c
 @@ -62,7 +62,7 @@ static struct imx_rdc_cfg rdc[] = {
  	RDC_MDAn(RDC_MDA_M7, DID1),
-
+ 
  	/* peripherals domain permission */
 -	RDC_PDAPn(RDC_PDAP_UART4, D1R | D1W),
 +	/*RDC_PDAPn(RDC_PDAP_UART4, D1R | D1W),*/
  	RDC_PDAPn(RDC_PDAP_UART1, D0R | D0W),
  	RDC_PDAPn(RDC_PDAP_RDC, D0R | D0W | D1R),
  
+@@ -113,7 +113,7 @@ static struct imx_rdc_cfg rdc[] = {
+ 	RDC_PDAPn(RDC_PDAP_UART1, D0R | D0W),
+ 	RDC_PDAPn(RDC_PDAP_UART2, D0R | D0W),
+ 	RDC_PDAPn(RDC_PDAP_UART3, D0R | D0W | D1R | D1W | D2R | D2W | D3R | D3W),
+-	RDC_PDAPn(RDC_PDAP_UART4, D1R | D1W),
++	/*RDC_PDAPn(RDC_PDAP_UART4, D1R | D1W),*/
+ 	RDC_PDAPn(RDC_PDAP_RDC, D0R | D0W | D1R),
+ 
+ 	/* memory region */
