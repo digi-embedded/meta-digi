@@ -30,6 +30,8 @@ SRC_URI = " \
     file://0003-qcacld-3.0-ol_fw-add-regdmn-module-parameter.patch \
     file://0004-qcacld-3.0-wlan_hdd_main-enable-11d-when-regdmn-Worl.patch \
     file://0005-qcacld-3.0-support-linux-6.18.patch \
+    file://0007-qcacld-3.0-cfg-use-request_firmware_direct-for-WLAN-.patch \
+    file://0008-qcacld-3.0-add-module-parameter-to-enable-the-p2p-in.patch \
     file://0001-qca-wifi-host-cmn-fix-build-issue-enabling-debug-for.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
     file://0002-qca-wifi-host-cmn-replace-sched_setscheduler-with-sc.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
     file://0003-qca-wifi-host-cmn-support-linux-6.18.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
@@ -83,6 +85,9 @@ EXTRA_OEMAKE += "${@oe.utils.conditional('QUALCOMM_WIFI_INTERFACE', 'pci' , '${F
 
 # Flag to compile the debug version (y - enabled, n - disabled)
 EXTRA_OEMAKE += "BUILD_DEBUG_VERSION=n"
+
+# Flag to define the maximum virtual interfaces
+EXTRA_OEMAKE += "CONFIG_WLAN_MAX_VDEVS=4"
 
 # Fix buildpaths issue
 DEBUG_PREFIX_MAP:append = " \

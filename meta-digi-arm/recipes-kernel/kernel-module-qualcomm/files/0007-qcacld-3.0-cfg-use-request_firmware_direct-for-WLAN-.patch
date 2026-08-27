@@ -1,0 +1,45 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Wed, 26 Aug 2026 15:36:43 +0200
+Subject: [PATCH] qcacld-3.0: cfg: use request_firmware_direct for WLAN MAC
+ addresses
+
+Use request_firmware_direct() when loading the WLAN MAC address node to avoid
+waiting for the firmware loader timeout when the node is not present.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ core/hdd/src/wlan_hdd_cfg.c | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/core/hdd/src/wlan_hdd_cfg.c b/core/hdd/src/wlan_hdd_cfg.c
+index 7170d846d6..9a3febb254 100644
+--- a/core/hdd/src/wlan_hdd_cfg.c
++++ b/core/hdd/src/wlan_hdd_cfg.c
+@@ -202,6 +202,14 @@ int hdd_firmware_request_nowarn(const struct firmware **fw,
+ }
+ #endif
+ 
++static inline
++int hdd_firmware_request_direct(const struct firmware **fw,
++				const char *name,
++				struct device *device)
++{
++	return request_firmware_direct(fw, name, device);
++}
++
+ /**
+  * hdd_update_mac_from_dt() - update MAC address from device tree
+  * @hdd_ctx: the pointer to hdd context
+@@ -225,7 +233,7 @@ QDF_STATUS hdd_update_mac_from_dt(struct hdd_context *hdd_ctx)
+ 	{
+ 		sprintf(fName, WLAN_MAC_DT_FILE "%d", i);
+ 
+-		status = hdd_firmware_request_nowarn(&fw, fName,
++		status = hdd_firmware_request_direct(&fw, fName,
+ 						     hdd_ctx->parent_dev);
+ 		if (!status && fw && fw->data && fw->size)
+ 		{
+--
+2.50.1

@@ -1,0 +1,53 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Thu, 27 Aug 2026 11:18:06 +0200
+Subject: [PATCH] qcacld-3.0: add module parameter to enable the p2p interface
+
+This commit adds a module parameter to bring up the p2p interface
+in the initialization process.
+
+https://jira.digi.com/browse/DEL-6503
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ core/hdd/src/wlan_hdd_main.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/core/hdd/src/wlan_hdd_main.c b/core/hdd/src/wlan_hdd_main.c
+index c46ebcf740..30cd89f0c6 100644
+--- a/core/hdd/src/wlan_hdd_main.c
++++ b/core/hdd/src/wlan_hdd_main.c
+@@ -344,6 +344,9 @@ EXPORT_SYMBOL(country_code);
+ static int enable_11d = -1;
+ static int enable_dfs_chan_scan = -1;
+ static bool is_mode_change_psoc_idle_shutdown;
++#ifdef WLAN_OPEN_P2P_INTERFACE
++static int   enable_p2p = -1;
++#endif
+ 
+ #define MAX_REGDMN_LEN					10
+ extern char wlan_regdmn[MAX_REGDMN_LEN];
+@@ -18593,6 +18596,9 @@ static QDF_STATUS hdd_open_p2p_interface(struct hdd_context *hdd_ctx)
+ 	bool is_p2p_locally_administered = false;
+ 	struct hdd_adapter_create_param params = {0};
+ 
++	if ( enable_p2p != 1)
++		return QDF_STATUS_SUCCESS;
++
+ 	cfg_p2p_get_device_addr_admin(hdd_ctx->psoc, &p2p_dev_addr_admin);
+ 
+ 	if (p2p_dev_addr_admin) {
+@@ -23803,6 +23809,10 @@ module_param(enable_11d, int, S_IRUSR | S_IRGRP | S_IROTH);
+ 
+ module_param(country_code, charp, S_IRUSR | S_IRGRP | S_IROTH);
+ 
++#ifdef WLAN_OPEN_P2P_INTERFACE
++module_param(enable_p2p, int, S_IRUSR | S_IRGRP | S_IROTH);
++#endif
++
+ static int timer_multiplier_get_handler(char *buffer,
+ 					const struct kernel_param *kp)
+ {
+--
+2.50.1
