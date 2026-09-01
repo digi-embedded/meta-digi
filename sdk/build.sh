@@ -111,6 +111,18 @@ copy_images() {
 }
 
 #
+# Pre-fetch all the source packages (with a retries mechanism)
+#
+fetch_all() {
+	local FETCH_LOG="fetch.log"
+	for _ in $(seq 1 3); do
+		bitbake -k --runall=fetch "${1}" 2>&1 | tee "${FETCH_LOG}"
+		grep -qs 'Summary.*ERROR' "${FETCH_LOG}" || break
+	done
+	rm -f "${FETCH_LOG}"
+}
+
+#
 # For a given image recipe print the SWU recipe (if it exists)
 #
 #  $1: image recipe
@@ -418,6 +430,7 @@ for platform in ${DY_PLATFORMS}; do
 				handle_extra_yocto_conf "$target" add "conf/local.conf"
 
 				printf "\n[INFO] Building the %s target.\n" "${target}"
+				time fetch_all "${target}"
 				# shellcheck disable=SC2046
 				time bitbake "${target}" $(swu_recipe_name "${target}")
 				printf "\n[INFO] Building the %s target was finished.\n" "${target}"
