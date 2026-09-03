@@ -1,4 +1,4 @@
-# Copyright (C) 2024,2025, Digi International Inc.
+# Copyright (C) 2024-2026, Digi International Inc.
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
@@ -52,7 +52,7 @@ do_install () {
 
     # Install the launch script.
     install -d ${D}${sysconfdir}/demos/scripts
-    install -m 755 ${WORKDIR}/scripts/launch_eiq_demo.sh ${D}${sysconfdir}/demos/scripts/
+    install -m 755 ${UNPACKDIR}/scripts/launch_eiq_demo.sh ${D}${sysconfdir}/demos/scripts/
     # Create symlinks to execute each demo.
     ln -sf launch_eiq_demo.sh ${D}${sysconfdir}/demos/scripts/launch_eiq_demo_dms.sh
     ln -sf launch_eiq_demo.sh ${D}${sysconfdir}/demos/scripts/launch_eiq_demo_gesture_detection.sh
@@ -61,7 +61,7 @@ do_install () {
 
     # Install the systemd service.
     install -d ${D}${systemd_unitdir}/system
-    install -m 0644 ${WORKDIR}/service/eiqdemo.service ${D}${systemd_unitdir}/system/
+    install -m 0644 ${UNPACKDIR}/service/eiqdemo.service ${D}${systemd_unitdir}/system/
 }
 
 SYSTEMD_SERVICE:${PN} = "eiqdemo.service"

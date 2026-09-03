@@ -2,6 +2,8 @@ From: Isaac Hermida <isaac.hermida@digi.com>
 Date: Tue, 17 Dec 2024 18:34:48 +0100
 Subject: [PATCH] check vela return code
 
+Upstream-Status: Inappropriate [DEY specific]
+
 Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
 ---
  download_models.py | 6 +++++-
