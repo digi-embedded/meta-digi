@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2025, Digi International Inc.
+# Copyright (C) 2025,2026 Digi International Inc.
 #
 SUMMARY = "Flutter packagegroup for DEY image"
 
@@ -8,8 +8,8 @@ inherit packagegroup
 
 RDEPENDS:${PN} += " \
     flutter-pi \
-    flutter-samples-veggieseasons \
-    flutter-samples-veggieseasons-init \
+    connectcore-demo-example-flutter \
+    connectcore-demo-example-flutter-init \
 "
 
 RDEPENDS:${PN}:append:imxgpu = " \

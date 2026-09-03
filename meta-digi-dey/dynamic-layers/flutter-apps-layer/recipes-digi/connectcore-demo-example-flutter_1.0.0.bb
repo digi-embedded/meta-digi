@@ -1,18 +1,29 @@
-# Copyright (C) 2025,2026, Digi International Inc.
+# Copyright (C) 2026, Digi International Inc.
 
-FILESEXTRAPATHS:prepend:dey := "${THISDIR}/files:"
+SUMMARY = "Simple Flutter showcase for Digi products"
+DESCRIPTION = "A small, self-contained Flutter application that presents a selection of Digi products."
+HOMEPAGE = "https://www.digi.com/"
 
-SRC_URI:append = " \
-    file://0001-infinite_list-relax-version-dependency.patch \
-    file://0002-veggieseasons-update-font_awesome_flutter-to-11.patch \
+LICENSE = "MIT"
+LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
+
+require recipes-digi/dey-examples/dey-examples-src.inc
+
+SRC_URI += " \
     file://flutter-demo-init \
     file://flutter-demo-init.service \
 "
 
+S = "${UNPACKDIR}/${BP}"
+
+PUBSPEC_APPNAME = "connectcore_demo_example_flutter"
+FLUTTER_APPLICATION_PATH = "connectcore-demo-example-flutter"
+FLUTTER_APPLICATION_INSTALL_SUFFIX = "connectcore-demo-example-flutter"
+
 FLUTTER_DEMO_NAME ?= "${PN}"
 FLUTTER_MODE ?= "${FLUTTER_APP_RUNTIME_MODES}"
 
-inherit update-rc.d systemd
+inherit flutter-app update-rc.d systemd
 
 do_install:append() {
 	# Install systemd service
