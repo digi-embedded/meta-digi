@@ -224,7 +224,7 @@ IMAGE_INSTALL:append:container-chromium-demo = " \
 ########################
 CONTAINER_INIT_SCRIPT:container-flutter-demo = "/start-flutter-demo.sh"
 CONTAINER_FRIENDLY_NAME:container-flutter-demo = "Flutter Demo"
-CONTAINER_MAIN_PACKAGE:container-flutter-demo = "flutter-samples-veggieseasons"
+CONTAINER_MAIN_PACKAGE:container-flutter-demo = "connectcore-demo-example-flutter"
 IMAGE_INSTALL:append:container-flutter-demo = " \
     liberation-fonts \
     packagegroup-dey-flutter \
