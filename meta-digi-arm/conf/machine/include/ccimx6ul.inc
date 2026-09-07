@@ -55,7 +55,7 @@ MKUBIFS_ARGS ?= "-m 2048 -e 126976 -c 8191"
 TRUSTFENCE_SIGN_MODE = "HAB"
 
 # Per-machine DISTRO_FEATURES customization
-MACHINE_DISTRO_FEATURES_REMOVE = "vulkan wayland"
+MACHINE_DISTRO_FEATURES_REMOVE = "vulkan"
 
 # SWUpdate sw-description configuration
 BOOTFS_EXT ?= ".boot.ubifs"
