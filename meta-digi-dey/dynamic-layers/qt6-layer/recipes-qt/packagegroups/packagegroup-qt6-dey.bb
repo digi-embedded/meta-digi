@@ -16,7 +16,7 @@ RDEPENDS:${PN} = " \
     ${QT6_IMAGE_INSTALL_FONTS} \
     ${QT6_IMAGE_INSTALL_QUICK3D} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11',     'libxkbcommon', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'qtwayland qtwayland-plugins', '', d)}"
+    ${QT6_IMAGE_INSTALL_WAYLAND}"
 
 QT6_IMAGE_INSTALL_APPS = ""
 #QT6_IMAGE_INSTALL_APPS:imxgpu3d = "${@bb.utils.contains("MACHINE_GSTREAMER_1_0_PLUGIN", "imx-gst1.0-plugin", "imx-qtapplications", "", d)}"
@@ -40,3 +40,7 @@ QT6_IMAGE_INSTALL_QUICK3D:ccimx93 = ""
 QT6_IMAGE_INSTALL_QUICK3D:ccimx6ul = ""
 # Make room in ccmp15-dvk Qt6 images by removing examples
 QT6_IMAGE_INSTALL_QUICK3D:ccmp15 = "qtquick3d"
+
+QT6_IMAGE_INSTALL_WAYLAND = "${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'qtwayland qtwayland-plugins', '', d)}"
+# Make room in ccimx6ul Qt6 images by removing qtwayland
+QT6_IMAGE_INSTALL_WAYLAND:ccimx6ul = ""
