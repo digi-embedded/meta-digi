@@ -10,9 +10,7 @@ inherit populate_sdk ${QT_POPULATE_SDK}
 # appropriate desktop backend (if any) as well as multimedia support
 IMAGE_FEATURES += " \
     ${@bb.utils.contains('DISTRO_FEATURES', 'gstreamer', 'dey-gstreamer', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', \
-       bb.utils.contains('DISTRO_FEATURES',     'x11', 'x11-base x11-sato', \
-                                                       '', d), d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'weston', '', d)} \
 "
 
 # Do not include kernel in the toolchain

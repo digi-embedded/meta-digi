@@ -5,9 +5,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 SRC_URI += "file://qt-${IMX_BACKEND}.sh"
 
 IMX_BACKEND = \
-    "${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'wayland', \
-        bb.utils.contains('DISTRO_FEATURES',     'x11', 'x11', \
-                                                        '${IMX_BACKEND_FB}', d), d)}"
+    "${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'wayland', '${IMX_BACKEND_FB}', d)}"
 IMX_BACKEND_FB          = "linuxfb"
 IMX_BACKEND_FB:imxgpu3d = "eglfs"
 

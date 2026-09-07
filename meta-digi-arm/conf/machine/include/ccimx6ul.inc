@@ -81,5 +81,5 @@ UBOOT_ENV_RANGE ?= ""
 SWUPDATE_MTD_BLACKLIST = "0 1 2"
 
 # ccimx6ul LVGL images don't have a desktop backend, so we don't need to append
-# "-x11/-xwayland" to the image name in the install scripts.
+# "-xwayland" to the image name in the install scripts.
 GRAPHICAL_IMAGES:remove = "dey-image-lvgl"
