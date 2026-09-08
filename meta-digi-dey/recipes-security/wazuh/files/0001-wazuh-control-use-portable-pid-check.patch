@@ -1,0 +1,39 @@
+From: Francisco Gil <francisco.gilmartinez@digi.com>
+Date: Tue, 14 Jul 2026 09:15:00 +0200
+Subject: [PATCH] wazuh-control: use a portable process existence check
+
+BusyBox ps does not implement the `-p` option. As a result, wazuh-control
+mistakes every newly started daemon for a stale PID, removes its PID file and
+eventually times out. Use kill -0, which does not send a signal and is already
+used elsewhere in this script to test process existence.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Francisco Gil <francisco.gilmartinez@digi.com>
+---
+ src/init/wazuh-client.sh | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/init/wazuh-client.sh b/src/init/wazuh-client.sh
+index fca1493..a765c81 100755
+--- a/src/init/wazuh-client.sh
++++ b/src/init/wazuh-client.sh
+@@ -36,7 +36,7 @@ checkpid()
+ {
+     for i in ${DAEMONS}; do
+         for j in `cat ${DIR}/var/run/${i}-*.pid 2>/dev/null`; do
+-            ps -p $j > /dev/null 2>&1
++            kill -0 $j > /dev/null 2>&1
+             if [ ! $? = 0 ]; then
+                 echo "Deleting PID file '${DIR}/var/run/${i}-${j}.pid' not used..."
+                 rm ${DIR}/var/run/${i}-${j}.pid
+@@ -250,6 +250,6 @@ pstatus()
+     if [ $? = 0 ]; then
+         for pid in `cat ${DIR}/var/run/${pfile}-*.pid 2>/dev/null`; do
+-            ps -p ${pid} > /dev/null 2>&1
++            kill -0 ${pid} > /dev/null 2>&1
+             if [ ! $? = 0 ]; then
+                 echo "${pfile}: Process ${pid} not used by Wazuh, removing .."
+                 rm -f ${DIR}/var/run/${pfile}-${pid}.pid
+--
+2.50.1

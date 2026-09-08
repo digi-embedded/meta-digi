@@ -1,0 +1,95 @@
+From: Francisco Gil <francisco.gilmartinez@digi.com>
+Date: Mon, 7 Sep 2026 16:42:32 +0200
+Subject: [PATCH] build: honor distribution compiler flags
+
+Do not replace the flags supplied by the cross-compilation toolchain. Yocto
+uses them for hardening, debug prefix mapping, and reproducible builds. Also
+leave stripping to the packaging step so separate debug information can be
+generated.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Francisco Gil <francisco.gilmartinez@digi.com>
+---
+ 6 files changed, 18 insertions(+), 19 deletions(-)
+
+diff --git a/src/Makefile b/src/Makefile
+index 2f90c9de59..4dbf176471 100644
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -386 +385,0 @@ ifneq (,$(SYMBOLS_IN_RELEASE))
+-		AR_LDFLAGS+=-s
+@@ -395 +393,0 @@ else
+-		AR_LDFLAGS+=-s
+@@ -2211 +2209 @@ wazuh-syscheckd: librootcheck.a libwazuh.a ${WAZUHEXT_LIB} build_shared_modules
+-	cd syscheckd && mkdir -p build && cd build && cmake ${SYSCHECK_OS} ${CMAKE_OPTS} -DCMAKE_C_FLAGS="${DEFINES} -pipe -Wall -Wextra -std=gnu99" ${SYSCHECK_TEST} ${SYSCHECK_RELEASE_TYPE} .. && ${MAKE}
++	cd syscheckd && mkdir -p build && cd build && cmake ${SYSCHECK_OS} ${CMAKE_OPTS} -DWAZUH_DEFINES="${DEFINES}" ${SYSCHECK_TEST} ${SYSCHECK_RELEASE_TYPE} .. && ${MAKE}
+diff --git a/src/data_provider/CMakeLists.txt b/src/data_provider/CMakeLists.txt
+index 9a69939372..50c236dc39 100644
+--- a/src/data_provider/CMakeLists.txt
++++ b/src/data_provider/CMakeLists.txt
+@@ -52 +52 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+-set(CMAKE_CXX_FLAGS "-Wall -Wextra -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual -Wunused -Wcast-align -Wformat=2 -fPIC")
++string(APPEND CMAKE_CXX_FLAGS " -Wall -Wextra -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual -Wunused -Wcast-align -Wformat=2 -fPIC")
+@@ -56 +56 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+-  set(CMAKE_CXX_FLAGS_RELEASE "-O3")
++  string(APPEND CMAKE_CXX_FLAGS_RELEASE " -O3")
+@@ -58 +58 @@ else()
+-  set(CMAKE_CXX_FLAGS_RELEASE "-O3 -s")
++  string(APPEND CMAKE_CXX_FLAGS_RELEASE " -O3")
+diff --git a/src/shared_modules/dbsync/CMakeLists.txt b/src/shared_modules/dbsync/CMakeLists.txt
+index 05ac70eb58..4a49ed8bf6 100644
+--- a/src/shared_modules/dbsync/CMakeLists.txt
++++ b/src/shared_modules/dbsync/CMakeLists.txt
+@@ -22 +22 @@ endif(COVERITY)
+-set(CMAKE_CXX_FLAGS "-Wall -Wextra -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual -Wunused -Wcast-align -Wformat=2 -std=c++14 -pthread")
++string(APPEND CMAKE_CXX_FLAGS " -Wall -Wextra -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual -Wunused -Wcast-align -Wformat=2 -std=c++14 -pthread")
+@@ -26 +26 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+-  set(CMAKE_CXX_FLAGS_RELEASE "-O3")
++  string(APPEND CMAKE_CXX_FLAGS_RELEASE " -O3")
+@@ -28 +28 @@ else()
+-  set(CMAKE_CXX_FLAGS_RELEASE "-O3 -s")
++  string(APPEND CMAKE_CXX_FLAGS_RELEASE " -O3")
+diff --git a/src/shared_modules/rsync/CMakeLists.txt b/src/shared_modules/rsync/CMakeLists.txt
+index dc29faa5c6..906c95fd84 100644
+--- a/src/shared_modules/rsync/CMakeLists.txt
++++ b/src/shared_modules/rsync/CMakeLists.txt
+@@ -23 +23 @@ endif(COVERITY)
+-set(CMAKE_CXX_FLAGS "-Wall -Wextra -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual -Wunused -Wcast-align -Wformat=2 -std=c++14 -pthread")
++string(APPEND CMAKE_CXX_FLAGS " -Wall -Wextra -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual -Wunused -Wcast-align -Wformat=2 -std=c++14 -pthread")
+@@ -27 +27 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+-  set(CMAKE_CXX_FLAGS_RELEASE "-O3")
++  string(APPEND CMAKE_CXX_FLAGS_RELEASE " -O3")
+@@ -29 +29 @@ else()
+-  set(CMAKE_CXX_FLAGS_RELEASE "-O3 -s")
++  string(APPEND CMAKE_CXX_FLAGS_RELEASE " -O3")
+diff --git a/src/syscheckd/CMakeLists.txt b/src/syscheckd/CMakeLists.txt
+index fd7a73bc2e..e2a96f7b58 100644
+--- a/src/syscheckd/CMakeLists.txt
++++ b/src/syscheckd/CMakeLists.txt
+@@ -37,0 +38 @@ add_definitions(-DARGV0="wazuh-syscheckd")
++string(APPEND CMAKE_C_FLAGS " ${WAZUH_DEFINES} -pipe -Wall -Wextra -std=gnu99")
+@@ -51 +52 @@ else()
+-   set(CMAKE_CXX_FLAGS_RELEASE "-O3")
++   string(APPEND CMAKE_CXX_FLAGS_RELEASE " -O3")
+@@ -53 +54 @@ else()
+-   set(CMAKE_CXX_FLAGS_RELEASE "-O3 -s")
++   string(APPEND CMAKE_CXX_FLAGS_RELEASE " -O3")
+@@ -65,2 +66,2 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+-set(CMAKE_CXX_FLAGS
+-    "-Wall -Wextra -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual -Wunused -Wcast-align -Wformat=2 -std=c++14 -pthread"
++string(APPEND CMAKE_CXX_FLAGS
++       " -Wall -Wextra -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual -Wunused -Wcast-align -Wformat=2 -std=c++14 -pthread"
+diff --git a/src/wazuh_modules/syscollector/CMakeLists.txt b/src/wazuh_modules/syscollector/CMakeLists.txt
+index 7c17e6b074..825bbe1a12 100644
+--- a/src/wazuh_modules/syscollector/CMakeLists.txt
++++ b/src/wazuh_modules/syscollector/CMakeLists.txt
+@@ -27 +27 @@ endif(COVERITY)
+-set(CMAKE_CXX_FLAGS "-Wall -Wextra -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual -Wunused -Wcast-align -Wformat=2 -std=c++14 -pthread")
++string(APPEND CMAKE_CXX_FLAGS " -Wall -Wextra -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual -Wunused -Wcast-align -Wformat=2 -std=c++14 -pthread")
+@@ -31 +31 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+-  set(CMAKE_CXX_FLAGS_RELEASE "-O3")
++  string(APPEND CMAKE_CXX_FLAGS_RELEASE " -O3")
+@@ -33 +33 @@ else()
+-  set(CMAKE_CXX_FLAGS_RELEASE "-O3 -s")
++  string(APPEND CMAKE_CXX_FLAGS_RELEASE " -O3")
