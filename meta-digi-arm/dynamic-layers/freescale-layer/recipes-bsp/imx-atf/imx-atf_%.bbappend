@@ -20,37 +20,15 @@ BOOT_TOOLS = "imx-boot-tools"
 
 EXTRA_OEMAKE += "${@oe.utils.conditional('TRUSTFENCE_CONSOLE_DISABLE', '1', 'LOG_LEVEL=0', '', d)}"
 
-# Remove the bl31 target from EXTRA_OEMAKE to allow atomic make invocations
-EXTRA_OEMAKE:remove:ccimx93 = "bl31"
-
-# Build ATF for imx93 SOC revisions (including A0)
-do_compile:ccimx93() {
-	# Build standard revision
-	oe_runmake clean
-	oe_runmake bl31
-
-	# Build A0 revision
-	oe_runmake SOC_REV_A0=1 BUILD_BASE=build-A0 clean
-	oe_runmake SOC_REV_A0=1 BUILD_BASE=build-A0 bl31
-	if ${BUILD_OPTEE}; then
-		oe_runmake SOC_REV_A0=1 BUILD_BASE=build-A0-optee clean
-		oe_runmake SOC_REV_A0=1 BUILD_BASE=build-A0-optee SPD=opteed bl31
-	fi
+# Build ATF for imx93 SOC revision A0
+do_compile:append:ccimx93() {
+    oe_runmake SOC_REV_A0=1 BUILD_BASE=build-A0
 }
 
-do_deploy:append() {
-	install -Dm 0644 ${S}/build/${ATF_PLATFORM}/release/bl31.bin ${DEPLOYDIR}/${BOOT_TOOLS}/bl31-${ATF_PLATFORM}.bin
-	if ${BUILD_OPTEE}; then
-		install -m 0644 ${S}/build/${ATF_PLATFORM}/release/bl31.bin ${DEPLOYDIR}/${BOOT_TOOLS}/bl31-${ATF_PLATFORM}.bin-optee
-	fi
-}
+ANNOTATED_NAME_A0 = "${@d.getVar('ANNOTATED_NAME').replace('.bin', '-A0.bin')}"
 
-# Deploy ATF for imx93 SOC revision A0
 do_deploy:append:ccimx93() {
-	install -Dm 0644 ${S}/build-A0/${ATF_PLATFORM}/release/bl31.bin ${DEPLOYDIR}/bl31-${ATF_PLATFORM}-A0.bin
-	install -Dm 0644 ${S}/build-A0/${ATF_PLATFORM}/release/bl31.bin ${DEPLOYDIR}/${BOOT_TOOLS}/bl31-${ATF_PLATFORM}-A0.bin
-	if ${BUILD_OPTEE}; then
-		install -m 0644 ${S}/build-A0-optee/${ATF_PLATFORM}/release/bl31.bin ${DEPLOYDIR}/bl31-${ATF_PLATFORM}-A0.bin-optee
-		install -m 0644 ${S}/build-A0-optee/${ATF_PLATFORM}/release/bl31.bin ${DEPLOYDIR}/${BOOT_TOOLS}/bl31-${ATF_PLATFORM}-A0.bin-optee
-	fi
+    for deploydir in ${DEPLOYDIR} ${DEPLOYDIR}/imx-boot-tools; do
+        install -Dm 0644 ${S}/build-A0/${ATF_PLATFORM}/${OUTPUT_FOLDER}/bl31.bin $deploydir/${ANNOTATED_NAME_A0}
+    done
 }
