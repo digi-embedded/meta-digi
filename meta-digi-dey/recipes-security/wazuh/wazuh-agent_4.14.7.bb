@@ -17,16 +17,19 @@ SRCREV = "a42268a27c555d9348d5598fb8751eaf4c8e9024"
 
 require wazuh-deps-54.inc
 
-inherit cmake features_check systemd useradd
+inherit cmake systemd update-rc.d useradd
 
 DEPENDS = "patchelf-native"
 RDEPENDS:${PN} += "${VIRTUAL-RUNTIME_base-utils} util-linux-last"
 
-REQUIRED_DISTRO_FEATURES = "systemd"
-
 WAZUH_HOME = "${localstatedir}/ossec"
 WAZUH_MANAGER ?= "127.0.0.1"
 WAZUH_AGENT_PROFILE ?= "dey"
+
+# Upstream maps armv7l to its official arm32 dependency bundle.  Keep these
+# values explicit so the build does not depend on the build host's uname.
+WAZUH_UNAME_M = "armv7l"
+WAZUH_UNAME_M:aarch64 = "aarch64"
 
 # Keep the ordering used by upstream wazuh-control.  The script reverses this
 # list when starting the processes.
@@ -35,9 +38,17 @@ WAZUH_DAEMONS = "wazuh-modulesd wazuh-logcollector wazuh-syscheckd wazuh-agentd 
 SYSTEMD_SERVICE:${PN} = "wazuh-agent.service"
 SYSTEMD_AUTO_ENABLE ?= "enable"
 
+INITSCRIPT_NAME = "wazuh-agent"
+INITSCRIPT_PARAMS = "defaults 95 10"
+
 USERADD_PACKAGES = "${PN}"
 GROUPADD_PARAM:${PN} = "--system wazuh"
 USERADD_PARAM:${PN} = "--system --home-dir ${WAZUH_HOME} --no-create-home --shell /sbin/nologin --gid wazuh wazuh"
+
+# Wazuh's official arm32 archive contains prebuilt static libraries that use
+# legacy time32 glibc symbols.  The resulting agent is compatible with glibc,
+# but those library code paths do not gain Yocto's Y2038-safe time64 ABI.
+INSANE_SKIP:append:arm = " 32bit-time"
 
 do_configure() {
     if ! grep -Fqx "DEPS_VERSION = ${WAZUH_DEPS_VERSION}" "${S}/src/Makefile"; then
@@ -66,9 +77,14 @@ WAZUH_CMAKE_OPTS = " \
 # Override the complete archive/shared-library command instead of patching the
 # upstream Makefile, which otherwise uses the build host's ar and ranlib.
 do_compile() {
+    wazuh_libstdcxx="$(${CXX} -print-file-name=libstdc++.so.6)"
+    wazuh_libgcc_s="$(${CC} -print-file-name=libgcc_s.so.1)"
+    [ -f "$wazuh_libstdcxx" ] || bbfatal "Cannot locate target libstdc++.so.6"
+    [ -f "$wazuh_libgcc_s" ] || bbfatal "Cannot locate target libgcc_s.so.1"
+
     oe_runmake -C ${S}/src \
         TARGET=agent \
-        uname_M=aarch64 \
+        uname_M=${WAZUH_UNAME_M} \
         CC="${CC}" \
         CXX="${CXX}" \
         AR="${AR}" \
@@ -79,8 +95,8 @@ do_compile() {
         OSSEC_RANLIB="${RANLIB}" \
         STRIP_TOOL="${STRIP}" \
         LDFLAGS="${LDFLAGS}" \
-        libstdc++_path="${STAGING_LIBDIR}/libstdc++.so.6" \
-        libgcc_s_path="${STAGING_LIBDIR}/libgcc_s.so.1" \
+        libstdc++_path="$wazuh_libstdcxx" \
+        libgcc_s_path="$wazuh_libgcc_s" \
         CMAKE_OPTS="${WAZUH_CMAKE_OPTS}" \
         DISABLE_SYSC=no \
         DISABLE_CISCAT=no \
@@ -240,11 +256,60 @@ do_install() {
         fi
     done
 
+    # Package the initial ownership and modes instead of relying on
+    # systemd-tmpfiles.  This is required on SysV targets and also lets
+    # tmpfiles.d restore the same state when a systemd target has volatile
+    # storage below /var.
+    chown -R root:wazuh ${D}${WAZUH_HOME}
+    chown -R wazuh:wazuh \
+        ${D}${WAZUH_HOME}/logs \
+        ${D}${WAZUH_HOME}/queue
+    chmod 0750 \
+        ${D}${WAZUH_HOME} \
+        ${D}${WAZUH_HOME}/active-response \
+        ${D}${WAZUH_HOME}/active-response/bin \
+        ${D}${WAZUH_HOME}/backup \
+        ${D}${WAZUH_HOME}/bin \
+        ${D}${WAZUH_HOME}/lib \
+        ${D}${WAZUH_HOME}/logs/wazuh \
+        ${D}${WAZUH_HOME}/queue \
+        ${D}${WAZUH_HOME}/queue/diff \
+        ${D}${WAZUH_HOME}/queue/fim \
+        ${D}${WAZUH_HOME}/queue/fim/db \
+        ${D}${WAZUH_HOME}/queue/logcollector \
+        ${D}${WAZUH_HOME}/queue/rids \
+        ${D}${WAZUH_HOME}/queue/syscollector \
+        ${D}${WAZUH_HOME}/queue/syscollector/db \
+        ${D}${WAZUH_HOME}/ruleset \
+        ${D}${WAZUH_HOME}/ruleset/sca \
+        ${D}${WAZUH_HOME}/var
+    chmod 0770 \
+        ${D}${WAZUH_HOME}/etc \
+        ${D}${WAZUH_HOME}/etc/shared \
+        ${D}${WAZUH_HOME}/logs \
+        ${D}${WAZUH_HOME}/queue/alerts \
+        ${D}${WAZUH_HOME}/queue/sockets \
+        ${D}${WAZUH_HOME}/var/incoming \
+        ${D}${WAZUH_HOME}/var/run \
+        ${D}${WAZUH_HOME}/var/selinux \
+        ${D}${WAZUH_HOME}/var/upgrade \
+        ${D}${WAZUH_HOME}/var/wodles
+    chmod 1770 ${D}${WAZUH_HOME}/tmp
+
     install -d ${D}${systemd_system_unitdir}
     install -m 0644 ${S}/src/init/templates/wazuh-agent.service \
         ${D}${systemd_system_unitdir}/wazuh-agent.service
     sed -i "s|/usr/bin/env WAZUH_HOME_TMP|${WAZUH_HOME}|g" \
         ${D}${systemd_system_unitdir}/wazuh-agent.service
+
+    # Reuse Wazuh's upstream SysV wrapper for DEY platforms that do not use
+    # systemd, such as CC6UL.  Adapt only its installation prefix.
+    install -d ${D}${sysconfdir}/init.d
+    install -m 0755 ${S}/src/init/templates/ossec-hids-debian.init \
+        ${D}${sysconfdir}/init.d/wazuh-agent
+    sed -i "s|WAZUH_HOME_TMP|${WAZUH_HOME}|g" \
+        ${D}${sysconfdir}/init.d/wazuh-agent
+
     install -d ${D}${nonarch_libdir}/tmpfiles.d
     install -m 0644 ${UNPACKDIR}/wazuh-agent.tmpfiles \
         ${D}${nonarch_libdir}/tmpfiles.d/wazuh-agent.conf
@@ -261,4 +326,4 @@ CONFFILES:${PN} = " \
     ${WAZUH_HOME}/etc/ossec.conf \
 "
 
-COMPATIBLE_HOST = "aarch64.*-linux"
+COMPATIBLE_HOST = "(aarch64|arm).*-linux"
