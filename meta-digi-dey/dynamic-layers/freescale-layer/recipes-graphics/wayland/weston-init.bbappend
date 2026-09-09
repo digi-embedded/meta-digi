@@ -21,6 +21,11 @@ do_install:append() {
 
     # Add weston terminal icon
     printf "\n[launcher]\nicon=${datadir}/weston/terminal.png\npath=${bindir}/weston-terminal\n" >> ${D}${sysconfdir}/xdg/weston/weston.ini
+
+    # Run sysvinit weston as root
+    if [ "${VIRTUAL-RUNTIME_init_manager}" != "systemd" ]; then
+        update_file "WESTON_USER=weston" "WESTON_USER=root" ${D}/${sysconfdir}/init.d/weston
+    fi
 }
 
 do_install:append:ccimx93() {
