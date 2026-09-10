@@ -85,7 +85,7 @@ FLAGS_PCI = "CONFIG_ROME_IF=pci"
 EXTRA_OEMAKE += "${@oe.utils.conditional('QUALCOMM_WIFI_INTERFACE', 'pci' , '${FLAGS_PCI}', '', d)}"
 
 # Flag to compile the debug version (y - enabled, n - disabled)
-EXTRA_OEMAKE += "BUILD_DEBUG_VERSION=n"
+EXTRA_OEMAKE += "CONFIG_WLAN_DEBUG_VERSION=n"
 
 # Flag to define the maximum virtual interfaces
 EXTRA_OEMAKE += "CONFIG_WLAN_MAX_VDEVS=4"
