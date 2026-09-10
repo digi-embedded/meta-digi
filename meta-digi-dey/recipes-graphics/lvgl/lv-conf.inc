@@ -4,7 +4,6 @@ MINIMAL_LVGL_BACKEND ?= "drm"
 MINIMAL_LVGL_BACKEND:ccimx6 = "fbdev"
 MINIMAL_LVGL_BACKEND:ccimx6ul = "fbdev"
 LVGL_BACKEND ?= "${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'wayland', '${MINIMAL_LVGL_BACKEND}', d)}"
-LVGL_BACKEND:ccimx6ul = "${MINIMAL_LVGL_BACKEND}"
 
 PACKAGECONFIG ?= "${LVGL_BACKEND}"
 

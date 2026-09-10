@@ -21,7 +21,6 @@ SRC_URI:remove:ccimx6 = "\
 
 SRC_URI:remove:ccimx6ul = "\
 	file://CMakeLists.txt_drm \
-	file://CMakeLists.txt_wayland \
 "
 
 SRCREV_demo = "d07de027a8eb220f4e20f0e1b8be28729332e9ea"
@@ -42,7 +41,6 @@ require lv-conf.inc
 inherit cmake systemd update-rc.d pkgconfig
 
 LVGL_DEMO_ENV ?= "DISPLAY=:0.0 XDG_RUNTIME_DIR=/run/user/0 WAYLAND_DISPLAY=\$\{DEMO_DISPLAY\}"
-LVGL_DEMO_ENV:ccimx6ul ?= ""
 
 do_configure:prepend() {
 	cp ${UNPACKDIR}/digi_main.c ${S}/main.c
