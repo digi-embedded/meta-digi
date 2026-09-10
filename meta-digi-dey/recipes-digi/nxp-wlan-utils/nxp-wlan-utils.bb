@@ -9,6 +9,8 @@ SRC_URI = " \
 	file://nanapp \
 "
 
+S = "${UNPACKDIR}"
+
 INSANE_SKIP:${PN} += "already-stripped file-rdeps"
 
 do_install() {
