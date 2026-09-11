@@ -15,10 +15,11 @@ MDM_INIT_SRCBRANCH = "wlan-tools.lnx.1.0.r101-rel"
 
 SRCREV_FORMAT = "qcacld_qca-wifi-host_fw-api_mdm-init"
 
-SRCREV_qcacld = "CHSS.LNX_FSL.5.2.2.r2-00300-QCAAUTOHOSTHZ"
-SRCREV_qca-wifi-host = "CHSS.LNX_FSL.5.2.2.r2-00300-QCAAUTOHOSTHZ"
-SRCREV_fw-api = "CHSS.LNX_FSL.5.2.2.r2-00300-QCAAUTOHOSTHZ"
-SRCREV_mdm-init = "CHSS.LNX_FSL.5.2.2.r2-00300-QCAAUTOHOSTHZ"
+# Tag: CHSS.LNX_FSL.5.2.2.r2-00300-QCAAUTOHOSTHZ (in all the repos)
+SRCREV_qcacld = "ffa373a042039246910157d67618cdf8a69f6e90"
+SRCREV_qca-wifi-host = "abebb3510f0e1ad89b7d641327e22a875fab18c2"
+SRCREV_fw-api = "467495f8c481f0c04d65188e8a80f5d5a192d3d9"
+SRCREV_mdm-init = "ed7aa53769c6039c0f8314a9686c1f42dbb1a14a"
 
 SRC_URI = " \
     git://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0.git;protocol=https;branch=${QCACLD_SRCBRANCH};name=qcacld \
