@@ -1,12 +1,14 @@
 # Copyright (C) 2016 Freescale Semiconductor
 # Copyright 2017-2022 NXP
 
-require imx-mkimage_git.inc
+require recipes-bsp/imx-mkimage/imx-mkimage_git.inc
 
-DESCRIPTION = "i.MX make image"
+SUMMARY = "i.MX boot image generation tool"
+DESCRIPTION = "Tooling to assemble i.MX boot images (mkimage_imx8 and related)."
+HOMEPAGE = "https://github.com/nxp-imx/imx-mkimage"
+SECTION = "bsp"
 LICENSE = "GPL-2.0-only"
-LIC_FILES_CHKSUM = "file://${COREBASE}/meta/files/common-licenses/GPL-2.0-only;md5=801f80980d171dd6425610833a22dbe6"
-SECTION = "BSP"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=59530bdf33659b29e73d4adb9f9f6552"
 
 inherit deploy
 
