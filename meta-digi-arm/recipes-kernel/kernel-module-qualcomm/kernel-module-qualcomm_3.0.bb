@@ -63,6 +63,7 @@ FILES_SDIO = " \
     file://modprobe-qualcomm.conf \
     file://qualcomm.sh \
     file://0006-qcacld-3.0-wma_data-disable-SDIO-warning-to-avoid-lo.patch \
+    file://0009-qcacld-3.0-set-tx-comp-req-false-in-STA-mode.patch \
 "
 
 SRC_URI:append = "${@oe.utils.conditional('QUALCOMM_WIFI_INTERFACE', 'sdio' , '${FILES_SDIO}', '', d)}"

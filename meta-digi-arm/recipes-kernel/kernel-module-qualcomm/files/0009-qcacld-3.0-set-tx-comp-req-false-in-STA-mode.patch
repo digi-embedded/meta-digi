@@ -1,0 +1,36 @@
+From 55cae2c7b92c6d977cdb6b7ee88a8bc6ad0d223a Mon Sep 17 00:00:00 2001
+From: Ben Wang <quic_benw@quicinc.com>
+Date: Wed, 18 Oct 2023 11:48:59 +0530
+Subject: [PATCH] qcacld-3.0: Set tx_comp_req to false in STA mode
+
+Add one check of change Iff8e0c1f5d95c4f62af8b498552d92b57006969c
+It's only take effect when data type is DHCP.Or it will cause
+error logs in data path.
+
+CRs-Fixed: 3642952
+Change-Id: Idf317d7f8b278940bfa1901bc2f29c11b99b484a
+Upstream-Status: Backport [55cae2c7b92c6d977cdb6b7ee88a8bc6ad0d223a]
+---
+ core/dp/txrx/ol_tx_hl.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/core/dp/txrx/ol_tx_hl.c b/core/dp/txrx/ol_tx_hl.c
+index 0a4587ddd2..4b904eb38b 100644
+--- a/core/dp/txrx/ol_tx_hl.c
++++ b/core/dp/txrx/ol_tx_hl.c
+@@ -553,8 +553,10 @@ ol_tx_hl_base(
+ 			tx_msdu_info.htt.info.frame_type = htt_frm_type_data;
+ 			tx_msdu_info.htt.info.l2_hdr_type = pdev->htt_pkt_type;
+ 
+-			if (QDF_NBUF_CB_TX_EXTRA_FRAG_FLAGS_NOTIFY_COMP(msdu)
+-									== 1) {
++			if ((QDF_NBUF_CB_TX_EXTRA_FRAG_FLAGS_NOTIFY_COMP(msdu)
++			      == 1) &&
++			    (QDF_NBUF_CB_GET_PACKET_TYPE(msdu) ==
++			     QDF_NBUF_CB_PACKET_TYPE_DHCP)) {
+ 				tx_msdu_info.htt.action.tx_comp_req = 1;
+ 				tx_desc->pkt_type = OL_TX_FRM_NO_FREE;
+ 			} else {
+-- 
+2.34.1
+
