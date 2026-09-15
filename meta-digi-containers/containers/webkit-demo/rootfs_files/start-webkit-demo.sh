@@ -58,6 +58,9 @@ done
 export DISPLAY=":0.0"
 export COG_PLATFORM_WL_VIEW_FULLSCREEN=1
 
+# Start the ConnectCore cloud Services Demo
+cccs-gs-demo &
+
 # Run Cog in the foreground so a graphical demo failure also stops the
 # container and lets the manager apply its restart policy.
 exec /usr/bin/cog \

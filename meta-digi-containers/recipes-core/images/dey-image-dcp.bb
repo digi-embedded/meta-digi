@@ -143,6 +143,7 @@ IMAGE_INSTALL:append:container-webkit-demo = " \
     adwaita-icon-theme-symbolic \
     alsa-utils \
     bluez5 \
+    cccs-gs-demo \
     connectcore-demo-example \
     dbus \
     fontconfig-utils \
@@ -194,6 +195,7 @@ IMAGE_INSTALL:append:container-chromium-demo = " \
     adwaita-icon-theme-symbolic \
     alsa-utils \
     bluez5 \
+    cccs-gs-demo \
     connectcore-demo-example \
     dbus \
     fontconfig-utils \

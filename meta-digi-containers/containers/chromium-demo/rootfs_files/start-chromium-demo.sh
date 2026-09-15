@@ -54,6 +54,9 @@ until nc -w 1 localhost 9090 </dev/null >/dev/null 2>&1; do
     sleep 0.1
 done
 
+# Start the ConnectCore cloud Services Demo
+cccs-gs-demo &
+
 exec /usr/bin/chromium \
     --allow-file-access-from-files \
     --enable-features=UseOzonePlatform \
