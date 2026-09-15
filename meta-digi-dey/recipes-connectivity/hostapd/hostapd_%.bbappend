@@ -20,6 +20,28 @@ MURATA_COMMON_PATCHES = " \
 SRC_URI:append:stm32mpcommon = " ${MURATA_COMMON_PATCHES}"
 SRC_URI:append:ccimx95 = " ${MURATA_COMMON_PATCHES}"
 
+NL80211_KERNEL_DEPENDS = ""
+NL80211_KERNEL_DEPENDS:stm32mpcommon = "virtual/kernel:do_shared_workdir"
+NL80211_KERNEL_DEPENDS:ccimx95 = "virtual/kernel:do_shared_workdir"
+do_configure[depends] += "${NL80211_KERNEL_DEPENDS}"
+
+sync_nl80211_from_kernel() {
+	install -m 0644 \
+		${STAGING_KERNEL_DIR}/include/uapi/linux/nl80211.h \
+		${S}/src/drivers/nl80211_copy.h
+}
+
+do_configure:prepend:stm32mpcommon() {
+	sync_nl80211_from_kernel
+}
+
+do_configure:prepend:ccimx95() {
+	sync_nl80211_from_kernel
+}
+
+PACKAGE_ARCH:stm32mpcommon = "${MACHINE_ARCH}"
+PACKAGE_ARCH:ccimx95 = "${MACHINE_ARCH}"
+
 SYSTEMD_SERVICE:${PN}:append = " hostapd@.service"
 
 do_install:append() {
