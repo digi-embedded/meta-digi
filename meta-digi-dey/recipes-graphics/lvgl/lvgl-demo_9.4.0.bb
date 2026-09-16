@@ -1,33 +1,25 @@
 SUMMARY = "LVGL Demo Application for Framebuffer"
 HOMEPAGE = "https://github.com/lvgl/lv_port_linux_frame_buffer"
+
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=802d3d83ae80ef5f343050bf96cce3a4 \
                     file://lvgl/LICENCE.txt;md5=4570b6241b4fced1d1d18eb691a0e083"
 
+PV .= "+git"
+
 SRC_URI = "\
-	git://github.com/lvgl/lv_port_linux_frame_buffer.git;protocol=https;branch=release/v9.3;name=demo;destsuffix=${BP} \
-	git://github.com/lvgl/lvgl;protocol=https;branch=release/v9.3;name=lvgl;destsuffix=${BP}/lvgl \
-	file://digi_main.c \
-	file://CMakeLists.txt_fbdev \
-	file://CMakeLists.txt_drm \
-	file://CMakeLists.txt_wayland \
+	git://github.com/lvgl/lv_port_linux_frame_buffer.git;protocol=https;branch=release/v9.4;name=demo \
+	git://github.com/lvgl/lvgl;protocol=https;branch=release/v9.4;tag=v9.4.0;name=lvgl;subdir=${BB_GIT_DEFAULT_DESTSUFFIX}/lvgl \
 	file://lvgl-demo-init \
 	file://lvgl-demo-init.service \
+	file://0001-main-Digi-customizations.patch \
 "
 
-SRC_URI:remove:ccimx6 = "\
-	file://CMakeLists.txt_drm \
-"
-
-SRC_URI:remove:ccimx6ul = "\
-	file://CMakeLists.txt_drm \
-"
-
-SRCREV_demo = "d07de027a8eb220f4e20f0e1b8be28729332e9ea"
-SRCREV_lvgl = "c033a98afddd65aaafeebea625382a94020fe4a7"
+SRCREV_demo = "71050624acd8a52ab7d365d0d12acf9bf5fe41db"
+SRCREV_lvgl = "c016f72d4c125098287be5e83c0f1abed4706ee5"
 SRCREV_FORMAT = "demo_lvgl"
 
-EXTRA_OEMAKE = "DESTDIR=${D}"
+inherit cmake systemd update-rc.d pkgconfig
 
 LVGL_CONFIG_DRM_CARD ?= "/dev/dri/card0"
 # Change DRM card used for i.MX8-based platforms
@@ -38,22 +30,13 @@ LVGL_CONFIG_FBDEV_DEVICE:ccimx6 = "/dev/fb3"
 
 require lv-conf.inc
 
-inherit cmake systemd update-rc.d pkgconfig
+KCONFIG_CONFIG_ROOTDIR = "${S}/lvgl"
 
 LVGL_DEMO_ENV ?= "DISPLAY=:0.0 XDG_RUNTIME_DIR=/run/user/0 WAYLAND_DISPLAY=\$\{DEMO_DISPLAY\}"
 
-do_configure:prepend() {
-	cp ${UNPACKDIR}/digi_main.c ${S}/main.c
-	if [ -f "${UNPACKDIR}/CMakeLists.txt_${LVGL_BACKEND}" ] ; then
-		cp ${UNPACKDIR}/CMakeLists.txt_${LVGL_BACKEND} ${S}/CMakeLists.txt
-	else
-		bbfatal "Unsupported LVGL demo backend '${LVGL_BACKEND}'"
-	fi
-}
-
 do_install:append() {
 	install -d ${D}${bindir}
-	install -m 0755 ${S}/bin/main ${D}${bindir}/lvgl-demo
+	install -m 0755 ${B}/bin/lvglsim ${D}${bindir}/lvgl-demo
 
 	# Install systemd service
 	if ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'true', 'false', d)}; then
