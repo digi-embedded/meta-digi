@@ -7,7 +7,7 @@ IMX_OEI_SRC:dey = "${@oe.utils.conditional('DIGI_INTERNAL_GIT', '1', '${IMX_OEI_
 
 SRCBRANCH:dey = "dey-6.0/master"
 # NXP's 'lf-6.18.20-2.0.0' release + patches
-SRCREV:dey = "2560ec7945d9c65b7d8495b108dfcb20cefbf84f"
+SRCREV:dey = "f3f7b02bdfbf4632dfacd69aea20eacc6c183040"
 
 OEI_DEBUG:dey = "1"
 
