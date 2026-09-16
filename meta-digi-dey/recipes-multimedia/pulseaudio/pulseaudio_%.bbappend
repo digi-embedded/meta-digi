@@ -32,6 +32,7 @@ SRC_URI:append = " \
     ${@oe.utils.conditional('AUDIO_HDMI', 'yes', '${CFG_HDMI}', '', d)} \
     file://pulseaudio-init \
     file://pulseaudio-system.service \
+    file://10-system-server.conf \
 "
 
 SRC_URI:append:ccimx6ulsbc = " \
@@ -65,6 +66,7 @@ FILES:${PN}-server:append = " \
     ${sysconfdir}/pulseaudio-init \
     ${sysconfdir}/init.d/pulseaudio-init \
 "
+CONFFILES:${PN}-server:append = " ${sysconfdir}/pulse/client.conf.d/10-system-server.conf"
 RDEPENDS:pulseaudio-server:append = " alsa-utils-alsactl"
 
 inherit update-rc.d
@@ -90,6 +92,8 @@ do_install:append() {
 	# SYSTEMD
 	install -d ${D}${systemd_unitdir}/system
 	install -m 0644 ${UNPACKDIR}/pulseaudio-system.service ${D}/${systemd_unitdir}/system
+	install -d ${D}${sysconfdir}/pulse/client.conf.d
+	install -m 0644 ${UNPACKDIR}/10-system-server.conf ${D}${sysconfdir}/pulse/client.conf.d/
 
 	# Configuration files for HDMI sound card
 	if [ "${AUDIO_HDMI}" = "yes" ]; then
