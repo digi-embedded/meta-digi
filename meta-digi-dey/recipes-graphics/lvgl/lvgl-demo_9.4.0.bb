@@ -34,6 +34,10 @@ KCONFIG_CONFIG_ROOTDIR = "${S}/lvgl"
 
 LVGL_DEMO_ENV ?= "DISPLAY=:0.0 XDG_RUNTIME_DIR=/run/user/0 WAYLAND_DISPLAY=\$\{DEMO_DISPLAY\}"
 
+# This is needed so CMake can find wayland-protocols in the sysroot when
+# building the wayland backend
+export SYSROOT = "${RECIPE_SYSROOT}"
+
 do_install:append() {
 	install -d ${D}${bindir}
 	install -m 0755 ${B}/bin/lvglsim ${D}${bindir}/lvgl-demo
