@@ -8,15 +8,15 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=802d3d83ae80ef5f343050bf96cce3a4 \
 PV .= "+git"
 
 SRC_URI = "\
-	git://github.com/lvgl/lv_port_linux_frame_buffer.git;protocol=https;branch=release/v9.4;name=demo \
-	git://github.com/lvgl/lvgl;protocol=https;branch=release/v9.4;tag=v9.4.0;name=lvgl;subdir=${BB_GIT_DEFAULT_DESTSUFFIX}/lvgl \
+	git://github.com/lvgl/lv_port_linux_frame_buffer.git;protocol=https;branch=release/v9.5;name=demo \
+	git://github.com/lvgl/lvgl;protocol=https;branch=release/v9.5;name=lvgl;subdir=${BB_GIT_DEFAULT_DESTSUFFIX}/lvgl \
 	file://lvgl-demo-init \
 	file://lvgl-demo-init.service \
 	file://0001-main-Digi-customizations.patch \
 "
 
-SRCREV_demo = "71050624acd8a52ab7d365d0d12acf9bf5fe41db"
-SRCREV_lvgl = "c016f72d4c125098287be5e83c0f1abed4706ee5"
+SRCREV_demo = "577ec3a43e7a4f331b10d108027c0299a005528e"
+SRCREV_lvgl = "e69930b22c79def511f5985b3028d56d0b7dcf79"
 SRCREV_FORMAT = "demo_lvgl"
 
 inherit cmake systemd update-rc.d pkgconfig

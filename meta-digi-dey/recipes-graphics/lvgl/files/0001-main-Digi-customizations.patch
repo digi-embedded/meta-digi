@@ -3,43 +3,42 @@ Date: Thu, 17 Sep 2026 11:46:29 +0200
 Subject: [PATCH] main: Digi customizations
 
 * Change demo name in usage text (s/lvglsim/lvgl-demo)
-* Set default dimensions to 1280x800 and enable fullscreen mode (only needed
-  for wayland backend, doesn't affect drm/fbdev)
+* Set default dimensions to 1280x800 and (only needed for wayland backend,
+  doesn't affect drm/fbdev)
 * Don't start slideshow
 
 Upstream-Status: Inappropriate [DEY specific]
 
 Signed-off-by: Gabriel Valcazar <gabriel.valcazar@digi.com>
 ---
- src/main.c | 8 ++++----
- 1 file changed, 4 insertions(+), 4 deletions(-)
+ src/main.c | 7 +++----
+ 1 file changed, 3 insertions(+), 4 deletions(-)
 
 diff --git a/src/main.c b/src/main.c
-index 5914061..857cf17 100644
+index 83da6d2..2929b5d 100644
 --- a/src/main.c
 +++ b/src/main.c
-@@ -60,7 +60,7 @@ static void print_lvgl_version(void)
-  */
+@@ -61,7 +61,7 @@ static void print_lvgl_version(void)
  static void print_usage(void)
  {
--    fprintf(stdout, "\nlvglsim [-V] [-B] [-b backend_name] [-W window_width] [-H window_height]\n\n");
-+    fprintf(stdout, "\nlvgl-demo [-V] [-B] [-b backend_name] [-W window_width] [-H window_height]\n\n");
+     fprintf(stdout,
+-            "\nlvglsim [-V] [-B] [-f] [-m] [-b backend_name] [-W window_width] [-H window_height] [-R rotation]\n\n");
++            "\nlvgl-demo [-V] [-B] [-f] [-m] [-b backend_name] [-W window_width] [-H window_height] [-R rotation]\n\n");
      fprintf(stdout, "-V print LVGL version\n");
      fprintf(stdout, "-B list supported backends\n");
- }
-@@ -82,8 +82,9 @@ static void configure_simulator(int argc, char **argv)
-     const char *env_w = getenv("LV_SIM_WINDOW_WIDTH");
-     const char *env_h = getenv("LV_SIM_WINDOW_HEIGHT");
+     fprintf(stdout, "-f fullscreen\n");
+@@ -85,8 +85,8 @@ static void configure_simulator(int argc, char ** argv)
+     const char * env_w = getenv("LV_SIM_WINDOW_WIDTH");
+     const char * env_h = getenv("LV_SIM_WINDOW_HEIGHT");
      /* Default values */
 -    settings.window_width = atoi(env_w ? env_w : "800");
 -    settings.window_height = atoi(env_h ? env_h : "480");
 +    settings.window_width = atoi(env_w ? env_w : "1280");
 +    settings.window_height = atoi(env_h ? env_h : "800");
-+    settings.fullscreen = 1;
  
      /* Parse the command-line options. */
-     while ((opt = getopt (argc, argv, "b:fmW:H:BVh")) != -1) {
-@@ -151,7 +152,6 @@ int main(int argc, char **argv)
+     while((opt = getopt(argc, argv, "b:fmW:H:R:BVh")) != -1) {
+@@ -185,7 +185,6 @@ int main(int argc, char ** argv)
  
      /*Create a Demo*/
      lv_demo_widgets();

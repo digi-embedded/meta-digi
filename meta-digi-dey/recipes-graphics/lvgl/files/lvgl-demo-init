@@ -18,6 +18,7 @@ readonly DEMO_PATH="/usr/bin/${DEMO_NAME}"
 readonly DEMO_TITLE="LVGL Demo Application"
 readonly DEMO_DISPLAY="##LVGL_DEMO_DISPLAY##"
 readonly DEMO_ENV="##LVGL_DEMO_ENV##"
+readonly DEMO_PARAMS="-f"
 readonly PID_FILE="/run/${DEMO_NAME}.pid"
 
 log() {
@@ -100,7 +101,7 @@ start() {
 	fi
 
 	# Launch demo
-	env ${DEMO_ENV} ${DEMO_PATH} >/dev/null 2>&1 &
+	env ${DEMO_ENV} ${DEMO_PATH} ${DEMO_PARAMS} >/dev/null 2>&1 &
 
 	if [ $? -eq 0 ]; then
 		echo $! > ${PID_FILE}
