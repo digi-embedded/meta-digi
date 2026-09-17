@@ -77,6 +77,10 @@ if test -z "${disable_npu}"; then
 	setenv overlays ccimx95_npu.dtbo,${overlays}
 fi
 
+if test "${mca_boot_mode}" = "SMARCBP"; then
+	setenv overlays ccimx95_smarc-bypass.dtbo,${overlays}
+fi
+
 # Apply DVK version overlay
 if test "${board_version}" -eq "2"; then
 	setenv overlays ccimx95-dvk_v2.dtbo,${overlays}
