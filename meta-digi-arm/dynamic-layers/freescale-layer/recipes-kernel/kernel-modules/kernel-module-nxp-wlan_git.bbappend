@@ -14,14 +14,13 @@ KERNEL_MODULE_AUTOLOAD:remove = "moal"
 SRC_URI:append = " \
     file://81-iw612-wifi.rules \
     file://load_iw612.sh \
+    file://iw612-init.service \
     file://watch_regdomain.sh \
     file://watch-regdomain.service \
     file://watch-regdomain.timer \
 "
 
 do_install:append () {
-	install -d ${D}${sysconfdir}/udev/rules.d
-	install -m 0644 ${UNPACKDIR}/81-iw612-wifi.rules ${D}${sysconfdir}/udev/rules.d/
 	install -d ${D}${sysconfdir}/udev/scripts
 	install -m 0777 ${UNPACKDIR}/load_iw612.sh ${D}${sysconfdir}/udev/scripts/
 
@@ -29,6 +28,10 @@ do_install:append () {
 		install -d ${D}${systemd_system_unitdir}
 		install -m 0644 ${UNPACKDIR}/watch-regdomain.service ${D}${systemd_system_unitdir}/watch-regdomain.service
 		install -m 0644 ${UNPACKDIR}/watch-regdomain.timer ${D}${systemd_system_unitdir}/watch-regdomain.timer
+		install -m 0644 ${UNPACKDIR}/iw612-init.service ${D}${systemd_system_unitdir}/iw612-init.service
+	else
+		install -d ${D}${sysconfdir}/udev/rules.d
+		install -m 0644 ${UNPACKDIR}/81-iw612-wifi.rules ${D}${sysconfdir}/udev/rules.d/
 	fi
 
 	install -d ${D}${sbindir}
@@ -41,6 +44,7 @@ FILES:${PN}:append = " \
 	${sbindir}/watch_regdomain.sh \
 	${systemd_system_unitdir}/watch-regdomain.service \
 	${systemd_system_unitdir}/watch-regdomain.timer \
+	${systemd_system_unitdir}/iw612-init.service \
 "
 
 RDEPENDS:${PN}:append = " firmware-murata-nxp"

@@ -25,6 +25,9 @@ SRC_URI:append = " \
 SYSTEMD_SERVICE:${PN} = "ifupdown.service"
 
 WPA_DRIVER ?= "nl80211"
+USE_IW612_INIT_SERVICE = "false"
+USE_IW612_INIT_SERVICE:ccimx91 = "true"
+USE_IW612_INIT_SERVICE:ccimx93 = "true"
 
 do_install:append() {
 	# Install 'ifupdown' scripts
@@ -35,6 +38,14 @@ do_install:append() {
 	install -d ${D}${systemd_unitdir}/system/
 	install -m 0644 ${UNPACKDIR}/ifupdown.service ${D}${systemd_unitdir}/system/
 	sed -i -e 's,@SBINDIR@,${base_sbindir},g' ${D}${systemd_unitdir}/system/ifupdown.service
+
+	if ${USE_IW612_INIT_SERVICE}; then
+		# Add init dependency with IW612 service
+		sed -i \
+		    -e 's/^After=systemd-udevd.service$/After=systemd-udevd.service iw612-init.service/' \
+		    -e '/^Wants=systemd-udevd.service$/a Requires=iw612-init.service' \
+		    ${D}${systemd_system_unitdir}/ifupdown.service
+	fi
 
 	if [ -n "${HAVE_WIFI}" ]; then
 		if [ -n "${WLAN_P2P_INTERFACE}" ]; then

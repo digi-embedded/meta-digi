@@ -1,0 +1,9 @@
+[Unit]
+Description=Initialize IW612 wireless module
+Before=network-pre.target
+ConditionPathExists=/proc/device-tree/wireless
+
+[Service]
+Type=oneshot
+ExecStart=/etc/udev/scripts/load_iw612.sh
+RemainAfterExit=yes
