@@ -1,0 +1,43 @@
+#!/bin/sh
+
+CONFIG_DIR="/run/systemd/logind.conf.d"
+CONFIG_FILE="${CONFIG_DIR}/90-mca-boot-mode.conf"
+
+boot_mode_output=""
+mca_boot_mode=""
+
+# Quit if mca_config_tool fails
+boot_mode_output="$(LC_ALL=C /usr/sbin/mca_config_tool --boot_mode 2>&1)" || return
+mca_boot_mode="$(
+    printf '%s\n' "$boot_mode_output" |
+        sed -n 's/^Current Boot mode is \([A-Z0-9_]*\).*/\1/p'
+)"
+
+case "$mca_boot_mode" in
+    SMARCBP)
+        handle_power_key="suspend"
+        handle_long_press="poweroff"
+        ;;
+
+    *)
+        mca_boot_mode="BOP"
+        handle_power_key="poweroff"
+        handle_long_press="ignore"
+        ;;
+esac
+
+install -d -m 0755 "$CONFIG_DIR"
+
+{
+    echo "[Login]"
+    echo "HandlePowerKey=${handle_power_key}"
+    echo "HandlePowerKeyLongPress=${handle_long_press}"
+} >"$CONFIG_FILE"
+
+chmod 0644 "$CONFIG_FILE"
+
+message="MCA_BOOT_MODE_SELECTED=${mca_boot_mode} HandlePowerKey=${handle_power_key} HandlePowerKeyLongPress=${handle_long_press}"
+
+echo "$message"
+printf '<6>mca-logind-config: %s\n' "$message" > /dev/kmsg
+exit 0

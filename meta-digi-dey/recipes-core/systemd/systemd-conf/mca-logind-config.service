@@ -1,0 +1,8 @@
+[Unit]
+Description=Configure systemd-logind according to MCA boot mode
+Before=systemd-logind.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/configure-logind-mca-mode
+RemainAfterExit=yes
