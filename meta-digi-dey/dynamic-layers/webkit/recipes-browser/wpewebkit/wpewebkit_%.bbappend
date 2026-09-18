@@ -1,4 +1,10 @@
-# Copyright (C) 2020-2025, Digi International Inc.
+# Copyright (C) 2020-2026, Digi International Inc.
+
+FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
+
+SRC_URI:append = " \
+    file://0001-UIProcess-WebProcessPool-always-swap-process-when-us.patch \
+"
 
 # We can't build the WebKit with fb images, so force wayland as a required
 # distro feature.
