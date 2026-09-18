@@ -66,7 +66,7 @@ FILES:${PN}-server:append = " \
     ${sysconfdir}/pulseaudio-init \
     ${sysconfdir}/init.d/pulseaudio-init \
 "
-CONFFILES:${PN}-server:append = " ${sysconfdir}/pulse/client.conf.d/10-system-server.conf"
+CONFFILES:pulseaudio-server:append = " ${sysconfdir}/pulse/client.conf.d/10-system-server.conf"
 RDEPENDS:pulseaudio-server:append = " alsa-utils-alsactl"
 
 inherit update-rc.d
