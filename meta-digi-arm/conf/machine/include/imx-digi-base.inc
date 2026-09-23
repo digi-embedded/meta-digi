@@ -44,7 +44,7 @@ XSERVER = "xserver-xorg \
 # Ship kernel modules
 MACHINE_EXTRA_RRECOMMENDS += "kernel-modules"
 
-# DEFAULTTUNE values ported form meta-freescale (imx-base.inc)
+# DEFAULTTUNE values ported from meta-freescale (imx-base.inc)
 # Tunes for hard/soft float-point selection. Note that we allow building for
 # thumb support giving distros the chance to enable thumb by setting
 # ARM_INSTRUCTION_SET = "thumb"
@@ -60,13 +60,14 @@ DEFAULTTUNE:mx91-generic-bsp   ?= "cortexa55"
 DEFAULTTUNE:mx93-generic-bsp   ?= "cortexa55"
 DEFAULTTUNE:mx95-generic-bsp   ?= "cortexa55"
 
-# DEFAULTTUNE values ported form meta-imx (fsl-imx-base.inc)
+# DEFAULTTUNE values ported from meta-imx (fsl-imx-base.inc)
 # Set a more generic tuning for code reuse across parts
 DEFAULTTUNE:mx8m-nxp-bsp   ?= "armv8a-crc-crypto"
 DEFAULTTUNE:mx8x-nxp-bsp   ?= "armv8a-crc-crypto"
-DEFAULTTUNE:mx91-nxp-bsp   ?= "armv8a-crc-crypto"
-DEFAULTTUNE:mx93-nxp-bsp   ?= "armv8a-crc-crypto"
-DEFAULTTUNE:mx95-nxp-bsp   ?= "armv8a-crc-crypto"
+DEFAULTTUNE:mx9-nxp-bsp    ?= "armv8-2a-crypto"
+DEFAULTTUNE:mx91-nxp-bsp   ?= "armv8-2a-crypto"
+DEFAULTTUNE:mx93-nxp-bsp   ?= "armv8-2a-crypto"
+DEFAULTTUNE:mx95-nxp-bsp   ?= "armv8-2a-crypto"
 
 INHERIT += "machine-overrides-extender"
 
