@@ -33,7 +33,7 @@ SRC_URI = " \
     ${FW_ATH6KL} \
 "
 
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 do_install() {
 	# AR3K bluetooth firmware
