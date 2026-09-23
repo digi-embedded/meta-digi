@@ -1,0 +1,62 @@
+From: Isaac Hermida <isaac.hermida@digi.com>
+Date: Wed, 23 Sep 2026 16:20:00 +0200
+Subject: [PATCH] support OS08A20 camera with libcamera
+
+The OS08A20 camera produces frames at its native rate even when a lower frame
+rate is requested in the downstream caps. Add videorate to the libcamera
+source so that it can accept the native rate and convert it to the rate
+requested by the demos.
+
+The object-detection pipeline also leaves the camera format unspecified. This
+causes libcamerasrc to negotiate a raw Bayer format that cannot be consumed by
+the rest of the pipeline. Request YUY2 explicitly, as the classification
+pipeline already does.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
+---
+ common/common_utils.sh                    | 2 +-
+ common/python/imxpy/common_utils.py       | 4 ++--
+ tasks/object-detection/detection_utils.sh | 2 +-
+ 3 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/common/common_utils.sh b/common/common_utils.sh
+--- a/common/common_utils.sh
++++ b/common/common_utils.sh
+@@ -142,4 +142,4 @@ function camera_source_str {
+-      CAMERA_SOURCE="libcamerasrc name=cam_src camera-name="${CAMERA_DEVICE}" ! queue ! "
++      CAMERA_SOURCE="libcamerasrc name=cam_src camera-name="${CAMERA_DEVICE}" ! queue ! videorate ! "
+       ;;
+     esac
+   fi
+diff --git a/common/python/imxpy/common_utils.py b/common/python/imxpy/common_utils.py
+--- a/common/python/imxpy/common_utils.py
++++ b/common/python/imxpy/common_utils.py
+@@ -99,12 +99,12 @@ def get_camera_source_pipeline(imx, camera_device, width, height, framerate=None,
+     if camera_backend == "libcamera":
+         # libcamera source
+-        cmd = f"libcamerasrc name=cam_src camera-name={camera_device} ! "
++        cmd = f"libcamerasrc name=cam_src camera-name={camera_device} ! queue ! videorate ! "
+         cmd += f"video/x-raw,width={width},height={height}"
+         if framerate:
+             cmd += f",framerate={framerate}/1"
+         if video_format:
+             cmd += f",format={video_format}"
+-        cmd += " ! queue ! "
++        cmd += " ! "
+         return cmd
+     else:
+         # v4l2 source (default)
+diff --git a/tasks/object-detection/detection_utils.sh b/tasks/object-detection/detection_utils.sh
+index e222c27..5375fc8 100755
+--- a/tasks/object-detection/detection_utils.sh
++++ b/tasks/object-detection/detection_utils.sh
+@@ -19,6 +19,6 @@ function gst_exec_detection {
+   gst-launch-1.0 \
+     ${CAMERA_SOURCE} \
+-      video/x-raw,width=${CAMERA_WIDTH},height=${CAMERA_HEIGHT},framerate=${CAMERA_FPS}/1 ! \
++      video/x-raw,width=${CAMERA_WIDTH},height=${CAMERA_HEIGHT},framerate=${CAMERA_FPS}/1,format=YUY2 ! \
+       tee name=t \
+     t. ! queue name=thread-nn max-size-buffers=2 leaky=2 ! \
+       ${VIDEO_SCALE} \

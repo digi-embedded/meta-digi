@@ -1,0 +1,51 @@
+From: Isaac Hermida <isaac.hermida@digi.com>
+Date: Thu, 24 Sep 2026 12:00:00 +0200
+Subject: [PATCH] allow fullscreen Wayland output
+
+Allow users to display the demos in fullscreen mode by setting the
+WAYLANDSINK_FULLSCREEN environment variable. Preserve the upstream windowed
+behavior when the variable is not set.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
+---
+ tasks/classification/classification_utils.sh        | 2 +-
+ tasks/face-processing/common/facedetectpipe.py     | 3 ++-
+ tasks/object-detection/detection_utils.sh           | 2 +-
+ 3 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/tasks/classification/classification_utils.sh b/tasks/classification/classification_utils.sh
+index 7e894c0..46133d6 100644
+--- a/tasks/classification/classification_utils.sh
++++ b/tasks/classification/classification_utils.sh
+@@ -23,5 +23,5 @@ function gst_exec_classification {
+       overlay.text_sink \
+     t. ! queue name=thread-img max-size-buffers=2 leaky=2 ! \
+       textoverlay name=overlay font-desc=\"Sans, 24\" ! \
+-      waylandsink name=sink
++      waylandsink name=sink fullscreen=${WAYLANDSINK_FULLSCREEN:-false}
+ }
+diff --git a/tasks/face-processing/common/facedetectpipe.py b/tasks/face-processing/common/facedetectpipe.py
+index 12e982d..e13831f 100755
+--- a/tasks/face-processing/common/facedetectpipe.py
++++ b/tasks/face-processing/common/facedetectpipe.py
+@@ -375,5 +375,6 @@ class FaceDetectPipe:
+         cmdline += '  cairooverlay name=cairooverlay ! '
+-        cmdline += '  waylandsink sync=false '.format(vw, vh)
++        fullscreen = os.getenv('WAYLANDSINK_FULLSCREEN', 'false')
++        cmdline += f'  waylandsink sync=false fullscreen={fullscreen} '
+         cmdline += 'tvideo. ! queue max-size-buffers=1 leaky=2 ! '
+         cmdline += ('  appsink '
+                     'name=appsink_video sync=false max-buffers=1 drop=true '
+diff --git a/tasks/object-detection/detection_utils.sh b/tasks/object-detection/detection_utils.sh
+index e222c27..734635e 100644
+--- a/tasks/object-detection/detection_utils.sh
++++ b/tasks/object-detection/detection_utils.sh
+@@ -33,5 +33,5 @@ function gst_exec_detection {
+     t. ! queue name=thread-img max-size-buffers=2 leaky=2 ! \
+       videoconvert ! \
+       ${VIDEO_MIXER} \
+-      waylandsink
++      waylandsink fullscreen=${WAYLANDSINK_FULLSCREEN:-false}
+ }
