@@ -1,0 +1,30 @@
+From: Benjamin Berg <benjamin.berg@intel.com>
+Date: Fri, 21 Nov 2025 11:05:52 +0100
+Subject: [PATCH] AP: Guard against survey list not being initialized
+
+Do not try to store survey information in the unusual event that the
+channels survey_list is not initialized. That should not usually happen,
+but could, e.g., be the case if the regulatory changes and new channels
+are added after the ACS scan was started.
+
+Signed-off-by: Benjamin Berg <benjamin.berg@intel.com>
+Reviewed-by: Andrei Otcheretianski <andrei.otcheretianski@intel.com>
+Upstream-Status: Backport [https://w1.fi/cgit/hostap/commit/?id=e76b66c2630ac1de77cd589c7a35cda4914cd288]
+
+---
+ src/ap/drv_callbacks.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/ap/drv_callbacks.c b/src/ap/drv_callbacks.c
+index 162ed9df9334..d9bfcae09f8c 100644
+--- a/src/ap/drv_callbacks.c
++++ b/src/ap/drv_callbacks.c
+@@ -2244,6 +2244,8 @@ void hostapd_event_get_survey(struct hostapd_iface *iface,
+ 			continue;
+ 		if (chan->flag & HOSTAPD_CHAN_DISABLED)
+ 			continue;
++		if (!(chan->flag & HOSTAPD_CHAN_SURVEY_LIST_INITIALIZED))
++			continue;
+ 
+ 		dl_list_del(&survey->list);
+ 		dl_list_add_tail(&chan->survey_list, &survey->list);

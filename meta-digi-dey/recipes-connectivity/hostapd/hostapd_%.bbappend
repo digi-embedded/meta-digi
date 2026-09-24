@@ -7,6 +7,8 @@ HOSTAPD_AP_IFACE:ccimx91 = "uap0"
 HOSTAPD_AP_IFACE:ccimx93 = "uap0"
 
 SRC_URI:append = " \
+    file://0001-AP-Guard-against-survey-list-not-being-initialized.patch \
+    file://0002-AP-Keep-channel-survey-over-regulatory-changes.patch \
     file://hostapd_wlan0.conf \
     file://hostapd@.service \
     ${@oe.utils.conditional('HAS_WIFI_VIRTWLANS', 'true', 'file://hostapd_${HOSTAPD_AP_IFACE}.conf', '', d)} \
