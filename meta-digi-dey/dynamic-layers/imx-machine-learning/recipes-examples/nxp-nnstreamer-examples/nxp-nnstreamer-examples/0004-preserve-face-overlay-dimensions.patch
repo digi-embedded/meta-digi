@@ -1,0 +1,23 @@
+From: Isaac Hermida <isaac.hermida@digi.com>
+Subject: [PATCH] faces: preserve capture dimensions before drawing
+
+Keep the video at capture size while drawing face boxes and labels. Resizing
+before Cairo would displace overlays calculated in the original coordinates.
+The browser preview can resize the fully annotated frame afterwards.
+
+Upstream-Status: Inappropriate [DEY specific]
+Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
+
+--- a/tasks/face-processing/common/facedetectpipe.py
++++ b/tasks/face-processing/common/facedetectpipe.py
+@@ -370,7 +370,9 @@
+         cmdline += 'tvideo. ! queue max-size-buffers=1 leaky=2 ! '
+ 
+         # cairo overlay format restricted to BGRx, BGRA, RGB16
+-        cmdline += gstvideoimx.accelerated_videoscale(video_format='RGB16')
++        # Cairo coordinates and recognition crops use the capture dimensions.
++        # Do not let the downstream browser preview resize before drawing.
++        cmdline += gstvideoimx.accelerated_videoscale(vw, vh, 'RGB16')
+ 
+         cmdline += '  cairooverlay name=cairooverlay ! '
+         fullscreen = os.getenv('WAYLANDSINK_FULLSCREEN', 'true')

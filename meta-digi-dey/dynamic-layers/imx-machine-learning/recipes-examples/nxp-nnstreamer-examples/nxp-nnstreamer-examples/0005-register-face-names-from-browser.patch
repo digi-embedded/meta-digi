@@ -1,0 +1,67 @@
+From: Isaac Hermida <isaac.hermida@digi.com>
+Subject: [PATCH] faces: accept explicit browser enrollment requests
+
+Accept face-name registration from the browser instead of reading stdin.
+Publish a recent face embedding for the enrollment helper and retain the
+original keyboard interface when running outside the browser.
+
+Upstream-Status: Inappropriate [DEY specific]
+Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
+
+--- a/tasks/face-processing/face-recognition/example_face_recognition_tflite.py
++++ b/tasks/face-processing/face-recognition/example_face_recognition_tflite.py
+@@ -12,6 +12,7 @@
+ import re
+ import os
+ import sys
++import time
+ 
+ gi.require_version('Gst', '1.0')
+ from gi.repository import Gst  # noqa
+@@ -62,6 +63,10 @@
+ 
+         # UI
+         self.ui = UI(self.ui_create_db_entry_cb, self.ui_quit)
++        self.browser_enrollment = None
++        if os.getenv('NPU_DEMO_BROWSER') == '1':
++            from face_enrollment import FaceEnrollment
++            self.browser_enrollment = FaceEnrollment(os.environ['NPU_DEMO_CONTROL'])
+ 
+     def handle_secondary_output(self, buffer, boxes, index):
+         """Override parent implementation to cater for face recognition output.
+@@ -193,6 +198,9 @@
+         """Override FaceDetectPipe implementation to interface UI.
+         """
+         restart = True
++        if self.browser_enrollment is not None:
++            self.browser_enrollment.poll(self)
++            return True
+         c = sys.stdin.read(1)
+         if len(c) > 0:
+             restart = self.ui.inject_key(c)
+@@ -227,6 +235,7 @@
+         self.quit_cb = quit_cb
+         self.detections = None
+         self.embd0 = None
++        self.browser_snapshot = (None, None, 0)
+ 
+     def get_state(self):
+         """Report UI state.
+@@ -272,6 +281,8 @@
+     def get_display_string(self):
+         """Report UI string to be inserted by display overlay.
+         """
++        if os.getenv('NPU_DEMO_BROWSER') == '1':
++            return 'Use the Name field above to register a single visible face'
+         if self.state == UIState.WARMUP:
+             return 'Warm up in progress - please wait'
+         elif self.state == UIState.IDLE:
+@@ -292,6 +303,8 @@
+         """
+         self.detections = detections
+         self.embed0 = embed0
++        self.browser_snapshot = (detections, None if embed0 is None else embed0.copy(),
++                                 time.monotonic())
+ 
+         # On first result, leave warmup state
+         if self.state == UIState.WARMUP:

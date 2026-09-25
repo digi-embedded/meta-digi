@@ -2,9 +2,9 @@ From: Isaac Hermida <isaac.hermida@digi.com>
 Date: Thu, 24 Sep 2026 12:00:00 +0200
 Subject: [PATCH] allow fullscreen Wayland output
 
-Allow users to display the demos in fullscreen mode by setting the
-WAYLANDSINK_FULLSCREEN environment variable. Preserve the upstream windowed
-behavior when the variable is not set.
+Display standalone Wayland demos fullscreen by default, including when run
+from a Qt image. Allow windowed output with WAYLANDSINK_FULLSCREEN=false.
+Browser output uses its own sink and is unaffected by this setting.
 
 Upstream-Status: Inappropriate [DEY specific]
 
@@ -24,7 +24,7 @@ index 7e894c0..46133d6 100644
      t. ! queue name=thread-img max-size-buffers=2 leaky=2 ! \
        textoverlay name=overlay font-desc=\"Sans, 24\" ! \
 -      waylandsink name=sink
-+      waylandsink name=sink fullscreen=${WAYLANDSINK_FULLSCREEN:-false}
++      waylandsink name=sink fullscreen=${WAYLANDSINK_FULLSCREEN:-true}
  }
 diff --git a/tasks/face-processing/common/facedetectpipe.py b/tasks/face-processing/common/facedetectpipe.py
 index 12e982d..e13831f 100755
@@ -33,7 +33,7 @@ index 12e982d..e13831f 100755
 @@ -375,5 +375,6 @@ class FaceDetectPipe:
          cmdline += '  cairooverlay name=cairooverlay ! '
 -        cmdline += '  waylandsink sync=false '.format(vw, vh)
-+        fullscreen = os.getenv('WAYLANDSINK_FULLSCREEN', 'false')
++        fullscreen = os.getenv('WAYLANDSINK_FULLSCREEN', 'true')
 +        cmdline += f'  waylandsink sync=false fullscreen={fullscreen} '
          cmdline += 'tvideo. ! queue max-size-buffers=1 leaky=2 ! '
          cmdline += ('  appsink '
@@ -47,5 +47,5 @@ index e222c27..734635e 100644
        videoconvert ! \
        ${VIDEO_MIXER} \
 -      waylandsink
-+      waylandsink fullscreen=${WAYLANDSINK_FULLSCREEN:-false}
++      waylandsink fullscreen=${WAYLANDSINK_FULLSCREEN:-true}
  }

@@ -27,9 +27,16 @@ BOARD_IMAGE_FILE ?= "${MACHINE}_board.png"
 BOARD_IMAGE_FILE:ccimx6qpsbc ?= "ccimx6sbc_board.png"
 BOARD_IMAGE_FILE:ccimx91-dvk ?= "ccimx93-dvk_board.png"
 
+NPU_BROWSER_ENABLED = "0"
+NPU_BROWSER_ENABLED:ccimx95 = "1"
+
 do_install() {
     install -d ${D}${servicedir}/www
     \cp --remove-destination -r * ${D}${servicedir}/www/
+
+    if [ "${NPU_BROWSER_ENABLED}" != "1" ]; then
+        rm -f ${D}${servicedir}/www/npu_browser.py
+    fi
 
     # Remove unused images
     find ${D}${servicedir}/www/static/images/ -type f -name '*_board.png' -not -name '${BOARD_IMAGE_FILE}' -delete
@@ -76,6 +83,8 @@ FILES:${PN}-server += "\
     ${sysconfdir}/connectcore-demo-server \
     ${sysconfdir}/init.d/connectcore-demo-server \
 "
+
+FILES:${PN}-server:append:ccimx95 = " ${servicedir}/www/npu_browser.py"
 
 RDEPENDS:${PN} = "${PN}-server"
 RDEPENDS:${PN}-multimedia = "${PN} video-examples webglsamples"

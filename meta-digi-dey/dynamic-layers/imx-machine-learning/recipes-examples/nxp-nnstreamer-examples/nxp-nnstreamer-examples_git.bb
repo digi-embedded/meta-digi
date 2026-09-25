@@ -3,8 +3,11 @@
 SUMMARY = "NXP NNStreamer machine-learning examples"
 DESCRIPTION = "NXP's classification, object-detection, face-detection, and face-recognition NNStreamer pipelines for ConnectCore 95"
 SECTION = "Machine Learning"
-LICENSE = "BSD-3-Clause"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=f8898960dba66bcffe95f21fb60cfcdb"
+LICENSE = "BSD-3-Clause & GPL-2.0-only"
+LIC_FILES_CHKSUM = " \
+    file://LICENSE;md5=f8898960dba66bcffe95f21fb60cfcdb \
+    file://${COMMON_LICENSE_DIR}/GPL-2.0-only;md5=801f80980d171dd6425610833a22dbe6 \
+"
 
 NXP_NNSTREAMER_EXAMPLES_SRC ?= "git://github.com/nxp-imx/nxp-nnstreamer-examples.git;protocol=https"
 NXP_DEMO_ASSETS_URL = "https://github.com/nxp-imx-support/nxp-demo-experience-assets/raw/lf-6.18.20_2.0.0/models"
@@ -31,6 +34,12 @@ SRC_URI = " \
     file://facenet512_uint8_imx95.tflite \
     file://0001-support-OS08A20-camera-with-libcamera.patch \
     file://0002-allow-fullscreen-Wayland-output.patch \
+    file://0003-support-browser-output.patch \
+    file://0004-preserve-face-overlay-dimensions.patch \
+    file://0005-register-face-names-from-browser.patch \
+    file://face_enrollment.py \
+    file://demo_stream.py \
+    file://launch_nxp_npu_demo.sh \
 "
 
 SRC_URI[classification_cpu_model.sha256sum] = "6630eb4698e14d4fc872b0f12800dca0fad4ce1c0064cba01556a19b53394d47"
@@ -50,16 +59,19 @@ RDEPENDS:${PN} = " \
     bash \
     coreutils \
     gstreamer1.0-plugins-good-cairo \
+    gstreamer1.0-plugins-good-jpeg \
     libcamera \
     libcamera-gst \
     nnstreamer \
     nnstreamer-tensorflow-lite \
     python3-core \
+    python3-json \
     python3-numpy \
     python3-pycairo \
     python3-pygobject \
     tensorflow-lite \
     tensorflow-lite-neutron-delegate \
+    v4l-utils \
 "
 
 do_configure[noexec] = "1"
@@ -82,6 +94,10 @@ do_install() {
     cp -R --no-preserve=ownership \
         ${S}/common/python/imxpy \
         ${D}${EXAMPLES_DIR}/common/python/
+    install -m 0755 ${UNPACKDIR}/demo_stream.py \
+        ${D}${EXAMPLES_DIR}/common/python/
+    install -m 0644 ${UNPACKDIR}/face_enrollment.py \
+        ${D}${EXAMPLES_DIR}/common/python/
 
     install -m 0755 \
         ${S}/tasks/classification/classification_utils.sh \
@@ -102,6 +118,18 @@ do_install() {
     install -m 0755 \
         ${S}/tasks/face-processing/face-recognition/example_face_recognition_tflite.py \
         ${D}${EXAMPLES_DIR}/tasks/face-processing/face-recognition/
+
+    # Install launchers used by the ConnectCore demo web interface.
+    install -d ${D}${sysconfdir}/demos/scripts
+    install -m 0755 \
+        ${UNPACKDIR}/launch_nxp_npu_demo.sh \
+        ${D}${sysconfdir}/demos/scripts/
+    sed -i -e "s|@WAYLAND_DISPLAY@|${WAYLAND_DISPLAY}|g" \
+        ${D}${sysconfdir}/demos/scripts/launch_nxp_npu_demo.sh
+    for demo in image_classification object_detection face_detection face_recognition; do
+        ln -sf launch_nxp_npu_demo.sh \
+            ${D}${sysconfdir}/demos/scripts/launch_nxp_npu_demo_${demo}.sh
+    done
 
     install -d \
         ${D}${EXAMPLES_DIR}/downloads/models/classification \
@@ -143,7 +171,10 @@ do_install() {
         ${D}${EXAMPLES_DIR}/downloads/models/face-processing/
 }
 
-FILES:${PN} += "${EXAMPLES_DIR}"
+FILES:${PN} += " \
+    ${EXAMPLES_DIR} \
+    ${sysconfdir}/demos/scripts/* \
+"
 
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 COMPATIBLE_MACHINE = "(ccimx95)"

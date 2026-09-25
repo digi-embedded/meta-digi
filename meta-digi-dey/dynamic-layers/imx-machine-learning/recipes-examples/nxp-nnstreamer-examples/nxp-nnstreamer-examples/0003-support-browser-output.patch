@@ -1,0 +1,62 @@
+From: Isaac Hermida <isaac.hermida@digi.com>
+Subject: [PATCH] examples: allow annotated output in the browser
+
+Keep direct Wayland execution unchanged. The web launcher can select a
+JPEG appsink for the existing Multimedia viewer instead of a native window.
+
+Upstream-Status: Inappropriate [DEY specific]
+Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
+
+--- a/tasks/object-detection/detection_utils.sh
++++ b/tasks/object-detection/detection_utils.sh
+@@ -18,7 +18,7 @@
+ 
+   set -x
+ 
+-  gst-launch-1.0 \
++  "${GST_LAUNCH:-gst-launch-1.0}" \
+     ${CAMERA_SOURCE} \
+       video/x-raw,width=${CAMERA_WIDTH},height=${CAMERA_HEIGHT},framerate=${CAMERA_FPS}/1,format=YUY2 ! \
+       tee name=t \
+--- a/tasks/classification/classification_utils.sh
++++ b/tasks/classification/classification_utils.sh
+@@ -10,7 +10,7 @@
+ 
+   set -x
+ 
+-  gst-launch-1.0 \
++  "${GST_LAUNCH:-gst-launch-1.0}" \
+     ${CAMERA_SOURCE} \
+       video/x-raw,width=${CAMERA_WIDTH},height=${CAMERA_HEIGHT},framerate=${CAMERA_FPS}/1,format=YUY2 !   \
+       tee name=t \
+--- a/tasks/face-processing/common/facedetectpipe.py
++++ b/tasks/face-processing/common/facedetectpipe.py
+@@ -374,7 +374,11 @@
+ 
+         cmdline += '  cairooverlay name=cairooverlay ! '
+         fullscreen = os.getenv('WAYLANDSINK_FULLSCREEN', 'true')
+-        cmdline += f'  waylandsink sync=false fullscreen={fullscreen} '
++        if os.getenv('NPU_DEMO_BROWSER') == '1':
++            from demo_stream import SINK
++            cmdline += f' {SINK} '
++        else:
++            cmdline += f'  waylandsink sync=false fullscreen={fullscreen} '
+         cmdline += 'tvideo. ! queue max-size-buffers=1 leaky=2 ! '
+         cmdline += ('  appsink '
+                     'name=appsink_video sync=false max-buffers=1 drop=true '
+@@ -631,10 +635,14 @@
+         logging.info('Press <ESC> to quit.')
+ 
+         stdin.set_attr_non_blocking()
+-        self.start()
+-
+         # create and run GLib main loop
+         self.mainloop = GLib.MainLoop()
++        if os.getenv('NPU_DEMO_BROWSER') == '1':
++            from demo_stream import BrowserOutput
++            self.browser_output = BrowserOutput(self.pipeline)
++            GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM,
++                                 self.mainloop.quit)
++        self.start()
+         GLib.timeout_add(100, self.timeout_function)
+         self.mainloop.run()
