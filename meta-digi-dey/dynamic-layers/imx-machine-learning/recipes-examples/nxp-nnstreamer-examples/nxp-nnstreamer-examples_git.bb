@@ -37,6 +37,7 @@ SRC_URI = " \
     file://0003-support-browser-output.patch \
     file://0004-preserve-face-overlay-dimensions.patch \
     file://0005-register-face-names-from-browser.patch \
+    file://0006-detect-soc-without-hostname.patch \
     file://face_enrollment.py \
     file://demo_stream.py \
     file://launch_nxp_npu_demo.sh \

@@ -1,0 +1,46 @@
+From: Isaac Hermida <isaac.hermida@digi.com>
+Subject: [PATCH] Detect the SoC independently of the hostname
+
+Container hostnames identify the application rather than the board. Read
+the device tree compatible strings to identify the actual hardware.
+
+Upstream-Status: Inappropriate [DEY specific]
+Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
+
+--- a/common/common_utils.sh
++++ b/common/common_utils.sh
+@@ -15,6 +15,7 @@
+ function setup_env {
+   # detect i.MX in use
+-  local UNAME=$(uname -a)
++  local UNAME
++  UNAME=$(tr '\000' '\n' < /sys/firmware/devicetree/base/compatible)
+   if [[ "${UNAME}" =~ "imx8mp" ]]; then
+     IMX="IMX8MP"
+     # Store on disk .nb files that contains the result of the OpenVX graph compilation
+--- a/common/python/imxpy/imx_dev.py
++++ b/common/python/imxpy/imx_dev.py
+@@ -6,6 +6,5 @@
+ import logging
+ import re
+-import subprocess
+ from enum import IntEnum, auto
+
+
+@@ -91,14 +90,8 @@
+         """Provide helpers to query running i.MX devices properties.
+         """
+-        res = subprocess.run(['uname', '-a'],
+-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+-        out = res.stdout.decode()
++        with open('/sys/firmware/devicetree/base/compatible', 'rb') as dt:
++            machine = dt.read().replace(b'\0', b'\n').decode()
+
+-        r = re.compile("^\s*(\S+)\s+(\S+)")  # noqa
+-        m = r.search(out)
+-        if m is None:
+-            raise ValueError(f"could not detect machine name in [{out}]")
+-        machine = m[2]
+
+         self.soc = SocId.UNKNOWN
+         for tuple in mach_regex_to_soc:

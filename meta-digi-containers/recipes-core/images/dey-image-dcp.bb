@@ -181,7 +181,10 @@ IMAGE_INSTALL:append:container-webkit-demo:ccmp25 = " \
 ########################
 CONTAINER_INIT_SCRIPT:container-chromium-demo = "/start-chromium-demo.sh"
 CONTAINER_MAIN_PACKAGE:container-chromium-demo = "chromium-ozone-wayland"
+# Privileged mode exposes devices, but not the host debugfs mount used by
+# neutron_perf.sh.
 CONTAINER_CREATE_ARGS_PODMAN:append:container-chromium-demo:ccimx95 = " \
+    --volume /sys/kernel/debug:/sys/kernel/debug:ro \
     --volume /etc/resolv.conf:/etc/resolv.conf:ro \
     --volume /etc/asound.conf:/etc/asound.conf:ro \
     --volume /run/pulse:/run/pulse \
@@ -220,6 +223,8 @@ IMAGE_INSTALL:append:container-chromium-demo = " \
     weston \
     weston-init \
 "
+
+IMAGE_INSTALL:append:container-chromium-demo:ccimx95 = " packagegroup-imx-ml"
 
 ########################
 # Container type customizations flutter

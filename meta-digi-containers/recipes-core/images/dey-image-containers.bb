@@ -99,5 +99,6 @@ IMAGE_INSTALL = " \
 	${HOTPLUG_SUPPORT} \
 "
 
-# GPU firmware for ccimx95, it needs to be located in the image
-IMAGE_INSTALL:append:ccimx95-dvk = " mali-imx"
+# GPU and NPU firmware must be available to the host kernel, not only inside
+# the application containers.
+IMAGE_INSTALL:append:ccimx95-dvk = " mali-imx neutron"

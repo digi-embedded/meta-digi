@@ -6,6 +6,8 @@ lxc.uts.name = @DCP_NAME@
 
 lxc.mount.auto = cgroup:mixed proc:mixed
 lxc.mount.entry = /sys sys none bind,create=dir
+# The /sys bind does not include the debugfs submount used by neutron_perf.sh.
+lxc.mount.entry = /sys/kernel/debug sys/kernel/debug none bind,ro,optional,create=dir
 lxc.mount.entry = tmpfs run tmpfs rw,nosuid,nodev,mode=0755,create=dir
 
 # use host network
@@ -41,6 +43,94 @@ lxc.mount.entry = /dev/mali0 dev/mali0 none bind,create=file
 lxc.mount.entry = /dev/dma_heap dev/dma_heap none bind,create=dir
 lxc.mount.entry = /dev/fb0 dev/fb0 none bind,create=file
 lxc.mount.entry = /dev/input dev/input none bind,create=dir
+
+# NPU and USB camera (video4 without the MIPI overlay).
+lxc.mount.entry = /dev/neutron0 dev/neutron0 none bind,optional,create=file
+lxc.mount.entry = /dev/video4 dev/video4 none bind,optional,create=file
+
+# MIPI OS08A20: media graph, sensor/CSI/ISI subdevices and Neo ISP queues.
+# Video numbering depends on the enabled camera overlay.
+lxc.mount.entry = /dev/media0 dev/media0 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev0 dev/v4l-subdev0 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev1 dev/v4l-subdev1 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev2 dev/v4l-subdev2 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev3 dev/v4l-subdev3 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev4 dev/v4l-subdev4 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev5 dev/v4l-subdev5 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev6 dev/v4l-subdev6 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev7 dev/v4l-subdev7 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev8 dev/v4l-subdev8 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev9 dev/v4l-subdev9 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev10 dev/v4l-subdev10 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev11 dev/v4l-subdev11 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev12 dev/v4l-subdev12 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev13 dev/v4l-subdev13 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev14 dev/v4l-subdev14 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev15 dev/v4l-subdev15 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev16 dev/v4l-subdev16 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev17 dev/v4l-subdev17 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev18 dev/v4l-subdev18 none bind,optional,create=file
+lxc.mount.entry = /dev/v4l-subdev19 dev/v4l-subdev19 none bind,optional,create=file
+lxc.mount.entry = /dev/video2 dev/video2 none bind,optional,create=file
+lxc.mount.entry = /dev/video3 dev/video3 none bind,optional,create=file
+lxc.mount.entry = /dev/video5 dev/video5 none bind,optional,create=file
+lxc.mount.entry = /dev/video6 dev/video6 none bind,optional,create=file
+lxc.mount.entry = /dev/video7 dev/video7 none bind,optional,create=file
+lxc.mount.entry = /dev/video8 dev/video8 none bind,optional,create=file
+lxc.mount.entry = /dev/video9 dev/video9 none bind,optional,create=file
+lxc.mount.entry = /dev/video10 dev/video10 none bind,optional,create=file
+lxc.mount.entry = /dev/video13 dev/video13 none bind,optional,create=file
+lxc.mount.entry = /dev/video14 dev/video14 none bind,optional,create=file
+lxc.mount.entry = /dev/video15 dev/video15 none bind,optional,create=file
+lxc.mount.entry = /dev/video16 dev/video16 none bind,optional,create=file
+lxc.mount.entry = /dev/video17 dev/video17 none bind,optional,create=file
+lxc.mount.entry = /dev/video18 dev/video18 none bind,optional,create=file
+lxc.mount.entry = /dev/video19 dev/video19 none bind,optional,create=file
+lxc.mount.entry = /dev/video20 dev/video20 none bind,optional,create=file
+lxc.mount.entry = /dev/video21 dev/video21 none bind,optional,create=file
+lxc.mount.entry = /dev/video22 dev/video22 none bind,optional,create=file
+lxc.mount.entry = /dev/video23 dev/video23 none bind,optional,create=file
+lxc.mount.entry = /dev/video24 dev/video24 none bind,optional,create=file
+lxc.mount.entry = /dev/video25 dev/video25 none bind,optional,create=file
+lxc.mount.entry = /dev/video26 dev/video26 none bind,optional,create=file
+lxc.mount.entry = /dev/video27 dev/video27 none bind,optional,create=file
+lxc.mount.entry = /dev/video28 dev/video28 none bind,optional,create=file
+lxc.mount.entry = /dev/video29 dev/video29 none bind,optional,create=file
+lxc.mount.entry = /dev/video30 dev/video30 none bind,optional,create=file
+lxc.mount.entry = /dev/video31 dev/video31 none bind,optional,create=file
+lxc.mount.entry = /dev/video32 dev/video32 none bind,optional,create=file
+lxc.mount.entry = /dev/video33 dev/video33 none bind,optional,create=file
+lxc.mount.entry = /dev/video34 dev/video34 none bind,optional,create=file
+lxc.mount.entry = /dev/video35 dev/video35 none bind,optional,create=file
+lxc.mount.entry = /dev/video36 dev/video36 none bind,optional,create=file
+lxc.mount.entry = /dev/video37 dev/video37 none bind,optional,create=file
+lxc.mount.entry = /dev/video38 dev/video38 none bind,optional,create=file
+lxc.mount.entry = /dev/video39 dev/video39 none bind,optional,create=file
+lxc.mount.entry = /dev/video40 dev/video40 none bind,optional,create=file
+lxc.mount.entry = /dev/video41 dev/video41 none bind,optional,create=file
+lxc.mount.entry = /dev/video42 dev/video42 none bind,optional,create=file
+lxc.mount.entry = /dev/video43 dev/video43 none bind,optional,create=file
+lxc.mount.entry = /dev/video44 dev/video44 none bind,optional,create=file
+lxc.mount.entry = /dev/video45 dev/video45 none bind,optional,create=file
+lxc.mount.entry = /dev/video46 dev/video46 none bind,optional,create=file
+lxc.mount.entry = /dev/video47 dev/video47 none bind,optional,create=file
+lxc.mount.entry = /dev/video48 dev/video48 none bind,optional,create=file
+lxc.mount.entry = /dev/video49 dev/video49 none bind,optional,create=file
+lxc.mount.entry = /dev/video50 dev/video50 none bind,optional,create=file
+lxc.mount.entry = /dev/video51 dev/video51 none bind,optional,create=file
+lxc.mount.entry = /dev/video52 dev/video52 none bind,optional,create=file
+lxc.mount.entry = /dev/video53 dev/video53 none bind,optional,create=file
+lxc.mount.entry = /dev/video54 dev/video54 none bind,optional,create=file
+lxc.mount.entry = /dev/video55 dev/video55 none bind,optional,create=file
+lxc.mount.entry = /dev/video56 dev/video56 none bind,optional,create=file
+lxc.mount.entry = /dev/video57 dev/video57 none bind,optional,create=file
+lxc.mount.entry = /dev/video58 dev/video58 none bind,optional,create=file
+lxc.mount.entry = /dev/video59 dev/video59 none bind,optional,create=file
+lxc.mount.entry = /dev/video60 dev/video60 none bind,optional,create=file
+
+# USB camera nodes when the MIPI overlay remains enabled.
+lxc.mount.entry = /dev/video61 dev/video61 none bind,optional,create=file
+lxc.mount.entry = /dev/video62 dev/video62 none bind,optional,create=file
 
 # tty
 lxc.mount.entry = /dev/tty dev/tty none bind,create=file
