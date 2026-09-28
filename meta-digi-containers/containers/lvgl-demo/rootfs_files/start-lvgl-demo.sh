@@ -38,4 +38,4 @@ while :; do
 done
 sleep 0.1
 
-exec /usr/bin/lvgl-demo
+exec /usr/bin/lvgl-demo -f

@@ -2,6 +2,7 @@
 # Placeholders are replaced by the image recipe.
 lxc.arch = @LXC_ARCH@
 lxc.rootfs.path = dir:@LXC_FOLDER@/@DCP_NAME@/rootfs
+lxc.rootfs.options = noatime
 lxc.uts.name = @DCP_NAME@
 
 lxc.mount.auto = cgroup:mixed proc:mixed
@@ -15,7 +16,6 @@ lxc.net.0.type = none
 
 lxc.init.cmd = @CONTAINER_INIT_MANAGER@ @CONTAINER_INIT_SCRIPT@
 lxc.console.logfile = @LXC_FOLDER@/@DCP_NAME@/console.log
-lxc.environment = 'PS1=chromium-ccimx95:\w$ '
 lxc.mount.entry = tmpfs dev/shm tmpfs rw,nosuid,nodev,mode=1777,create=dir
 lxc.mount.entry = /etc/resolv.conf etc/resolv.conf none bind,ro,create=file
 

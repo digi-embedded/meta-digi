@@ -42,6 +42,8 @@ do_image_lxc_bundle() {
         -e "s|@WAYLAND_DISPLAY@|${WAYLAND_DISPLAY}|g" \
         "${config_in}" > "${lxc_dir}/config"
 
+    printf '%s\n' "lxc.environment = 'PS1=${CONTAINER_SHELL_PROMPT}'" >> "${lxc_dir}/config"
+
     tar -C "${lxc_dir}" -czf "${lxc_tar}" config rootfs
 
     if [ ! -s "${lxc_tar}" ]; then
@@ -51,4 +53,5 @@ do_image_lxc_bundle() {
     bbnote "LXC bundle ready: ${lxc_tar}"
 }
 
+do_image_lxc_bundle[file-checksums] += "${LXC_CONFIG_FILE}:True"
 addtask image_lxc_bundle after do_image_complete before do_build

@@ -62,8 +62,11 @@ CONTAINER_FRIENDLY_NAME ?= "${DCP_NAME}"
 CONTAINER_ARTIFACT_VERSION ?= "${DISTRO_VERSION}"
 CONTAINER_MAIN_PACKAGE ?= ""
 CONTAINER_CREATE_ARGS ?= ""
+# Encode the trailing space for shells so create_args remains one token.
+CONTAINER_SHELL_PROMPT ?= "${@d.getVar('DCP_NAME').removesuffix('-demo')}-${@d.getVar('MACHINE').split('-')[0]}:\w$\040"
 CONTAINER_CREATE_ARGS_PODMAN ?= " \
     --privileged \
+    --env PS1=${CONTAINER_SHELL_PROMPT} \
     --network host \
     --tmpfs /dev/shm:rw,nosuid,nodev,mode=1777 \
     --volume /run/udev:/run/udev:ro \
@@ -130,7 +133,7 @@ DISTRO_FEATURES:remove:container-lvgl-demo = " wayland"
 ########################
 CONTAINER_INIT_SCRIPT:container-webkit-demo = "/start-webkit-demo.sh"
 CONTAINER_FRIENDLY_NAME:container-webkit-demo = "WebKit Demo"
-CONTAINER_CREATE_ARGS_PODMAN:append:container-webkit-demo:ccmp25 = " \
+CONTAINER_CREATE_ARGS_PODMAN:append:container-webkit-demo = " \
     --volume /etc/asound.conf:/etc/asound.conf:ro \
     --volume /run/pulse:/run/pulse \
     --volume /run/dbus/system_bus_socket:/run/dbus/system_bus_socket \

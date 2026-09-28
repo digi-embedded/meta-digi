@@ -2,6 +2,7 @@
 # Placeholders are replaced by the image recipe.
 lxc.arch = @LXC_ARCH@
 lxc.rootfs.path = dir:@LXC_FOLDER@/@DCP_NAME@/rootfs
+lxc.rootfs.options = noatime
 lxc.uts.name = @DCP_NAME@
 
 lxc.mount.auto = cgroup:mixed proc:mixed
@@ -9,7 +10,6 @@ lxc.mount.entry = /sys sys none bind,create=dir
 lxc.mount.entry = tmpfs run tmpfs rw,nosuid,nodev,mode=0755,create=dir
 
 # custom prompt
-lxc.environment = 'PS1=flutter-ccmp25:\w$ '
 
 # no network
 lxc.net.0.type = empty

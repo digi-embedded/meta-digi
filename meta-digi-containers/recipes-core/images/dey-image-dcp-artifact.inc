@@ -222,7 +222,9 @@ open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(payload, indent=2) + "
 
     bbnote "Removing intermediate container artifacts from this build..."
     rm -f "${lxc_bundle}" "${podman_archive}"
-    rm -f "${image_prefix}.tar.xz" "${image_prefix}.rootfs-oci.tar" "${image_prefix}.rootfs-oci-dir.tar"
+    # Keep the rootfs tarball: do_image_lxc_bundle must be able to rerun when
+    # its configuration changes without rebuilding the unchanged rootfs.
+    rm -f "${image_prefix}.rootfs-oci.tar" "${image_prefix}.rootfs-oci-dir.tar"
     rm -rf "${image_prefix}.rootfs-oci"
 }
 
