@@ -53,6 +53,7 @@ RDEPENDS:${PN} = " \
     libcamera \
     libcamera-gst \
     nnstreamer \
+    nnstreamer-tensorflow-lite \
     python3-core \
     python3-numpy \
     python3-pycairo \
