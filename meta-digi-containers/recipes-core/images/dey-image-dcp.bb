@@ -10,6 +10,9 @@ require dey-image-dcp-podman.inc
 
 inherit core-image image-container image-oci
 
+# Use the DCP creation time for the OCI image timestamp
+SOURCE_DATE_EPOCH = "${@int(time.time())}"
+
 ########################
 # Image base settings
 ########################
