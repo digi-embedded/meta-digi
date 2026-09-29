@@ -21,13 +21,17 @@ SRC_URI:append = " \
     file://resolv \
     ${@oe.utils.conditional('HAS_WIFI_VIRTWLANS', 'true', '${WIFI_VIRTWLANS_FILES}', '', d)} \
 "
+SRC_URI:append:ccimx95 = " file://brcmfmac-ready.service"
 
 SYSTEMD_SERVICE:${PN} = "ifupdown.service"
+FILES:${PN}:append:ccimx95 = " ${systemd_system_unitdir}/brcmfmac-ready.service"
 
 WPA_DRIVER ?= "nl80211"
 USE_IW612_INIT_SERVICE = "false"
 USE_IW612_INIT_SERVICE:ccimx91 = "true"
 USE_IW612_INIT_SERVICE:ccimx93 = "true"
+USE_BRCMFMAC_READY_SERVICE = "false"
+USE_BRCMFMAC_READY_SERVICE:ccimx95 = "true"
 
 do_install:append() {
 	# Install 'ifupdown' scripts
@@ -44,6 +48,17 @@ do_install:append() {
 		sed -i \
 		    -e 's/^After=systemd-udevd.service$/After=systemd-udevd.service iw612-init.service/' \
 		    -e '/^Wants=systemd-udevd.service$/a Requires=iw612-init.service' \
+		    ${D}${systemd_system_unitdir}/ifupdown.service
+	fi
+
+	if ${USE_BRCMFMAC_READY_SERVICE}; then
+		# Wait for brcmfmac to register wlan0 before creating virtual interfaces.
+		# The helper service skips the wait on variants without Wi-Fi hardware.
+		install -m 0644 ${UNPACKDIR}/brcmfmac-ready.service \
+			${D}${systemd_system_unitdir}/brcmfmac-ready.service
+		sed -i \
+		    -e 's/^After=systemd-udevd.service$/After=systemd-udevd.service brcmfmac-ready.service/' \
+		    -e '/^Wants=systemd-udevd.service$/a Requires=brcmfmac-ready.service' \
 		    ${D}${systemd_system_unitdir}/ifupdown.service
 	fi
 

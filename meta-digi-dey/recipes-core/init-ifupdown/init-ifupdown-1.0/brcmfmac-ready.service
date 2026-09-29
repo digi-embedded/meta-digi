@@ -1,0 +1,10 @@
+[Unit]
+Description=Wait for the brcmfmac primary wireless interface
+Before=ifupdown.service
+ConditionPathExists=/proc/device-tree/wireless
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'while [ ! -d /sys/class/net/wlan0 ]; do sleep 0.1; done'
+TimeoutStartSec=30
+RemainAfterExit=yes
