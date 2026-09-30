@@ -33,6 +33,7 @@ SRC_URI = " \
     file://0005-qcacld-3.0-support-linux-6.18.patch \
     file://0007-qcacld-3.0-cfg-use-request_firmware_direct-for-WLAN-.patch \
     file://0008-qcacld-3.0-add-module-parameter-to-enable-the-p2p-in.patch \
+    file://0010-qcacld-3.0-guard-roaming_info-in-reassociation-compl.patch \
     file://0001-qca-wifi-host-cmn-fix-build-issue-enabling-debug-for.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
     file://0002-qca-wifi-host-cmn-replace-sched_setscheduler-with-sc.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
     file://0003-qca-wifi-host-cmn-support-linux-6.18.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \

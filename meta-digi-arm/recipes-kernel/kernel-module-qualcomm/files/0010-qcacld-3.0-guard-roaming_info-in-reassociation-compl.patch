@@ -1,0 +1,37 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Tue, 29 Sep 2026 22:03:54 +0200
+Subject: [PATCH] qcacld-3.0: guard roaming_info in reassociation completion
+
+Host-managed reassociation can complete without roaming_info, which
+is populated by the firmware roam sync path. However,
+csr_qso_disconnect_complete_ind() dereferences it unconditionally
+when checking roam_reason, potentially causing a NULL pointer
+dereference during 802.11r roaming.
+
+Check roaming_info before accessing roam_reason and skip the
+disconnect-roam-complete notification when it is absent.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Change-Id: I981fd215b8090120766f6036973c44e042f377ec
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ core/sme/src/csr/csr_api_roam.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/core/sme/src/csr/csr_api_roam.c b/core/sme/src/csr/csr_api_roam.c
+index d8aab94325..6f5e6327ea 100644
+--- a/core/sme/src/csr/csr_api_roam.c
++++ b/core/sme/src/csr/csr_api_roam.c
+@@ -5511,7 +5511,8 @@ static void
+ csr_qso_disconnect_complete_ind(struct mac_context *mac_ctx,
+ 				struct wlan_cm_connect_resp *connect_rsp)
+ {
+-	if (IS_ROAM_REASON_DISCONNECTION(
++	if (connect_rsp->roaming_info &&
++	    IS_ROAM_REASON_DISCONNECTION(
+ 		connect_rsp->roaming_info->roam_reason))
+ 		sme_qos_csr_event_ind(mac_ctx, connect_rsp->vdev_id,
+ 				      SME_QOS_CSR_DISCONNECT_ROAM_COMPLETE,
+-- 
+2.50.1
