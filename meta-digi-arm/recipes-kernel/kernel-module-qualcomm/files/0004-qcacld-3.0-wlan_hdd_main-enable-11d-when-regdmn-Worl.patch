@@ -14,6 +14,12 @@ priority):
 - 'regdmn' parameter
 - 'enable_11d' parameter
 
+Apply module overrides in hdd_update_components_config(), after legacy
+MLME psoc open and cds_open() have initialized MLME and scan from the
+INI. Applying them earlier lets these initializers overwrite the 11d
+and DFS scan settings. For World, set enable_11d to 1 only when it has
+not been explicitly configured.
+
 https://onedigi.atlassian.net/browse/DEL-8360
 https://onedigi.atlassian.net/browse/DEL-8986
 
@@ -23,32 +29,49 @@ Signed-off-by: Gonzalo Ruiz <Gonzalo.Ruiz@digi.com>
 (based on qcacld-2.0 8127220dba3dc4e29f6929b6dbc1f7f204ff7862)
 Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
 ---
- core/hdd/src/wlan_hdd_main.c | 8 ++++++++
- 1 file changed, 8 insertions(+)
+ core/hdd/src/wlan_hdd_main.c | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
 
 diff --git a/core/hdd/src/wlan_hdd_main.c b/core/hdd/src/wlan_hdd_main.c
-index 8b27694df3..c46ebcf740 100644
 --- a/core/hdd/src/wlan_hdd_main.c
 +++ b/core/hdd/src/wlan_hdd_main.c
-@@ -345,6 +345,9 @@ static int enable_11d = -1;
+@@ -344,6 +344,9 @@
+ static int enable_11d = -1;
  static int enable_dfs_chan_scan = -1;
  static bool is_mode_change_psoc_idle_shutdown;
- 
++
 +#define MAX_REGDMN_LEN					10
 +extern char wlan_regdmn[MAX_REGDMN_LEN];
-+
+ 
  #define WLAN_NLINK_CESIUM 30
  
- static qdf_wake_lock_t wlan_wake_lock;
-@@ -14992,6 +14995,11 @@ static void hdd_override_ini_config(struct hdd_context *hdd_ctx)
+@@ -14992,6 +14995,10 @@
  		hdd_debug("Module enable_dfs_chan_scan set to %d",
  			   enable_dfs_chan_scan);
  	}
-+
-+      /* If 'World' regdomain selected, enable 802.11d by default */
-+      if (!strcmp(wlan_regdmn, "World"))
-+         enable_11d = 1;
++	/* If 'World' regdomain selected, enable 802.11d by default */
++	if (enable_11d == -1 && !strcmp(wlan_regdmn, "World"))
++		enable_11d = 1;
 +
  	if (0 == enable_11d || 1 == enable_11d) {
  		status = ucfg_mlme_set_11d_enabled(hdd_ctx->psoc, enable_11d);
  		if (!QDF_IS_STATUS_SUCCESS(status))
+@@ -15859,8 +15866,6 @@
+ 
+ 	cds_set_fatal_event(cfg_get(hdd_ctx->psoc,
+ 				    CFG_ENABLE_FATAL_EVENT_TRIGGER));
+-
+-	hdd_override_ini_config(hdd_ctx);
+ 
+ 	ret = hdd_context_init(hdd_ctx);
+ 
+@@ -22574,6 +22579,9 @@
+ int hdd_update_components_config(struct hdd_context *hdd_ctx)
+ {
+ 	int ret;
++
++	/* MLME and scan have loaded their INI configuration during psoc open. */
++	hdd_override_ini_config(hdd_ctx);
+ 
+ 	ret = hdd_update_pmo_config(hdd_ctx);
+ 	if (ret)
