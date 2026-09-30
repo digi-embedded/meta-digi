@@ -154,6 +154,7 @@ IMAGE_INSTALL:append:container-webkit-demo = " \
     dbus \
     fontconfig-utils \
     hicolor-icon-theme \
+    iproute2-ip \
     libdrm \
     liberation-fonts \
     libgpiod-tools \
@@ -209,6 +210,7 @@ IMAGE_INSTALL:append:container-chromium-demo = " \
     dbus \
     fontconfig-utils \
     hicolor-icon-theme \
+    iproute2-ip \
     libdrm \
     liberation-fonts \
     libgpiod-tools \
