@@ -137,6 +137,11 @@ DISTRO_FEATURES:remove:container-lvgl-demo = " wayland"
 CONTAINER_INIT_SCRIPT:container-webkit-demo = "/start-webkit-demo.sh"
 CONTAINER_FRIENDLY_NAME:container-webkit-demo = "WebKit Demo"
 CONTAINER_CREATE_ARGS_PODMAN:append:container-webkit-demo = " \
+    --volume /run/systemd/system:/run/systemd/system:ro \
+    --volume /etc/buildinfo:/etc/buildinfo:ro \
+    --volume /etc/version:/etc/version:ro \
+    --volume /mnt:/mnt:rslave \
+    --volume /run/media:/run/media:rslave \
     --volume /etc/asound.conf:/etc/asound.conf:ro \
     --volume /run/pulse:/run/pulse \
     --volume /run/dbus/system_bus_socket:/run/dbus/system_bus_socket \
@@ -188,6 +193,13 @@ IMAGE_INSTALL:append:container-webkit-demo:ccmp25 = " \
 ########################
 CONTAINER_INIT_SCRIPT:container-chromium-demo = "/start-chromium-demo.sh"
 CONTAINER_MAIN_PACKAGE:container-chromium-demo = "chromium-ozone-wayland"
+CONTAINER_CREATE_ARGS_PODMAN:append:container-chromium-demo = " \
+    --volume /run/systemd/system:/run/systemd/system:ro \
+    --volume /etc/buildinfo:/etc/buildinfo:ro \
+    --volume /etc/version:/etc/version:ro \
+    --volume /mnt:/mnt:rslave \
+    --volume /run/media:/run/media:rslave \
+"
 # Privileged mode exposes devices, but not the host debugfs mount used by
 # neutron_perf.sh.
 CONTAINER_CREATE_ARGS_PODMAN:append:container-chromium-demo:ccimx95 = " \

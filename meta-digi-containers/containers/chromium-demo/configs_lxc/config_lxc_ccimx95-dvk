@@ -25,8 +25,15 @@ lxc.mount.entry = /etc/asound.conf etc/asound.conf none bind,create=file
 lxc.mount.entry = /run/pulse run/pulse none bind,create=dir
 lxc.environment = PULSE_SERVER=unix:/run/pulse/native
 
-# bluetooth
+# host management system bus (bluetooth and system commands)
 lxc.mount.entry = /run/dbus/system_bus_socket run/dbus/system_bus_socket none bind,create=file
+lxc.mount.entry = /run/systemd/system run/systemd/system none bind,ro,create=dir
+lxc.mount.entry = /etc/buildinfo etc/buildinfo none bind,ro,create=file
+lxc.mount.entry = /etc/version etc/version none bind,ro,create=file
+
+# Share host storage and receive later host mounts.
+lxc.mount.entry = /mnt mnt none rbind,rslave,create=dir
+lxc.mount.entry = /run/media run/media none rbind,rslave,create=dir
 
 # python logging
 lxc.mount.entry = /dev/log dev/log none bind,create=file

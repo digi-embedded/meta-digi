@@ -99,6 +99,7 @@ RDEPENDS:${PN}-server = " \
     python3-legacy-cgi \
     python3-logging \
     python3-netserver \
+    systemd-extra-utils \
 "
 
 INITSCRIPT_PACKAGES = "${PN}-server"
