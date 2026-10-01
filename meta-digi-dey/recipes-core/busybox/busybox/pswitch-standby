@@ -1,4 +1,8 @@
 #!/bin/sh
 
 logger -t acpid  "Power key standby request."
-exec /bin/standby
+
+# BusyBox acpid ignores SIGCHLD because it does not wait for event handlers.
+# Run standby through su to reset the inherited signal disposition before
+# ifupdown launches and waits for its hook processes.
+exec su root -c 'exec /bin/standby'
