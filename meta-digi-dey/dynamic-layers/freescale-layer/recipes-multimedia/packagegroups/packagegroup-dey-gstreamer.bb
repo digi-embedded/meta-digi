@@ -39,6 +39,7 @@ MACHINE_GSTREAMER_1_0_EXTRA_INSTALL ?= " \
 "
 MACHINE_GSTREAMER_1_0_EXTRA_INSTALL:ccimx6ul ?= ""
 MACHINE_GSTREAMER_1_0_EXTRA_INSTALL:append:ccimx95 = " libcamera-gst neo-ipa-uguzzi"
+MACHINE_GSTREAMER_1_0_EXTRA_INSTALL:append:ccimx93 = " libcamera-gst"
 
 RDEPENDS:${PN} = " \
     ${MACHINE_GSTREAMER_1_0_PKGS} \
