@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Copyright (C) 2017-2024, Digi International Inc.
+# Copyright (C) 2017-2026, Digi International Inc.
 #
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -36,7 +36,15 @@ if [ "$MODE" = "start" ]; then
 
 	if [ ! -d "/sys/class/net/wlan1" ]; then
 		# This will create a second wireless network device
-		iw dev wlan0 interface add wlan1 type __ap
+		retries=10
+		while ! iw dev wlan0 interface add wlan1 type __ap 2>/dev/null; do
+			retries=$((retries - 1))
+			if [ "${retries}" -eq 0 ]; then
+				echo "Failed to create wlan1: wlan0 is not ready"
+				exit 1
+			fi
+			sleep .2
+		done
 	fi
 elif [ "$MODE" = "stop" ];  then
 	if [ -d "/sys/class/net/wlan1" ]; then
