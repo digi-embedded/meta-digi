@@ -8,6 +8,7 @@ lxc.uts.name = @DCP_NAME@
 lxc.mount.auto = cgroup:mixed proc:mixed
 lxc.mount.entry = /sys sys none bind,create=dir
 lxc.mount.entry = tmpfs run tmpfs rw,nosuid,nodev,mode=0755,create=dir
+lxc.mount.entry = tmpfs dev/shm tmpfs rw,nosuid,nodev,mode=1777,create=dir
 
 # use host network
 lxc.net.0.type = none

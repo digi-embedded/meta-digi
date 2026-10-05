@@ -71,6 +71,7 @@ CONTAINER_CREATE_ARGS_PODMAN ?= " \
     --privileged \
     --env PS1=${CONTAINER_SHELL_PROMPT} \
     --network host \
+    --tmpfs /run:rw,nosuid,nodev,mode=0755 \
     --tmpfs /dev/shm:rw,nosuid,nodev,mode=1777 \
     --volume /run/udev:/run/udev:ro \
     --tty \
