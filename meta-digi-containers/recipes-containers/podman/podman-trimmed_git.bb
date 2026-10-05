@@ -19,7 +19,10 @@ RDEPENDS:${PN}:remove = " \
     libdevmapper \
 "
 
-PACKAGECONFIG:remove = "rootless docker"
+PACKAGECONFIG:remove = "rootless"
+
+# Do not install Docker compatibility files that are removed below.
+PODMAN_FEATURES = ""
 
 RPROVIDES:${PN}:append = " podman"
 RREPLACES:${PN}:append = " podman"
