@@ -11,4 +11,4 @@ SRCREV:dey = "f3f7b02bdfbf4632dfacd69aea20eacc6c183040"
 
 OEI_DEBUG:dey = "1"
 
-EXTRA_OEMAKE:append:ccimx95 = " DDR_DYNAMIC_INIT=1"
+EXTRA_OEMAKE:append:ccimx95 = "${@oe.utils.conditional('OEI_DDR_CONFIG', '', ' DDR_DYNAMIC_INIT=1', '', d)}"
