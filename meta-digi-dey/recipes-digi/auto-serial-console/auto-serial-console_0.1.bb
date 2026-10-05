@@ -27,15 +27,15 @@ SYSTEMD_SERVICE:${PN} = "auto-getty.service"
 do_install () {
 	install -m 0755 -d ${D}${sysconfdir}/default
 	AUTOGETTY_ENABLE='${@oe.utils.conditional( "TRUSTFENCE_CONSOLE_DISABLE", "1", "1", "0", d )}'
-	install -m 0644 ${WORKDIR}/autogetty ${D}${sysconfdir}/default/autogetty
+	install -m 0644 ${UNPACKDIR}/autogetty ${D}${sysconfdir}/default/autogetty
 	sed -i -e "s/##ENABLED##/${AUTOGETTY_ENABLE}/g" ${D}${sysconfdir}/default/autogetty
 
 	install -m 0755 -d ${D}${sysconfdir}/init.d
-	install -m 0755 ${WORKDIR}/auto-serial-console ${D}${sysconfdir}/init.d/auto-serial-console
+	install -m 0755 ${UNPACKDIR}/auto-serial-console ${D}${sysconfdir}/init.d/auto-serial-console
 
 	install -d ${D}${systemd_unitdir}/system/
-	install -m 0644 ${WORKDIR}/auto-getty.service ${D}${systemd_unitdir}/system/auto-getty.service
+	install -m 0644 ${UNPACKDIR}/auto-getty.service ${D}${systemd_unitdir}/system/auto-getty.service
 
 	install -m 0755 -d ${D}${bindir}
-	install -m 0755 ${WORKDIR}/${AUTOGETTY_FILE} ${D}${bindir}/auto-getty
+	install -m 0755 ${UNPACKDIR}/${AUTOGETTY_FILE} ${D}${bindir}/auto-getty
 }
