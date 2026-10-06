@@ -28,8 +28,27 @@ SRC_URI:append:ccmp25 = " \
     ${@oe.utils.conditional('TRUSTFENCE_COPRO_ENABLED', '1' , 'file://0001-ARM-dts-ccmp25-add-signed-firmware-support-for-RPROC.patch', '', d)} \
 "
 
+OPTEE_KEY_PATH ??= "${S}/keys/default.pem"
+OPTEE_TA_SIGNING_DIR = "/sysroot-only/optee-ta-signing"
+
+do_install:append() {
+    install -d ${D}${OPTEE_TA_SIGNING_DIR}
+
+    # install signing script
+    install -m 0755 \
+        ${S}/scripts/sign_encrypt.py \
+        ${D}${OPTEE_TA_SIGNING_DIR}/sign_encrypt.py
+
+    # install signing key
+    install -m 0600 \
+        ${OPTEE_KEY_PATH} \
+        ${D}${OPTEE_TA_SIGNING_DIR}/default.pem
+}
+
 # Enable remoteproc OTP public key verification for signed firmware support
 EXTRA_OEMAKE:append:ccmp25 = " ${@oe.utils.conditional('TRUSTFENCE_COPRO_ENABLED', '1', 'CFG_REMOTEPROC_PUB_KEY_VERIFY=y', '', d)}"
 # Enable remoteproc custom public key verification for signed firmware support
 EXTRA_OEMAKE:append:ccmp15 = " ${@oe.utils.conditional('TRUSTFENCE_COPRO_ENABLED', '1' , 'CFG_STM32MP_REMOTEPROC=y RPROC_SIGN_KEY=%s' % (d.getVar('TRUSTFENCE_COPRO_SIGN_KEY') or ''), '', d)}"
 EXTRA_OEMAKE:remove:ccmp15 = " ${@oe.utils.conditional('TRUSTFENCE_COPRO_ENABLED', '1' , 'CFG_REMOTEPROC_PUB_KEY_VERIFY=y', '', d)}"
+# Add Optee sign key
+EXTRA_OEMAKE:append = " TA_SIGN_KEY=${OPTEE_KEY_PATH}"

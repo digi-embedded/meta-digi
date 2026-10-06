@@ -26,6 +26,15 @@ SRC_URI:append = " \
     file://secure-storage \
 "
 
+# Info to re-sign TA with the key of the current Optee-os revision
+DEPENDS += "optee-os python3-native"
+
+TF_FSCRYPT_TA_UUID = "9321d90d-0953-4670-a299-d2722702dc02"
+
+OPTEE_TA_SIGNING_DIR = "${RECIPE_SYSROOT}/sysroot-only/optee-ta-signing"
+OPTEE_TA_SIGN_SCRIPT = "${OPTEE_TA_SIGNING_DIR}/sign_encrypt.py"
+OPTEE_TA_SIGN_KEY ?= "${OPTEE_TA_SIGNING_DIR}/default.pem"
+
 # Install secure storage service and script
 do_install:append() {
     # systemd unit
@@ -44,6 +53,36 @@ do_install:append() {
         ${D}${sysconfdir}/default/secure-storage
     sed -i -e 's,@TRUSTFENCE_SECURE_STORAGE_DIR@,${TRUSTFENCE_FILE_BASED_ENCRYPT_DIR},g' ${D}${sysconfdir}/default/secure-storage
 }
+
+# Sign TA with Optee-OS key
+do_sign_ta() {
+    TA_ELF="${S}/usr/lib/optee_armtz/${TF_FSCRYPT_TA_UUID}.stripped.elf"
+    TA_OUT="${S}/usr/lib/optee_armtz/${TF_FSCRYPT_TA_UUID}.ta"
+
+    test -f "${TA_ELF}" || \
+        bbfatal "Missing ${TA_ELF}"
+
+    test -f "${OPTEE_TA_SIGN_SCRIPT}" || \
+        bbfatal "Missing ${OPTEE_TA_SIGN_SCRIPT}"
+
+    test -f "${OPTEE_TA_SIGN_KEY}" || \
+        bbfatal "Missing ${OPTEE_TA_SIGN_KEY}"
+
+    bbnote "Signing ${TA_ELF} using OP-TEE key ${OPTEE_TA_SIGN_KEY}"
+    ${PYTHON} ${OPTEE_TA_SIGN_SCRIPT} sign-enc \
+        --key "${OPTEE_TA_SIGN_KEY}" \
+        --uuid "${TF_FSCRYPT_TA_UUID}" \
+        --in "${TA_ELF}" \
+        --out "${TA_OUT}"
+
+    bbnote "Verifying newly signed TA"
+    ${PYTHON} ${OPTEE_TA_SIGN_SCRIPT} verify \
+        --key "${OPTEE_TA_SIGN_KEY}" \
+        --uuid "${TF_FSCRYPT_TA_UUID}" \
+        --in "${TA_OUT}"
+}
+
+addtask sign_ta after do_prepare_recipe_sysroot do_unpack before do_install
 
 SYSTEMD_SERVICE:${PN} = "secure-storage-init.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "${@oe.utils.vartrue('TRUSTFENCE_FILE_BASED_ENCRYPT', 'enable', 'disable', d)}"
