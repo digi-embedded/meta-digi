@@ -85,6 +85,11 @@ do_install:append() {
 	if [ -f "${UNPACKDIR}/WCNSS_qcom_cfg-ccx.ini" ]; then
 		cp --remove-destination ${UNPACKDIR}/WCNSS_qcom_cfg-ccx.ini ${D}${base_libdir}/firmware/wlan/qcom_cfg.ini
 	fi
+
+	# Enable INDOOR support
+	sed -i -e '/^gindoor_channel_support=/d' \
+		-e '/^END$/i gindoor_channel_support=1' \
+		${D}${base_libdir}/firmware/wlan/qcom_cfg.ini
 }
 
 do_install:append:ccimx6ul() {
