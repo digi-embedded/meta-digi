@@ -1,0 +1,32 @@
+From: Qun Zhang <qunz@codeaurora.org>
+Date: Mon, 8 Jul 2019 11:07:32 +0800
+Subject: [PATCH] qcacld-3.0: Support to set regdomain country from user space
+
+In current code logic, if regdomain setting from user space without
+hint flag NL80211_USER_REG_HINT_CELL_BASE, host driver will reject
+this setting. Remove the condition as customer setting requirement.
+
+Upstream-Status: Backport [https://git.codelinaro.org/clo/la/platform/vendor/qcom-opensource/wlan/qcacld-3.0/-/commit/e634f23426e09a5712fb84f0c1b8b1d6c9f2f63d]
+
+Change-Id: Ifd761aab5faf054cd27640b3711089828a0ab23b
+CRs-Fixed: 2482814
+Signed-off-by: Isaac Hermida <isaac.hermida@digi.com>
+---
+ core/hdd/src/wlan_hdd_regulatory.c | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/core/hdd/src/wlan_hdd_regulatory.c b/core/hdd/src/wlan_hdd_regulatory.c
+--- a/core/hdd/src/wlan_hdd_regulatory.c
++++ b/core/hdd/src/wlan_hdd_regulatory.c
+@@ -1097,11 +1097,6 @@
+ 
+ 	switch (request->initiator) {
+ 	case NL80211_REGDOM_SET_BY_USER:
+-
+-		if (request->user_reg_hint_type !=
+-		    NL80211_USER_REG_HINT_CELL_BASE)
+-			return;
+-
+ 		qdf_event_reset(&hdd_ctx->regulatory_update_event);
+ 		qdf_mutex_acquire(&hdd_ctx->regulatory_status_lock);
+ 		hdd_ctx->is_regulatory_update_in_progress = true;
