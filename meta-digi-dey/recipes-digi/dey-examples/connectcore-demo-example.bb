@@ -99,7 +99,7 @@ RDEPENDS:${PN}-server = " \
     python3-legacy-cgi \
     python3-logging \
     python3-netserver \
-    systemd-extra-utils \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'systemd-extra-utils', '', d)} \
 "
 
 INITSCRIPT_PACKAGES = "${PN}-server"
