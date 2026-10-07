@@ -9,6 +9,6 @@ SRCBRANCH:dey = "dey-6.0/master"
 # NXP's 'lf-6.18.20-2.0.0' release + patches
 SRCREV:dey = "f3f7b02bdfbf4632dfacd69aea20eacc6c183040"
 
-OEI_DEBUG:dey = "1"
+OEI_DEBUG:dey = "${@oe.utils.conditional('TRUSTFENCE_CONSOLE_DISABLE', '1', '0', '1', d)}"
 
 EXTRA_OEMAKE:append:ccimx95 = "${@oe.utils.conditional('OEI_DDR_CONFIG', '', ' DDR_DYNAMIC_INIT=1', '', d)}"
