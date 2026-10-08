@@ -1,0 +1,56 @@
+From: Samarjeet Patel <sampate@qti.qualcomm.com>
+Date: Thu, 8 Jan 2026 04:34:22 -0800
+Subject: [PATCH] qcacmn: Fix pktlog init failure on kernel 6.12
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The driver currently fails to load on Kernel 6.12 because pktlog
+initialization fails with "sysctl table check failed:
+ath_pktlog/cld/(null) procname is null" followed by "No proc_handler".
+
+This happens because PKTLOG_SYSCTL_SIZE is defined as 10 for kernel 6.6+,
+but only 9 entries are actually populated in the sysctls array.
+The 10th entry (index 9) is meant to be a NULL terminator.
+
+In older kernels, register_sysctl expected a NULL-terminated array, but in
+kernel 6.12+ it relies on knowing the exact size of the array and validates
+all entries within that size. When it reaches the empty 10th entry, it
+flags it as invalid configuration.
+
+Fix this by changing PKTLOG_SYSCTL_SIZE from 10 to 9 only for kernel 6.12+
+while preserving the existing definition for 6.6–6.11. This ensures the
+array size on 6.12+ matches exactly the number of entries being registered
+without altering behavior on earlier kernels.
+
+Change-Id: Ie72078487724e2bde1d30e8f24f8f360763bb932
+CRs-Fixed: 4401981
+Upstream-Status: Backport [e92618419f5b82f04db602a95290222c7a939035]
+
+---
+ utils/pktlog/include/pktlog_ac.h | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/utils/pktlog/include/pktlog_ac.h b/utils/pktlog/include/pktlog_ac.h
+index 23df6de89287..d2c4191a7a1a 100644
+--- a/utils/pktlog/include/pktlog_ac.h
++++ b/utils/pktlog/include/pktlog_ac.h
+@@ -1,6 +1,6 @@
+ /*
+  * Copyright (c) 2012-2020 The Linux Foundation. All rights reserved.
+- * Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
++ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+  *
+  * Permission to use, copy, modify, and/or distribute this software for
+  * any purpose with or without fee is hereby granted, provided that the
+@@ -115,7 +115,9 @@ struct pktlog_dev_t {
+ 	uint32_t invalid_packets;
+ };
+ 
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0))
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0))
++#define PKTLOG_SYSCTL_SIZE	9
++#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0))
+ #define PKTLOG_SYSCTL_SIZE	10
+ #else
+ #define PKTLOG_SYSCTL_SIZE      14

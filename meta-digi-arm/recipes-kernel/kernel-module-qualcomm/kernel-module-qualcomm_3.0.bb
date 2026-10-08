@@ -40,6 +40,7 @@ SRC_URI = " \
     file://0003-qca-wifi-host-cmn-support-linux-6.18.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
     file://0004-qca-wifi-host-cmn-fix-frag-cache-linux-6.13.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
     file://0005-qca-wifi-host-cmn-update-sysctl-handlers.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
+    file://0006-qca-wifi-host-cmn-fix-pktlog-init-linux-6.12.patch;patchdir=${UNPACKDIR}/qca-wifi-host-cmn; \
 "
 
 inherit module
