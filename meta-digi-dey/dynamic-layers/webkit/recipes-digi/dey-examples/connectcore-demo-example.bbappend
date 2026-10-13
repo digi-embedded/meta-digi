@@ -10,6 +10,9 @@ SRC_URI += "\
 CC_DEMO_ENV ?= "DISPLAY=:0.0 XDG_RUNTIME_DIR=/run/user/0 WAYLAND_DISPLAY=\$\{DEMO_DISPLAY\}"
 CC_DEMO_ENV:ccimx6ul ?= ""
 
+# Use CPU painting without disabling accelerated composition or WebGL.
+CC_DEMO_ENV:append = " WEBKIT_SKIA_ENABLE_CPU_RENDERING=1"
+
 WESTON_SERVICE ?= "weston.service"
 WESTON_SERVICE:ccmp15 ?= "weston-launch.service"
 WESTON_SERVICE:ccmp25 ?= "weston-launch.service"
