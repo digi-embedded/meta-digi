@@ -4,15 +4,15 @@
 
 DESCRIPTION = "i.MX System Controller Firmware, customized for Digi platforms"
 LICENSE = "Proprietary"
-LIC_FILES_CHKSUM = "file://COPYING;md5=ea25d099982d035af85d193c88a1b479"
+LIC_FILES_CHKSUM = "file://COPYING;md5=ef4f968b9dae8ba406390cd617c2301d"
 SECTION = "BSP"
 
 inherit pkgconfig deploy
 
 SRC_URI = "${DIGI_PKG_SRC}/${BPN}-${PV}.tar.gz"
 
-SRC_URI[md5sum] = "d82809196c07f66c2ce099f6133b934e"
-SRC_URI[sha256sum] = "fffab35a1be9f478863e7d843494118ee018d818a58d4e48de3add2385283dab"
+SRC_URI[md5sum] = "f5e9af0bbe62ca7b033472ba51bc4b3d"
+SRC_URI[sha256sum] = "8a185410242c5f7dbf43322a421da8de16b8be21f1f88d6f0e39f27037c0a7c5"
 
 S = "${UNPACKDIR}/${PN}-${PV}"
 
