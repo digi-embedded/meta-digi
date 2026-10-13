@@ -35,7 +35,7 @@ start () {
 	# check if we already have a KEYDIR
 	if [ ! -d "$KEYDIR" ]; then
 		log "Generating master key directory at $KEYDIR"
-		install -d -m770 -o root -g tee $KEYDIR
+		install -d -m770 -o root -g teesuppl $KEYDIR
 	fi
 
 	log "check if we already have a key"
@@ -45,7 +45,10 @@ start () {
 		if secure_dir_is_empty; then
 			log "Generating new random key"
 			# start fscrypt session with random key
-			trustfence-fscrypt --new-key --start-session=$SECURE_DIR >/dev/null 2>&1
+			if ! trustfence-fscrypt --new-key --start-session="$SECURE_DIR" >/dev/null 2>&1; then
+				log "ERROR: failed to create/add fscrypt master key"
+				exit 1
+			fi
 		else
 			log "ERROR: ${SECURE_DIR} not empty, but must be empty for initial policy setup"
 			exit 1

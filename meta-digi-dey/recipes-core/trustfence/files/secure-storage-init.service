@@ -1,6 +1,7 @@
 [Unit]
 Description=Secure storage init (fscrypt)
-After=local-fs.target
+Requires=tee-supplicant@teepriv0.service
+After=tee-supplicant@teepriv0.service
 Before=multi-user.target
 Before=shutdown.target
 Conflicts=shutdown.target
@@ -10,6 +11,8 @@ Type=oneshot
 RuntimeDirectory=secure-storage
 RuntimeDirectoryMode=0700
 EnvironmentFile=/etc/default/secure-storage
+ExecStartPre=/bin/sh -c 'until awk -v path="$$SECURE_DIR" '\''{ mp=$5; if (mp != "/" && (path == mp || index(path, mp "/") == 1)) found=1 } END { exit !found }'\'' /proc/self/mountinfo; do sleep 1; done'
+TimeoutStartSec=30s
 ExecStart=/usr/sbin/secure-storage-init.sh start
 ExecStop=/usr/sbin/secure-storage-init.sh stop
 RemainAfterExit=yes
