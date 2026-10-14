@@ -53,6 +53,17 @@ python __anonymous() {
         bb.fatal("Only signed U-Boot images can be encrypted. Generate signed images (TRUSTFENCE_SIGN = \"1\") or remove encryption (TRUSTFENCE_ENCRYPT = \"0\")")
 }
 
+# TrustFence variables dependencies
+do_configure[vardeps] += " \
+    TRUSTFENCE_ENCRYPT \
+    TRUSTFENCE_ENCRYPT_ENVIRONMENT \
+    TRUSTFENCE_KEY_INDEX \
+    TRUSTFENCE_KEYS_PATH \
+    TRUSTFENCE_READ_ONLY_ROOTFS \
+    TRUSTFENCE_READ_ONLY_ROOTFS \
+    TRUSTFENCE_SIGN \
+    TRUSTFENCE_SIGN_ARTIFACTS \
+"
 do_configure[prefuncs] += "${@oe.utils.ifelse(d.getVar('UBOOT_TF_CONF'), 'trustfence_config', '')}"
 python trustfence_config() {
     import shlex
