@@ -1,14 +1,15 @@
 From: Javier Viguera <javier.viguera@digi.com>
 Date: Tue, 14 May 2024 15:33:17 +0200
-Subject: [PATCH] core: ccimx93: enable AES_HUK trusted application
+Subject: [PATCH] core: ccimx9: enable AES_HUK trusted application
 
 This provides the support for u-boot environment encryption.
 
 Upstream-Status: Inappropriate [DEY specific]
 
 Signed-off-by: Javier Viguera <javier.viguera@digi.com>
+Signed-off-by: Hector Palacios <hector.palacios@digi.com>
 ---
- core/arch/arm/plat-imx/conf.mk      |   2 +
+ core/arch/arm/plat-imx/conf.mk      |   4 +
  ta/aes_huk/Android.mk               |   4 +
  ta/aes_huk/Makefile                 |  13 +
  ta/aes_huk/aes_ta.c                 | 477 ++++++++++++++++++++++++++++
@@ -16,7 +17,7 @@ Signed-off-by: Javier Viguera <javier.viguera@digi.com>
  ta/aes_huk/sub.mk                   |   3 +
  ta/aes_huk/user_ta.mk               |   1 +
  ta/aes_huk/user_ta_header_defines.h |  48 +++
- 8 files changed, 630 insertions(+)
+ 8 files changed, 632 insertions(+)
  create mode 100644 ta/aes_huk/Android.mk
  create mode 100644 ta/aes_huk/Makefile
  create mode 100644 ta/aes_huk/aes_ta.c
@@ -26,27 +27,41 @@ Signed-off-by: Javier Viguera <javier.viguera@digi.com>
  create mode 100644 ta/aes_huk/user_ta_header_defines.h
 
 diff --git a/core/arch/arm/plat-imx/conf.mk b/core/arch/arm/plat-imx/conf.mk
-index f1cadd2ed..2eeec9fcc 100644
+index 9daaa6a58b07..7f0b155f38e8 100644
 --- a/core/arch/arm/plat-imx/conf.mk
 +++ b/core/arch/arm/plat-imx/conf.mk
-@@ -623,12 +623,14 @@ endif
+@@ -619,17 +619,20 @@ endif
+ ifneq (,$(filter $(PLATFORM_FLAVOR),ccimx91dvk))
+ CFG_DDR_SIZE ?= 0x20000000
+ CFG_UART_BASE ?= UART6_BASE
++CFG_IN_TREE_EARLY_TAS += aes_huk/c2fad363-5d9f-4fc4-a417-555841e05745
+ endif
+ 
  ifneq (,$(filter $(PLATFORM_FLAVOR),ccimx93dvk))
  CFG_DDR_SIZE ?= 0x40000000
  CFG_UART_BASE ?= UART6_BASE
 +CFG_IN_TREE_EARLY_TAS += aes_huk/c2fad363-5d9f-4fc4-a417-555841e05745
  endif
-
+ 
  ifneq (,$(filter $(PLATFORM_FLAVOR),ccimx93dvk_a0))
  CFG_DDR_SIZE ?= 0x40000000
  CFG_UART_BASE ?= UART6_BASE
  $(call force,CFG_SOC_REV_A0,y)
 +CFG_IN_TREE_EARLY_TAS += aes_huk/c2fad363-5d9f-4fc4-a417-555841e05745
  endif
-
+ 
+ ifneq (,$(filter $(PLATFORM_FLAVOR),ccimx95dvk))
+@@ -638,6 +641,7 @@ CFG_UART_BASE ?= UART1_BASE
+ CFG_NSEC_DDR_1_BASE ?= 0x100000000UL
+ CFG_NSEC_DDR_1_SIZE ?= 0x180000000UL
+ CFG_CORE_ARM64_PA_BITS ?= 40
++CFG_IN_TREE_EARLY_TAS += aes_huk/c2fad363-5d9f-4fc4-a417-555841e05745
+ endif
+ 
  ifneq (,$(filter $(PLATFORM_FLAVOR),mx95evk mx943evk mx952evk))
 diff --git a/ta/aes_huk/Android.mk b/ta/aes_huk/Android.mk
 new file mode 100644
-index 000000000..931f8e406
+index 000000000000..931f8e4065c9
 --- /dev/null
 +++ b/ta/aes_huk/Android.mk
 @@ -0,0 +1,4 @@
@@ -56,7 +71,7 @@ index 000000000..931f8e406
 +include $(BUILD_OPTEE_MK)
 diff --git a/ta/aes_huk/Makefile b/ta/aes_huk/Makefile
 new file mode 100644
-index 000000000..e41d9913e
+index 000000000000..e41d9913e6ae
 --- /dev/null
 +++ b/ta/aes_huk/Makefile
 @@ -0,0 +1,13 @@
@@ -75,7 +90,7 @@ index 000000000..e41d9913e
 +endif
 diff --git a/ta/aes_huk/aes_ta.c b/ta/aes_huk/aes_ta.c
 new file mode 100644
-index 000000000..036d64b83
+index 000000000000..036d64b83478
 --- /dev/null
 +++ b/ta/aes_huk/aes_ta.c
 @@ -0,0 +1,477 @@
@@ -558,7 +573,7 @@ index 000000000..036d64b83
 +}
 diff --git a/ta/aes_huk/include/aes_ta.h b/ta/aes_huk/include/aes_ta.h
 new file mode 100644
-index 000000000..c07b4bc47
+index 000000000000..c07b4bc479ee
 --- /dev/null
 +++ b/ta/aes_huk/include/aes_ta.h
 @@ -0,0 +1,82 @@
@@ -646,7 +661,7 @@ index 000000000..c07b4bc47
 +#endif /* __AES_TA_H */
 diff --git a/ta/aes_huk/sub.mk b/ta/aes_huk/sub.mk
 new file mode 100644
-index 000000000..cfce14e6c
+index 000000000000..cfce14e6c119
 --- /dev/null
 +++ b/ta/aes_huk/sub.mk
 @@ -0,0 +1,3 @@
@@ -655,14 +670,14 @@ index 000000000..cfce14e6c
 +srcs-y += aes_ta.c
 diff --git a/ta/aes_huk/user_ta.mk b/ta/aes_huk/user_ta.mk
 new file mode 100644
-index 000000000..d49d30955
+index 000000000000..d49d309558ba
 --- /dev/null
 +++ b/ta/aes_huk/user_ta.mk
 @@ -0,0 +1 @@
 +user-ta-uuid := c2fad363-5d9f-4fc4-a417-555841e05745
 diff --git a/ta/aes_huk/user_ta_header_defines.h b/ta/aes_huk/user_ta_header_defines.h
 new file mode 100644
-index 000000000..9f944b8b9
+index 000000000000..9f944b8b9ab3
 --- /dev/null
 +++ b/ta/aes_huk/user_ta_header_defines.h
 @@ -0,0 +1,48 @@

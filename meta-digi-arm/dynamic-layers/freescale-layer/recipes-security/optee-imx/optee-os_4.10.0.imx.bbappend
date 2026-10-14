@@ -7,9 +7,9 @@ SRC_URI:append:dey = " \
     file://0001-plat-imx-add-support-for-ConnectCore-8M-Mini.patch \
     file://0002-core-imx-support-ccimx91-dvk.patch \
     file://0003-core-imx-support-ccimx93-dvk.patch \
-    file://0004-core-ccimx93-enable-AES_HUK-trusted-application.patch \
-    file://0005-core-imx-support-ccimx95-dvk.patch \
-    file://0006-ccimx95-configure-console-on-LPUART1.patch \
+    file://0004-core-imx-support-ccimx95-dvk.patch \
+    file://0005-ccimx95-configure-console-on-LPUART1.patch \
+    file://0006-core-ccimx9-enable-AES_HUK-trusted-application.patch \
     file://0007-plat-imx-add-MMU-check-in-plat_console_init-when-ena.patch \
 "
 

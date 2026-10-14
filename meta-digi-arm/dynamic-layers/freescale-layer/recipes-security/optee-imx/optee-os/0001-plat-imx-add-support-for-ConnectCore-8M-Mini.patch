@@ -16,12 +16,12 @@ Signed-off-by: Javier Viguera <javier.viguera@digi.com>
  1 file changed, 13 insertions(+)
 
 diff --git a/core/arch/arm/plat-imx/conf.mk b/core/arch/arm/plat-imx/conf.mk
-index 372aa86ac..c488ea206 100644
+index 372aa86ac55e..c488ea206c1a 100644
 --- a/core/arch/arm/plat-imx/conf.mk
 +++ b/core/arch/arm/plat-imx/conf.mk
 @@ -70,6 +70,7 @@ mx8mq-flavorlist = \
  	mx8mqevk
-
+ 
  mx8mm-flavorlist = \
 +	ccimx8mmdvk \
  	mx8mmevk \
@@ -30,7 +30,7 @@ index 372aa86ac..c488ea206 100644
 @@ -491,6 +492,15 @@ CFG_DDR_SIZE ?= 0xc0000000
  CFG_UART_BASE ?= UART1_BASE
  endif
-
+ 
 +ifneq (,$(filter $(PLATFORM_FLAVOR),ccimx8mmdvk))
 +# Configure DDR size for the variant with maximum memory
 +CFG_DDR_SIZE ?= 0x100000000

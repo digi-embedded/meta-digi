@@ -11,7 +11,7 @@ the A55 issues the console access as a secure transaction
 (no MMU = no NS bit translation).
 TRDC sees a secure transaction hitting a non-secure-only block
 and raises a violation fault.
-This ensures all console transactions are issued as non-secure,
+This ensures all console transactions are issued as non-secure,
 consistent with the TRDC configuration.
 
 https://onedigi.atlassian.net/browse/DEL-10001
@@ -24,7 +24,7 @@ Signed-off-by: Mike Engel <Mike.Engel@digi.com>
  1 file changed, 2 insertions(+)
 
 diff --git a/core/arch/arm/plat-imx/main.c b/core/arch/arm/plat-imx/main.c
-index 6e4d4cfaf..0c5bfeca9 100644
+index 9644f7715983..8a91a293aff8 100644
 --- a/core/arch/arm/plat-imx/main.c
 +++ b/core/arch/arm/plat-imx/main.c
 @@ -104,6 +104,8 @@ register_ddr(CFG_NSEC_DDR_1_BASE, CFG_NSEC_DDR_1_SIZE);
@@ -36,5 +36,3 @@ index 6e4d4cfaf..0c5bfeca9 100644
  	imx_uart_init(&console_data, CONSOLE_UART_BASE);
  	register_serial_console(&console_data.chip);
  #endif
--- 
-

@@ -11,21 +11,21 @@ Signed-off-by: Javier Viguera <javier.viguera@digi.com>
  2 files changed, 7 insertions(+)
 
 diff --git a/core/arch/arm/plat-imx/conf.mk b/core/arch/arm/plat-imx/conf.mk
-index c488ea206..62dfdfd30 100644
+index c488ea206c1a..62dfdfd30b7e 100644
 --- a/core/arch/arm/plat-imx/conf.mk
 +++ b/core/arch/arm/plat-imx/conf.mk
 @@ -107,6 +107,7 @@ mx95-flavorlist = \
  	mx95evk \
-
+ 
  mx91-flavorlist = \
 +	ccimx91dvk \
  	mx91evk \
-
+ 
  mx943-flavorlist = \
 @@ -612,6 +613,11 @@ CFG_DDR_SIZE ?= 0x80000000
  CFG_UART_BASE ?= UART1_BASE
  endif
-
+ 
 +ifneq (,$(filter $(PLATFORM_FLAVOR),ccimx91dvk))
 +CFG_DDR_SIZE ?= 0x20000000
 +CFG_UART_BASE ?= UART6_BASE
@@ -35,12 +35,12 @@ index c488ea206..62dfdfd30 100644
  CFG_DDR_SIZE ?= 0x80000000
  CFG_UART_BASE ?= UART1_BASE
 diff --git a/core/arch/arm/plat-imx/registers/imx93.h b/core/arch/arm/plat-imx/registers/imx93.h
-index 9f82f90fe..51ffbc453 100644
+index 9f82f90feb3e..51ffbc4539f5 100644
 --- a/core/arch/arm/plat-imx/registers/imx93.h
 +++ b/core/arch/arm/plat-imx/registers/imx93.h
 @@ -9,6 +9,7 @@
  #define GICR_BASE 0x48040000
-
+ 
  #define UART1_BASE 0x44380000
 +#define UART6_BASE 0x425a0000
  /*
