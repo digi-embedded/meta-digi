@@ -10,8 +10,8 @@ kernel_prepare_logo() {
     install -m 0644 "${KERNEL_LOGO_PPM}" "${S}/drivers/video/logo/logo_custom_clut224.ppm"
 }
 
-SRCBRANCH = "v6.6.52/nxp/master"
-SRCBRANCH:stm32mpcommon = "v6.6.116/stm/master"
+SRCBRANCH = "v6.6/nxp/dey-5.0/maint"
+SRCBRANCH:stm32mpcommon = "v6.6/stm/dey-5.0/maint"
 SRCREV = "${AUTOREV}"
 SRCREV:stm32mpcommon = "${AUTOREV}"
 

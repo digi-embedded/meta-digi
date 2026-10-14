@@ -10,7 +10,7 @@ kernel_prepare_logo() {
     install -m 0644 "${KERNEL_LOGO_PPM}" "${S}/drivers/video/logo/logo_custom_clut224.ppm"
 }
 
-SRCBRANCH = "v6.18.20/nxp/master"
+SRCBRANCH = "v6.18/nxp/dey-6.0/maint"
 SRCREV = "${AUTOREV}"
 
 # Blacklist BT driver (as module). They will be managed by the bluetooth-init script
