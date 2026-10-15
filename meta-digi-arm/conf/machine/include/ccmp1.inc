@@ -47,10 +47,11 @@ TF_A_CONFIG_ALL += " ${@bb.utils.contains('BOOTSCHEME_LABELS', 'optee', bb.utils
 # =========================================================================
 # Kernel
 # =========================================================================
-KERNEL_IMAGETYPE = "${@bb.utils.contains('TRUSTFENCE_SIGN_FIT_STM', '1', 'fitImage', 'zImage', d)}"
 KERNEL_CLASSES = "kernel-fit-extra-artifacts"
 KERNEL_ALT_IMAGETYPE = "Image vmlinux"
 KERNEL_DEFCONFIG ?= "arch/arm/configs/ccmp1_defconfig"
+KERNEL_DEPLOY_DEPEND:append = "${@oe.utils.vartrue('TRUSTFENCE_SIGN_FIT_STM', ' linux-dey-fitimage:do_deploy', '', d)}"
+DIGI_KERNEL_IMAGETYPE = "${@oe.utils.vartrue('TRUSTFENCE_SIGN_FIT_STM', 'fitImage', '${KERNEL_IMAGETYPE}', d)}"
 
 STORAGE_MEDIA = "mtd"
 

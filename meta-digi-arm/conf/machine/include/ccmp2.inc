@@ -52,10 +52,11 @@ OPTEE_PKGS ??= "optee-client"
 # =========================================================================
 # Kernel
 # =========================================================================
-KERNEL_IMAGETYPE = "${@bb.utils.contains('TRUSTFENCE_SIGN_FIT_STM', '1', 'fitImage', 'Image.gz', d)}"
 KERNEL_CLASSES = "kernel-fit-extra-artifacts"
 KERNEL_ALT_IMAGETYPE = "vmlinux"
 KERNEL_DEFCONFIG ?= "arch/arm64/configs/ccmp2_defconfig"
+KERNEL_DEPLOY_DEPEND:append = "${@oe.utils.vartrue('TRUSTFENCE_SIGN_FIT_STM', ' linux-dey-fitimage:do_deploy', '', d)}"
+DIGI_KERNEL_IMAGETYPE = "${@oe.utils.vartrue('TRUSTFENCE_SIGN_FIT_STM', 'fitImage', '${KERNEL_IMAGETYPE}', d)}"
 
 STORAGE_MEDIA = "mmc"
 

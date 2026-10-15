@@ -19,11 +19,11 @@ UBOOT_SUFFIX = "bin"
 # Set InitRAMDisk load address to U-boot initrd_addr
 UBOOT_RD_LOADADDRESS = "0x83800000"
 
-# Platform kernel settings (keep the override as otherwise KERNEL_IMAGETYPE
-# from imx-digi-base.inc takes precedence)
+# Platform kernel settings
 KERNEL_CLASSES = "kernel-fit-extra-artifacts"
 KERNEL_DEFCONFIG ?= "arch/arm64/configs/ccimx9_defconfig"
-KERNEL_IMAGETYPE:ccimx9 = "${@oe.utils.vartrue('TRUSTFENCE_SIGN_ARTIFACTS', 'fitImage', 'Image.gz', d)}"
+KERNEL_DEPLOY_DEPEND:append = "${@oe.utils.vartrue('TRUSTFENCE_SIGN_ARTIFACTS', ' linux-dey-fitimage:do_deploy', '', d)}"
+DIGI_KERNEL_IMAGETYPE = "${@oe.utils.vartrue('TRUSTFENCE_SIGN_ARTIFACTS', 'fitImage', '${KERNEL_IMAGETYPE}', d)}"
 
 # The bootloader image that gets flashed consists of U-Boot and several fw binaries
 EXTRA_IMAGEDEPENDS += "imx-boot"
