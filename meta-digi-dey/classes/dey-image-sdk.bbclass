@@ -25,3 +25,7 @@ toolchain_create_sdk_dey_version[vardepsexclude] = "DATETIME"
 
 # Add staticdev packages to SDK
 SDKIMAGE_FEATURES:append = " staticdev-pkgs"
+
+# Include protocol XML files used to generate Wayland code in the SDK.
+TOOLCHAIN_TARGET_TASK:append = " ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'wayland-protocols', '', d)}"
+TOOLCHAIN_TARGET_TASK:append:use-nxp-bsp = " ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'wayland-protocols-imx', '', d)}"
