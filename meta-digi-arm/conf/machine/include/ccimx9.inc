@@ -22,6 +22,7 @@ UBOOT_RD_LOADADDRESS = "0x83800000"
 # Platform kernel settings (keep the override as otherwise KERNEL_IMAGETYPE
 # from imx-digi-base.inc takes precedence)
 KERNEL_CLASSES = "kernel-fit-extra-artifacts"
+KERNEL_DEFCONFIG ?= "arch/arm64/configs/ccimx9_defconfig"
 KERNEL_IMAGETYPE:ccimx9 = "${@oe.utils.vartrue('TRUSTFENCE_SIGN_ARTIFACTS', 'fitImage', 'Image.gz', d)}"
 
 # The bootloader image that gets flashed consists of U-Boot and several fw binaries
@@ -35,9 +36,6 @@ MACHINE_FEATURES:append:use-nxp-bsp = " optee jailhouse"
 SDK_MACHINE_FEATURES:append = " optee"
 
 STORAGE_MEDIA = "mmc"
-
-# Linux kernel configuration
-KERNEL_DEFCONFIG ?= "arch/arm64/configs/ccimx9_defconfig"
 
 SPL_BINARY = "spl/u-boot-spl.bin"
 
