@@ -65,6 +65,8 @@ TF_FILE_BASED_ENCRYPT:ccmp1 = "1"
 TF_FILE_BASED_ENCRYPT:ccmp2 = "1"
 TF_FIP_ENCRYPT_KEYNAME = "encryption_key_fip.bin"
 TF_FIP_ENCRYPT_KEYNAME:ccmp13 = "encryption_key_fip.txt"
+TF_HYBRID_PKI = "0"
+TF_HYBRID_PKI:ccimx95 = "1"
 TF_SIGN_ARTIFACTS = "1"
 TF_SIGN_ARTIFACTS:ccmp1 = "0"
 TF_SIGN_ARTIFACTS:ccmp2 = "0"
@@ -113,13 +115,27 @@ gen_pki_tree() {
 # Function that generates a PKI tree if there isn't one
 check_gen_pki_tree() {
 	if [ "${DEY_SOC_VENDOR}" = "NXP" ]; then
-		SRK_KEYS="$(echo ${TRUSTFENCE_KEYS_PATH}/crts/SRK*crt.pem | sed s/\ /\,/g)"
-		n_commas="$(echo ${SRK_KEYS} | grep -o "," | wc -l)"
-		if [ "${n_commas}" -eq 0 ]; then
-			gen_pki_tree
-		elif [ "${n_commas}" -ne 3 ]; then
-			bbfatal "Inconsistent PKI tree"
+		if [ "${TF_HYBRID_PKI}" = "1" ]; then
+			# Check hybrid PKI tree
+			set -- "${TRUSTFENCE_KEYS_PATH}"/classic/keys/SRK*_key.pub
+			if [ "$#" -eq 4 ]; then
+				set -- "${TRUSTFENCE_KEYS_PATH}"/pqc/keys/SRK*_key.pub.pem
+				[ "$#" -eq 4 ] && return
+			fi
+		else
+			# Check flat (classic) PKI tree
+			set -- "${TRUSTFENCE_KEYS_PATH}"/crts/SRK*crt.pem
+			[ "$#" -eq 4 ] && return
 		fi
+		# An incomplete PKI tree is an error.
+		for srk_key in "${TRUSTFENCE_KEYS_PATH}"/crts/SRK* \
+		               "${TRUSTFENCE_KEYS_PATH}"/classic/keys/SRK* \
+		               "${TRUSTFENCE_KEYS_PATH}"/pqc/keys/SRK*; do
+			if [ -f "${srk_key}" ]; then
+				bbfatal "Inconsistent PKI tree"
+			fi
+		done
+		gen_pki_tree
 	elif [ "${DEY_SOC_VENDOR}" = "STM" ]; then
 		# The script that generates the PKI tree already checks if
 		# there isn't one, so there's nothing to do here but calling it.
@@ -132,7 +148,11 @@ copy_public_key() {
 		# Make sure a valid PKI exists before attempting to copy the key
 		check_gen_pki_tree
 
-		if [ "${DEY_SOC_VENDOR}" = "NXP" ]; then
+		if [ "${TF_HYBRID_PKI}" = "1" ]; then
+			set -- "${TRUSTFENCE_KEYS_PATH}"/classic/keys/SRK"${TRUSTFENCE_KEY_INDEX}"_*_key.pub
+			[ "$#" -eq 1 ] && [ -f "$1" ] || bbfatal "Missing SRK${TRUSTFENCE_KEY_INDEX} public key"
+			PUBLIC_KEY="$1"
+		elif [ "${DEY_SOC_VENDOR}" = "NXP" ]; then
 			KEY_INDEX="$(expr ${TRUSTFENCE_KEY_INDEX} + 1)"
 			PUBLIC_KEY="${TRUSTFENCE_KEYS_PATH}/crts/key${KEY_INDEX}.pub"
 			# The new hab/ahab_pki_tree.sh script extracts the public keys after the PKI
@@ -302,7 +322,10 @@ python () {
         # Set the private key template, it will be expanded later in 'swu' recipes once keys are generated.
         if (d.getVar("DEY_SOC_VENDOR") == "NXP"):
             if (d.getVar("TRUSTFENCE_SIGN_MODE", "") == "AHAB"):
-                d.setVar("SWUPDATE_PRIVATE_KEY_TEMPLATE", keys_path + "/keys/SRK" + str(key_index_1) + "*key.pem")
+                if (d.getVar("TF_HYBRID_PKI") == "1"):
+                    d.setVar("SWUPDATE_PRIVATE_KEY_TEMPLATE", keys_path + "/classic/keys/SRK" + str(key_index) + "_*_key.pem")
+                else:
+                    d.setVar("SWUPDATE_PRIVATE_KEY_TEMPLATE", keys_path + "/keys/SRK" + str(key_index_1) + "*key.pem")
                 d.setVar("CONFIG_SIGN_MODE", "AHAB")
             else:
                 d.setVar("SWUPDATE_PRIVATE_KEY_TEMPLATE", keys_path + "/keys/IMG" + str(key_index_1) + "*key.pem")
