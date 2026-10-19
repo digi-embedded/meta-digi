@@ -1,0 +1,31 @@
+From: Arturo Buzarra <arturo.buzarra@digi.com>
+Date: Mon, 19 Oct 2026 22:24:28 +0200
+Subject: [PATCH] samples: pin shared_preferences_foundation before FFI migration
+
+shared_preferences_foundation 2.6.0 pulls in objective_c build hooks. The
+legacy ARM32 bundle build defaults to Android and attempts to locate an
+Android SDK when preparing those hooks. Keep the previous implementation
+for this demo by pinning the dependency at the samples workspace root.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Arturo Buzarra <arturo.buzarra@digi.com>
+---
+ pubspec.yaml | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/pubspec.yaml b/pubspec.yaml
+index d4a2d4a9c..f2b0a824f 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -4,6 +4,10 @@
+ environment:
+   sdk: ^3.9.0-0
+ 
++# Avoid Objective-C build hooks in the legacy ARM32 bundle build.
++dependency_overrides:
++  shared_preferences_foundation: 2.5.7
++
+ workspace:
+   - add_to_app/android_view/flutter_module_using_plugin_android_view
+   - add_to_app/books/flutter_module_books
