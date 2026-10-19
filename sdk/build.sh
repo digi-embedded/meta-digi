@@ -16,6 +16,7 @@
 #  Parameters set by Jenkins:
 #     DY_BUILD_RELEASE:  Build for release mode
 #     DY_BUILD_TCHAIN:   Build toolchain for DEY images
+#     DY_BUILD_DCP:      Also build DCP images (false by default)
 #     DY_DISTRO:         Distribution name (the default is 'dey')
 #     DY_PLATFORMS:      Platforms to build
 #     DY_REVISION:       Revision of the manifest repository (for 'repo init')
@@ -120,6 +121,54 @@ fetch_all() {
 		grep -qs 'Summary.*ERROR' "${FETCH_LOG}" || break
 	done
 	rm -f "${FETCH_LOG}"
+}
+
+#
+# Build an image and preserve its artifacts before building the next image/profile.
+#
+#  $1: image recipe
+#  $2: artifacts destination directory
+#
+build_image() {
+	local target="$1"
+	local images_dir="$2"
+
+	printf "\n[INFO] Building the %s target.\n" "$target"
+	time fetch_all "$target"
+	# shellcheck disable=SC2046
+	time bitbake "$target" $(swu_recipe_name "$target")
+	printf "\n[INFO] Building the %s target was finished.\n" "$target"
+
+	# Partial build artifacts copy to destination path
+	copy_images "$images_dir" partial
+}
+
+#
+# Build each DCP profile with a temporary local.conf setting.
+#
+#  $1: space-separated DCP profiles for the platform
+#  $2: artifacts destination directory
+#
+build_dcp_images() {
+	local dcp_names="${1:?No DCP profiles configured for this platform}"
+	local images_dir="$2"
+	local dcp_name
+	local conf_target="dey-image-dcp-profile"
+
+	for dcp_name in ${dcp_names}; do
+		EXTRA_YOCTO_CONF["$conf_target"]="DCP_NAME = \"${dcp_name}\""
+		handle_extra_yocto_conf "$conf_target" add "conf/local.conf"
+
+		printf "\n[INFO] Building DCP profile '%s'.\n" "$dcp_name"
+		time fetch_all dey-image-dcp
+		time bitbake dey-image-dcp
+		printf "\n[INFO] Building DCP profile '%s' was finished.\n" "$dcp_name"
+
+		# Partial build artifacts copy to destination path
+		copy_images "$images_dir" partial
+
+		handle_extra_yocto_conf "$conf_target" remove "conf/local.conf"
+	done
 }
 
 #
@@ -260,20 +309,23 @@ if [ -z "${DY_MFG_IMAGE}" ] && echo "${JOB_NAME}" | grep -qs 'dey.*mfg'; then
 	DY_MFG_IMAGE="true"
 fi
 
+DY_BUILD_DCP="${DY_BUILD_DCP:-false}"
+
 [ -z "${DY_CVE_REPORT}" ] && DY_CVE_REPORT="false"
 [ -z "${DY_USE_CVE_LAYER}" ] && DY_USE_CVE_LAYER="false"
 
 [ "${DY_CVE_REPORT}" = "true" ] && [ -z "${DY_VIGILES_DIR}" ] && error "DY_VIGILES_DIR not specified"
 [ "${DY_CVE_REPORT}" = "true" ] && [ -z "${DY_CODENAME}" ] && error "DY_CODENAME not specified"
 
-# Per-platform data
-while read -r _pl _tgt; do
+# Per-platform data: platform, image recipes, DCP profiles (comma-separated lists)
+while read -r _pl _tgt _dcp; do
 	AVAILABLE_PLATFORMS="${AVAILABLE_PLATFORMS:+${AVAILABLE_PLATFORMS} }${_pl}"
 	# shellcheck disable=SC2015
 	[ -n "${DY_TARGET}" ] && _tgt="${DY_TARGET}" || true
 	# Dashes are not allowed in variables so let's substitute them on
 	# the fly with underscores.
 	eval "${_pl//-/_}_tgt=\"${_tgt//,/ }\""
+	eval "${_pl//-/_}_dcp=\"${_dcp//,/ }\""
 done<<-_EOF_
 	ccimx8mm-dvk         dey-image-qt,dey-image-webkit,dey-image-lvgl,dey-image-flutter
 	ccimx8mn-dvk         dey-image-qt,dey-image-webkit,dey-image-lvgl,dey-image-flutter
@@ -290,7 +342,7 @@ done<<-_EOF_
 	ccmp25-dvk           dey-image-qt,dey-image-webkit,dey-image-lvgl,dey-image-flutter,dey-image-containers
 	ccimx91-dvk          core-image-base
 	ccimx93-dvk          dey-image-qt,dey-image-lvgl
-	ccimx95-dvk          dey-image-qt,dey-image-chromium,dey-image-lvgl,dey-image-flutter,dey-image-containers
+	ccimx95-dvk          dey-image-qt,dey-image-chromium,dey-image-lvgl,dey-image-flutter,dey-image-containers,dey-image-dcp          lvgl-demo,flutter-demo,chromium-demo
 _EOF_
 
 # Set additional layers required for yocto images
@@ -299,10 +351,17 @@ EXTRA_YOCTO_LAYERS["dey-image-containers"]="\
     meta-openembedded/meta-filesystems \
     meta-virtualization \
     meta-digi/meta-digi-containers"
+EXTRA_YOCTO_LAYERS["dey-image-dcp"]="\
+    meta-openembedded/meta-filesystems \
+    meta-virtualization \
+    meta-digi/meta-digi-containers"
 
 # Set additional configurations required for yocto images
 declare -A EXTRA_YOCTO_CONF
 EXTRA_YOCTO_CONF["dey-image-containers"]="\
+DISTRO_FEATURES:append = \" virtualization\" \
+"
+EXTRA_YOCTO_CONF["dey-image-dcp"]="\
 DISTRO_FEATURES:append = \" virtualization\" \
 "
 
@@ -425,22 +484,26 @@ for platform in ${DY_PLATFORMS}; do
 			cat conf/local.conf
 
 			for target in ${platform_targets:?}; do
+				# Skip DCP images unless explicitly enabled
+				if [ "$target" = "dey-image-dcp" ] && [ "${DY_BUILD_DCP}" != "true" ]; then
+					printf "\n[INFO] Skipping %s (DY_BUILD_DCP is disabled).\n" "$target"
+					continue
+				fi
+
 				# Add additional layers and configs required by this image
 				handle_extra_yocto_layers "$target" add
 				handle_extra_yocto_conf "$target" add "conf/local.conf"
 
-				printf "\n[INFO] Building the %s target.\n" "${target}"
-				time fetch_all "${target}"
-				# shellcheck disable=SC2046
-				time bitbake "${target}" $(swu_recipe_name "${target}")
-				printf "\n[INFO] Building the %s target was finished.\n" "${target}"
+				if [ "$target" = "dey-image-dcp" ]; then
+					eval "platform_profiles=\"\${${platform//-/_}_dcp}\""
+					build_dcp_images "${platform_profiles}" "${_this_img_dir}"
+				else
+					build_image "$target" "${_this_img_dir}"
+				fi
 
 				# Remove additional layers and configs after the build
 				handle_extra_yocto_conf "$target" remove "conf/local.conf"
 				handle_extra_yocto_layers "$target" remove
-
-				# Partial build artifacts copy to destination path
-				copy_images "${_this_img_dir}" partial
 			done
 
 			# Build the toolchain for DEY images
