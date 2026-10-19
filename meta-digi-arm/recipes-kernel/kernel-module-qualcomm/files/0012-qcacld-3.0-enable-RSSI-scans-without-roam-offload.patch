@@ -1,0 +1,40 @@
+From: Francisco Gil <francisco.gilmartinez@digi.com>
+Subject: [PATCH] roaming: enable RSSI scans independently of full roam offload
+
+With full roaming offload disabled, the LFR3 configuration helper returns
+before setting the RSSI scan-mode bit. If periodic scanning is also
+disabled, the host can report RSO enabled while sending scan mode NONE.
+
+Set the RSSI scan-mode bit before the full-offload check. Preserve the
+existing roam-control and force-RSSI guards, and leave the LFR3-only
+configuration behind the full-offload check.
+
+Upstream-Status: Inappropriate [DEY specific]
+
+Signed-off-by: Francisco Gil <francisco.gilmartinez@digi.com>
+
+diff --git a/components/umac/mlme/connection_mgr/core/src/wlan_cm_roam_offload.c b/components/umac/mlme/connection_mgr/core/src/wlan_cm_roam_offload.c
+--- a/components/umac/mlme/connection_mgr/core/src/wlan_cm_roam_offload.c
++++ b/components/umac/mlme/connection_mgr/core/src/wlan_cm_roam_offload.c
+@@ -521,6 +521,11 @@ cm_roam_scan_offload_fill_lfr3_config(struct wlan_objmgr_vdev *vdev,
+ 	if (!psoc)
+ 		return QDF_STATUS_E_INVAL;
+ 
++	/* RSSI-triggered scans do not require full roaming offload. */
++	if (!rso_cfg->roam_control_enable &&
++	    mlme_obj->cfg.lfr.roam_force_rssi_trigger)
++		*mode |= WMI_ROAM_SCAN_MODE_RSSI_CHANGE;
++
+ 	rso_config->roam_offload_enabled =
+ 		mlme_obj->cfg.lfr.lfr3_roaming_offload;
+ 	if (!rso_config->roam_offload_enabled)
+@@ -545,9 +550,6 @@ cm_roam_scan_offload_fill_lfr3_config(struct wlan_objmgr_vdev *vdev,
+ 		mlme_obj->cfg.btm.rct_validity_timer;
+ 	rso_config->rso_lfr3_params.disable_self_roam =
+ 		!mlme_obj->cfg.lfr.enable_self_bss_roam;
+-	if (!rso_cfg->roam_control_enable &&
+-	    mlme_obj->cfg.lfr.roam_force_rssi_trigger)
+-		*mode |= WMI_ROAM_SCAN_MODE_RSSI_CHANGE;
+ 	/*
+ 	 * Self rsn caps aren't sent to firmware, so in case of PMF required,
+ 	 * the firmware connects to a non PMF AP advertising PMF not required
