@@ -20,6 +20,12 @@ BOOT_TOOLS = "imx-boot-tools"
 
 EXTRA_OEMAKE += "${@oe.utils.conditional('TRUSTFENCE_CONSOLE_DISABLE', '1', 'LOG_LEVEL=0', '', d)}"
 
+# TF-A's makefiles do not track changes to command-line configuration such as
+# LOG_LEVEL. Remove previous build output whenever do_compile is re-executed so
+# objects built with a different TrustFence console setting are not reused.
+do_compile[cleandirs] += "${S}/build"
+do_compile:ccimx93[cleandirs] += "${S}/build-A0"
+
 # Build ATF for imx93 SOC revision A0
 do_compile:append:ccimx93() {
     oe_runmake SOC_REV_A0=1 BUILD_BASE=build-A0
