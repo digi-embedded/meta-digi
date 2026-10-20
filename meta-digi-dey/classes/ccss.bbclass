@@ -73,4 +73,4 @@ addtask do_ccss_generate_sbom after do_image before do_image_complete
 # function is parsed in different stages of the build (first by the bitbake
 # cooker, and then by a worker). This causes metadata/hash mismatch errors due
 # to non-deterministic content, so exclude DATETIME from the hash calculation.
-do_ccss_generate_sbom[vardepsexclude]="DATETIME"
+do_ccss_generate_sbom[vardepsexclude] = "DATETIME"
