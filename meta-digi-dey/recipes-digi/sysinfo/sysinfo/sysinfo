@@ -111,7 +111,11 @@ print_qr() {
 		QR_MACADDR="$("${FW_PRINTENV}" -n "ethaddr" 2>/dev/null | tr -d ':')"
 	fi
 	QR_DRM_IC="$(cat /proc/device-tree/digi,drm-ic 2>/dev/null | tr -d '\0')"
-	QR_PAYLOAD="$(get_qr_payload)" || return 1
+	if ! QR_PAYLOAD="$(get_qr_payload)"; then
+		echo ""
+		echo "Unable to retrieve the QR code arguments."
+		return 0
+	fi
 
 	echo "MAC Address: ${QR_MACADDR}"
 	echo "Serial Number: ${QR_SERIAL}"
