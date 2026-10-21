@@ -10,13 +10,7 @@
       "enabled": true,
       "stats_sample_interval_s": 30,
       "stats_list_of_metrics": [
-        "uptime",
-        "cpu",
-        "mem",
-        "net/rx",
-        "net/tx",
-        "disk/read",
-        "disk/write"
+        "all"
       ]
     },
     "restart": {

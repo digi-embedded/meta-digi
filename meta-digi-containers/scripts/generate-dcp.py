@@ -21,6 +21,7 @@ SUPPORTED_STATS_METRICS = (
     "mem",
     "net/rx",
     "net/tx",
+    "disk/used",
     "disk/read",
     "disk/write",
 )
@@ -103,6 +104,8 @@ def validate_string_list(value: object, *, path: str, allowed: set[str]) -> list
         if not isinstance(item, str) or not item.strip():
             fail(f"invalid manifest: {path} entries must be non-empty strings")
         metric = item.strip()
+        if metric.lower() == "all":
+            metric = "all"
         if metric not in allowed:
             fail(f"invalid manifest: {path} contains unsupported metric {metric}")
         if metric in seen:
@@ -112,12 +115,6 @@ def validate_string_list(value: object, *, path: str, allowed: set[str]) -> list
     if "all" in result and len(result) > 1:
         fail(f"invalid manifest: {path} cannot combine all with specific metrics")
     return result
-
-
-def normalize_drm_stats_metrics(metrics: list[str]) -> list[str]:
-    if "all" in metrics:
-        return list(SUPPORTED_STATS_METRICS)
-    return metrics
 
 
 def validate_manifest(data: dict) -> dict:
@@ -199,9 +196,7 @@ def validate_manifest(data: dict) -> dict:
         "description": description or "",
         "labels": validate_labels(data.get("labels")),
     }
-    validated["registration_defaults"]["drm"]["stats_list_of_metrics"] = normalize_drm_stats_metrics(
-        validated["registration_defaults"]["drm"]["stats_list_of_metrics"]
-    )
+    # Preserve "all" for expansion against the target manager's metric catalog.
     return validated
 
 

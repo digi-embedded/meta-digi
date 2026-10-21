@@ -124,12 +124,12 @@ CONTAINER_DRM_STATS_LIST_OF_METRICS = "[\"cpu\", \"mem\"]"
 `CONTAINER_DRM_STATS_LIST_OF_METRICS` follows the same semantics as the target
 manager:
 
-- `["all"]` is accepted as a shorthand input for all periodic metrics.
+- `["all"]` (case-insensitive) selects all periodic metrics (default).
 - `[]` publishes no periodic metrics.
 - any other list publishes only the selected metrics.
 
-Generated manifests and target-side effective configuration use the explicit
-metric list.
+Generated manifests preserve the "all" alias. The target manager expands it to its
+supported metric list when installing the DCP.
 
 `dey-image-containers` also overrides the manager persistent base path
 through `CC_CONTAINER_PATH`, which defaults to `${ROOT_HOME}/cc-container` in
