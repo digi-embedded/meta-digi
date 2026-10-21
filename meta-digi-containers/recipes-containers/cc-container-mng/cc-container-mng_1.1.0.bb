@@ -15,8 +15,8 @@ SRC_URI = " \
     file://cc-containerd.service \
     file://cc-containerd-shutdown.service \
 "
-SRC_URI[archive.md5sum] = "a35565d13c65c3ca6cb0f682d7320d9b"
-SRC_URI[archive.sha256sum] = "99f6d61181592d4d0360fd4b1041f67d4bee51a6ef6715b4d8a37dd32e4c7e1d"
+SRC_URI[archive.md5sum] = "ecef6e2f5d29ec5355b7d9709298f586"
+SRC_URI[archive.sha256sum] = "fec7e8c8b3b02786bbcbbc692a0e651d87f640f7a07333b74ded6ea72fc981e6"
 
 require ${BPN}-crates.inc
 
