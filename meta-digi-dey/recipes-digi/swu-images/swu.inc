@@ -57,8 +57,8 @@ python do_swuimage:prepend() {
     import os.path
     import shutil
 
-    # Set signing key and optional password file for trustfence enabled updates.
-    if (d.getVar('TRUSTFENCE_ENABLED') == "1"):
+    # Set signing key and optional password file when TrustFence signing is enabled.
+    if (d.getVar('TRUSTFENCE_SIGN') == "1"):
         d.setVar('SWUPDATE_PRIVATE_KEY', glob.glob(d.getVar('SWUPDATE_PRIVATE_KEY_TEMPLATE'))[0])
         # Existing PKI trees may contain unencrypted keys without a password file.
         if not os.path.isfile(d.getVar('SWUPDATE_PASSWORD_FILE')):
