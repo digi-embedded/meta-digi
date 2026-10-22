@@ -13,6 +13,7 @@ SRC_URI = "\
     ${@oe.utils.conditional('DEY_SOC_VENDOR', 'NXP', '${UBOOT_GIT_URI};branch=${SRCBRANCH}', '', d)} \
     file://trustfence-sign-artifact-nxp.sh \
     file://trustfence-sign-artifact-stm.sh \
+    file://trustfence-gen-pki-spsdk.sh \
     file://trustfence-gen-pki-stm.sh \
     file://encrypt_ahab \
     file://encrypt_hab \
@@ -28,6 +29,13 @@ S = "${UNPACKDIR}"
 # and SOM back to use the correct sign script
 OVERRIDES:append = ":${DIGI_FAMILY}:${DIGI_SOM}"
 
+TF_GEN_PKI_SCRIPT = ""
+TF_GEN_PKI_SCRIPT:ccimx95 = "trustfence-gen-pki-spsdk.sh"
+TF_GEN_PKI_SCRIPT:ccmp1 = "trustfence-gen-pki-stm.sh"
+TF_GEN_PKI_SCRIPT:ccmp2 = "trustfence-gen-pki-stm.sh"
+TF_SIGN_ARTIFACT_SCRIPT = "trustfence-sign-artifact-nxp.sh"
+TF_SIGN_ARTIFACT_SCRIPT:ccmp1 = "trustfence-sign-artifact-stm.sh"
+TF_SIGN_ARTIFACT_SCRIPT:ccmp2 = "trustfence-sign-artifact-stm.sh"
 TF_UBOOT_SIGN_SCRIPT = "sign.sh"
 TF_UBOOT_SIGN_SCRIPT:ccimx8m = "sign_spl_fit.sh"
 TF_UBOOT_SIGN_SCRIPT:ccimx8x = "sign_spl_ahab.sh"
@@ -38,6 +46,7 @@ do_configure[noexec] = "1"
 do_compile[noexec] = "1"
 
 do_install() {
+    install -d ${D}${bindir}
     if [ "${DEY_SOC_VENDOR}" = "NXP" ]; then
         # Install templates
         install -d ${D}${bindir}/csf_templates ${D}${bindir}/spsdk
@@ -47,12 +56,11 @@ do_install() {
         install -m 0644 sign_hab ${D}${bindir}/csf_templates/
         install -m 0644 ${BP}/scripts/spsdk/* ${D}${bindir}/spsdk/
         install -m 0644 ${BP}/scripts/csf_templates/* ${D}${bindir}/csf_templates/
-        # Install scripts
+        # Install U-Boot signing script
         install -m 0755 ${BP}/scripts/${TF_UBOOT_SIGN_SCRIPT} ${D}${bindir}/trustfence-sign-uboot.sh
-        install -m 0755 trustfence-sign-artifact-nxp.sh ${D}${bindir}/trustfence-sign-artifact.sh
-    elif [ "${DEY_SOC_VENDOR}" = "STM" ]; then
-        install -d ${D}${bindir}
-        install -m 0755 trustfence-sign-artifact-stm.sh ${D}${bindir}/trustfence-sign-artifact.sh
-        install -m 0755 trustfence-gen-pki-stm.sh ${D}${bindir}/trustfence-gen-pki.sh
+    fi
+    install -m 0755 ${TF_SIGN_ARTIFACT_SCRIPT} ${D}${bindir}/trustfence-sign-artifact.sh
+    if [ -n "${TF_GEN_PKI_SCRIPT}" ]; then
+        install -m 0755 ${TF_GEN_PKI_SCRIPT} ${D}${bindir}/trustfence-gen-pki.sh
     fi
 }
