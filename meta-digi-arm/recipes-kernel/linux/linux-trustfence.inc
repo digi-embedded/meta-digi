@@ -1,6 +1,7 @@
 # Copyright (C) 2022,2023, Digi International Inc.
 
-DEPENDS += "${@oe.utils.vartrue('TRUSTFENCE_SIGN_ARTIFACTS', 'trustfence-sign-tools-native', '', d)}"
+# Deferred inheritance runs before trustfence.bbclass clears the artifact flag when signing is disabled, so check both variables here.
+inherit_defer ${@'trustfence-pki' if d.getVar('TRUSTFENCE_SIGN') == '1' and d.getVar('TRUSTFENCE_SIGN_ARTIFACTS') == '1' else ''}
 
 do_deploy[postfuncs] += "${@oe.utils.vartrue('TRUSTFENCE_SIGN_ARTIFACTS', 'trustfence_sign', '', d)}"
 trustfence_sign() {

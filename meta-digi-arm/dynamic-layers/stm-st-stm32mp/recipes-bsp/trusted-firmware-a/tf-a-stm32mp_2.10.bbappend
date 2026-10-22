@@ -51,9 +51,7 @@ TF_A_CONFIG[optee-usb] ?= "\
     ${TF_A_CONFIG_MAKE_TARGET} ${TF_A_CONFIG_MAKE_EXTRAS},\
     ${TF_A_CONFIG_DEPLOY_FTYPE} ${TF_A_CONFIG_DEPLOY_EXTRA}"
 
-DEPENDS += " \
-    ${@oe.utils.conditional('TRUSTFENCE_SIGN', '1', 'trustfence-sign-tools-native', '', d)} \
-"
+inherit_defer ${@oe.utils.conditional('TRUSTFENCE_SIGN', '1', 'trustfence-pki', '', d)}
 
 # This dependency is required so that the PKI generation completes before
 # proceeding with set_fip_sign_key() where we extract the password that
@@ -62,16 +60,6 @@ do_install[depends] = " \
     trustfence-sign-tools-native:do_populate_sysroot \
     openssl-native:do_populate_sysroot \
 "
-
-# Generate PKI tree if it doesn't exist.
-# This is an prepend to do_compile because in this recipe, the keys
-# must be ready before that.
-do_generate_pki_tree() {
-	if ${@oe.utils.conditional('TRUSTFENCE_SIGN','1','true','false',d)}; then
-		check_gen_pki_tree
-	fi
-}
-addtask generate_pki_tree before do_compile after do_configure
 
 # Obtain password to use in TF-A generation
 # Get password from file using the given key index

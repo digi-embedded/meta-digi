@@ -57,6 +57,7 @@ BT_DEVICE_NAME       ??= "${DIGI_SOM}"
 
 # Digi BSP default settings
 IMAGE_CLASSES = "image_types_digi"
+IMAGE_CLASSES:append = "${@oe.utils.conditional('TRUSTFENCE_SIGN', '1', ' trustfence-image', '', d)}"
 
 # Do not enable console on VT (see sysvinit-inittab recipe)
 USE_VT ?= "0"

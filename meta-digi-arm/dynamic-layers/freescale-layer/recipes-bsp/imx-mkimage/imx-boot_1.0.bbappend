@@ -2,7 +2,7 @@
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
-DEPENDS += "${@oe.utils.conditional('TRUSTFENCE_SIGN', '1', 'trustfence-sign-tools-native', '', d)}"
+inherit_defer ${@oe.utils.conditional('TRUSTFENCE_SIGN', '1', 'trustfence-pki', '', d)}
 
 SRC_URI:append:dey = " \
     file://0001-iMX8QX-soc.mak-capture-commands-output-into-a-log-fi.patch \

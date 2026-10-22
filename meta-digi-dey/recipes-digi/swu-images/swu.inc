@@ -23,6 +23,7 @@ SRC_URI = " \
 "
 
 inherit swupdate dey-swupdate-common
+inherit_defer ${@oe.utils.conditional('TRUSTFENCE_SIGN', '1', 'trustfence-pki', '', d)}
 
 # Avoid all 'SRC_URI' files to be included in the SWU image. Include only 'SWUPDATE_IMAGES' files and 'sw-description' (added by default).
 INHIBIT_SWUPDATE_ADD_SRC_URI = "true"
