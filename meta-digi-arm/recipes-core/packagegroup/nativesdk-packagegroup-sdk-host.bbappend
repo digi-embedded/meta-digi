@@ -1,4 +1,7 @@
-# Copyright (C) 2016-2025, Digi International Inc.
+# Copyright (C) 2016-2026, Digi International Inc.
+
+# The nativesdk class clears machine overrides; restore the Digi overrides.
+OVERRIDES:append = ":${DIGI_FAMILY}:${DIGI_SOM}"
 
 IMX_OPTEE_SDK_RDEPENDS ?= "${@bb.utils.contains('SDK_MACHINE_FEATURES', 'optee', \
 					        'nativesdk-python3-cryptography nativesdk-python3-pyelftools', \
@@ -8,6 +11,7 @@ IMX_TRUSTFENCE_SDK_TOOLS ?= " \
     nativesdk-trustfence-cst \
     ${@oe.utils.conditional('TRUSTFENCE_SIGN_MODE', 'AHAB', 'nativesdk-imx-mkimage', '', d)} \
 "
+IMX_TRUSTFENCE_SDK_TOOLS:ccimx95 = "nativesdk-imx-mkimage"
 
 STM_TRUSTFENCE_SDK_TOOLS ?= " \
     nativesdk-trustfence-stm-signtools \
