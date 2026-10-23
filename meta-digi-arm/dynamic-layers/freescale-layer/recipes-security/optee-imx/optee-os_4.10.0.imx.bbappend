@@ -27,7 +27,7 @@ do_deploy:append:ccimx93 () {
     cp ${B}-A0/core/tee-raw.bin ${DEPLOYDIR}/tee.${PLATFORM_FLAVOR}_a0.bin
 }
 
-OPTEE_KEY_PATH ??= "${S}/keys/default.pem"
+OPTEE_KEY_FILE ??= "${S}/keys/default.pem"
 OPTEE_TA_SIGNING_DIR = "/sysroot-only/optee-ta-signing"
 
 do_install:append() {
@@ -43,12 +43,12 @@ do_install:append() {
 
     # install signing key
     install -m 0600 \
-        ${OPTEE_KEY_PATH} \
-        ${D}${OPTEE_TA_SIGNING_DIR}/default.pem
+        ${OPTEE_KEY_FILE} \
+        ${D}${OPTEE_TA_SIGNING_DIR}/
 }
 
 # Add Optee sign key
-EXTRA_OEMAKE:append = " TA_SIGN_KEY=${OPTEE_KEY_PATH}"
+EXTRA_OEMAKE:append = " TA_SIGN_KEY=${OPTEE_KEY_FILE}"
 
 FILES:${PN}-staticdev += "/environment-setup.d/"
 INSANE_SKIP:${PN}-staticdev += "buildpaths"
