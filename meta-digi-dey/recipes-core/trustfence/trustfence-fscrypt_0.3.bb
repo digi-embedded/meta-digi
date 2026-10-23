@@ -8,17 +8,17 @@ TF_FSCRYPT_ARCH = "${TARGET_ARCH}"
 TF_FSCRYPT_ARCH:aarch64 = "arm64"
 
 SRC_URI = "${DIGI_PKG_SRC}/${BP}-${TF_FSCRYPT_ARCH}.tar.gz;name=${TARGET_ARCH}"
-SRC_URI[aarch64.md5sum] = "8a125d98762cd3d51097699a7718f280"
-SRC_URI[aarch64.sha256sum] = "6c7846389f1b30d12b9a8f08bf09db3ed44532c61625d67d1b2334496228099d"
+SRC_URI[aarch64.md5sum] = "7c15139004239ea44f9cf5a34407873c"
+SRC_URI[aarch64.sha256sum] = "2d2220e173cf34352d0f92c447b945fd9662f01700bb402b7c0556cc778b2b8c"
 SRC_URI[arm.md5sum] = "0831130450d6f0beeebbb68af9b6af29"
 SRC_URI[arm.sha256sum] = "7dee4bbcff21d817bbbc152e904e8091362378446b08ad2d485f373b0da8b83b"
 
 # Trustfence fscrypt based on libteec v1.0.0
 SRC_URI:stm32mpcommon = "${DIGI_PKG_SRC}/${BP}-${TF_FSCRYPT_ARCH}-libteec-v1.0.0.tar.gz;name=${TARGET_ARCH}-libteecv1"
-SRC_URI[aarch64-libteecv1.md5sum] = "67c2d87312ccae750de8165e82691c63"
-SRC_URI[aarch64-libteecv1.sha256sum] = "43c2e900ca8d0aaac15963ffb5a7c57e3dd07613b2fe236955012039027b03f4"
-SRC_URI[arm-libteecv1.md5sum] = "6b153a51a4c3b77d8172ce37c6542c59"
-SRC_URI[arm-libteecv1.sha256sum] = "bc65a13d234da8d4a9c0cfd6d0a8672e8fe1c1c884180f47121d41bd7dcefafe"
+SRC_URI[aarch64-libteecv1.md5sum] = "9ee9d38a8f21193369e21f9f4570f3b9"
+SRC_URI[aarch64-libteecv1.sha256sum] = "33620f9919d1fb9cce97c9bd7a74d3c8ea655198f5500174ac9ce229f6cc2240"
+SRC_URI[arm-libteecv1.md5sum] = "4a52b866a00af8083f021c569ccee5f8"
+SRC_URI[arm-libteecv1.sha256sum] = "1e2406e370fbf2063de8812b90681803760f58403884da41a082b2b47f6ac0d7"
 
 SRC_URI:append = " \
     file://secure-storage-init.service \
@@ -45,7 +45,7 @@ do_install:append() {
     # script
     install -d ${D}${sbindir}
     install -m 0755 ${UNPACKDIR}/secure-storage-init.sh \
-        ${D}${sbindir}/secure-storage-init.sh
+        ${D}${sbindir}/secure-storage-inith
 
     # environment
     install -d ${D}${sysconfdir}/default/
