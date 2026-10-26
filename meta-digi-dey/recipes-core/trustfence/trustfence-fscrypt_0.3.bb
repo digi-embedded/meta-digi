@@ -31,6 +31,7 @@ DEPENDS += "optee-os python3-native"
 
 TF_FSCRYPT_TA_UUID = "9321d90d-0953-4670-a299-d2722702dc02"
 
+OPTEE_KEY_FILE ??= "default.pem"
 OPTEE_TA_SIGNING_DIR = "${RECIPE_SYSROOT}/sysroot-only/optee-ta-signing"
 OPTEE_TA_SIGN_SCRIPT = "${OPTEE_TA_SIGNING_DIR}/sign_encrypt.py"
 OPTEE_TA_SIGN_KEY ?= "${OPTEE_TA_SIGNING_DIR}/${@os.path.basename(d.getVar('OPTEE_KEY_FILE'))}"
