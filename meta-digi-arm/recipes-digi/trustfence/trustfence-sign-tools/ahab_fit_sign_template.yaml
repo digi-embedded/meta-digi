@@ -1,0 +1,43 @@
+# i.MX95 AHAB container for a FIT image, based on the SPSDK mimx9596 template.
+family: mimx9596
+revision: latest
+target_memory: standard
+output: @OUTPUT@
+container_version: 2
+containers:
+  - container:
+      srk_set: oem
+      used_srk_id: @KEY_INDEX@
+      srk_revoke_mask: @REVOKE_MASK@
+      gdet_runtime_behavior: disabled
+      check_all_signatures: check_all_signatures
+      fast_boot: disabled
+      fuse_version: 0
+      sw_version: 0
+      signer: @CLASSIC_SIGNER@
+      signer_#2: @PQC_SIGNER@
+      images:
+        # auth_cntr copies the FIT to U-Boot's fit_addr_r.
+        - image_path: @FIT_IMAGE@
+          load_address: 0x94000000
+          entry_point: 0x94000000
+          image_type: executable
+          core_id: cortex-a55
+          meta_data_start_cpu_id: 2
+          hash_type: sha384
+      srk_table:
+        flag_ca: false
+        hash_algorithm: default
+        srk_array:
+          - @CLASSIC_PUB_0@
+          - @CLASSIC_PUB_1@
+          - @CLASSIC_PUB_2@
+          - @CLASSIC_PUB_3@
+        srk_table_#2:
+          flag_ca: false
+          hash_algorithm: default
+          srk_array:
+            - @PQC_PUB_0@
+            - @PQC_PUB_1@
+            - @PQC_PUB_2@
+            - @PQC_PUB_3@

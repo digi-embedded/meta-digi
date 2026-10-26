@@ -3,6 +3,9 @@
 # Deferred inheritance runs before trustfence.bbclass clears the artifact flag when signing is disabled, so check both variables here.
 inherit_defer ${@'trustfence-pki' if d.getVar('TRUSTFENCE_SIGN') == '1' and d.getVar('TRUSTFENCE_SIGN_ARTIFACTS') == '1' else ''}
 
+TF_SIGN_FIT_SPSDK = "0"
+TF_SIGN_FIT_SPSDK:ccimx95 = "1"
+
 trustfence_sign_discrete() {
 	# Sign/encrypt the kernel images
 	for type in ${KERNEL_IMAGETYPES}; do
@@ -48,7 +51,11 @@ trustfence_sign_fitimage() {
 	   [ "${TRUSTFENCE_SIGN_FIT_STM}" = "1" ]; then
 		KERNEL_IMAGE="fitImage"
 		TMP_KERNEL_IMAGE_SIGNED="$(mktemp ${KERNEL_IMAGE}-signed.XXXXXX)"
-		trustfence-sign-artifact.sh -p "${DIGI_SOM}" -l "${KERNEL_IMAGE}" "${TMP_KERNEL_IMAGE_SIGNED}"
+		set -- "${KERNEL_IMAGE}" "${TMP_KERNEL_IMAGE_SIGNED}"
+		if [ "${TF_SIGN_FIT_SPSDK}" != "1" ]; then
+			set -- -p "${DIGI_SOM}" -l "$@"
+		fi
+		trustfence-sign-artifact.sh "$@"
 		mv "${TMP_KERNEL_IMAGE_SIGNED}" "${KERNEL_IMAGE}"
 	fi
 }

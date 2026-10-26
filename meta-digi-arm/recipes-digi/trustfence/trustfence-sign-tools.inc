@@ -12,7 +12,9 @@ UBOOT_GIT_URI ?= "${@oe.utils.conditional('DIGI_INTERNAL_GIT', '1' , '${UBOOT_UR
 SRC_URI = "\
     ${@oe.utils.conditional('DEY_SOC_VENDOR', 'NXP', '${UBOOT_GIT_URI};branch=${SRCBRANCH}', '', d)} \
     file://trustfence-sign-artifact-nxp.sh \
+    file://trustfence-sign-artifact-spsdk.sh \
     file://trustfence-sign-artifact-stm.sh \
+    file://ahab_fit_sign_template.yaml \
     file://trustfence-gen-pki-spsdk.sh \
     file://trustfence-gen-pki-stm.sh \
     file://encrypt_ahab \
@@ -34,6 +36,7 @@ TF_GEN_PKI_SCRIPT:ccimx95 = "trustfence-gen-pki-spsdk.sh"
 TF_GEN_PKI_SCRIPT:ccmp1 = "trustfence-gen-pki-stm.sh"
 TF_GEN_PKI_SCRIPT:ccmp2 = "trustfence-gen-pki-stm.sh"
 TF_SIGN_ARTIFACT_SCRIPT = "trustfence-sign-artifact-nxp.sh"
+TF_SIGN_ARTIFACT_SCRIPT:ccimx95 = "trustfence-sign-artifact-spsdk.sh"
 TF_SIGN_ARTIFACT_SCRIPT:ccmp1 = "trustfence-sign-artifact-stm.sh"
 TF_SIGN_ARTIFACT_SCRIPT:ccmp2 = "trustfence-sign-artifact-stm.sh"
 TF_UBOOT_SIGN_SCRIPT = "sign.sh"
@@ -54,6 +57,7 @@ do_install() {
         install -m 0644 encrypt_hab ${D}${bindir}/csf_templates/
         install -m 0644 sign_ahab ${D}${bindir}/csf_templates/
         install -m 0644 sign_hab ${D}${bindir}/csf_templates/
+        install -m 0644 ahab_fit_sign_template.yaml ${D}${bindir}/spsdk/
         install -m 0644 ${BP}/scripts/spsdk/* ${D}${bindir}/spsdk/
         install -m 0644 ${BP}/scripts/csf_templates/* ${D}${bindir}/csf_templates/
         # Install U-Boot signing script
