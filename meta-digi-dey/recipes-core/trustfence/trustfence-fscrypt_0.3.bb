@@ -43,6 +43,12 @@ do_install:append() {
     install -m 0644 ${UNPACKDIR}/secure-storage-init.service \
         ${D}${systemd_unitdir}/system/secure-storage-init.service
 
+    # For NXP platforms add condition to only run the service on closed devices
+    if [ "${DEY_SOC_VENDOR}" = "NXP" ]; then
+        sed -i '/^\[Unit\]$/a ConditionPathExists=/proc/device-tree/digi,tf-closed' \
+            "${D}${systemd_unitdir}/system/secure-storage-init.service"
+    fi
+
     # script
     install -d ${D}${sbindir}
     install -m 0755 ${UNPACKDIR}/secure-storage-init.sh \
@@ -94,3 +100,4 @@ RDEPENDS:${PN} += "optee-client"
 inherit bin_package systemd
 
 INSANE_SKIP:${PN} = "already-stripped"
+PACKAGE_ARCH = "${MACHINE_ARCH}"
