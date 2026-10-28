@@ -24,7 +24,7 @@ containers:
           image_type: executable
           core_id: cortex-a55
           meta_data_start_cpu_id: 2
-          hash_type: sha384
+          hash_type: sha512
       srk_table:
         flag_ca: false
         hash_algorithm: default

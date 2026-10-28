@@ -61,7 +61,7 @@ done
 command -v nxpcrypto >/dev/null 2>&1 || die "nxpcrypto is required (install SPSDK)"
 
 nxpcrypto pki-tree ahab \
-	-k secp384r1 -o "${PKI_DIR}/classic" \
+	-k secp521r1 -o "${PKI_DIR}/classic" \
 	-e pem -n 4 || die "Cannot generate classic PKI tree"
 nxpcrypto pki-tree ahab-pqc \
 	-k mldsa65 -o "${PKI_DIR}/pqc" \
