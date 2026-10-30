@@ -38,6 +38,18 @@ do_install() {
 	install -m 0644 ${UNPACKDIR}/bluetooth-init.service ${D}${systemd_unitdir}/system/bluetooth-init.service
 }
 
+do_install:append:ccimx91() {
+	sed -i -e '/^After=/s/$/ iw612-init.service/' \
+		-e '/^\[Unit\]/a Wants=iw612-init.service' \
+		${D}${systemd_unitdir}/system/bluetooth-init.service
+}
+
+do_install:append:ccimx93() {
+	sed -i -e '/^After=/s/$/ iw612-init.service/' \
+		-e '/^\[Unit\]/a Wants=iw612-init.service' \
+		${D}${systemd_unitdir}/system/bluetooth-init.service
+}
+
 do_install:append:ccimx6sbc() {
 	install -m 0755 ${UNPACKDIR}/bluetooth-init_atheros ${D}${sysconfdir}/bluetooth-init_atheros
 }
