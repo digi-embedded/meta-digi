@@ -74,6 +74,8 @@ TF_SIGN_ARTIFACTS:ccmp2 = "0"
 TF_SIGN_FIT_STM = "0"
 TF_SIGN_FIT_STM:ccmp1 = "1"
 TF_SIGN_FIT_STM:ccmp2 = "1"
+TF_SIGN_RO_ROOTFS = "1"
+TF_SIGN_RO_ROOTFS:ccimx95 = "0"
 
 # NXP-based sign a FIT-format boot artifact
 TRUSTFENCE_SIGN_FIT_NXP = "0"

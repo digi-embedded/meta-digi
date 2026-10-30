@@ -272,6 +272,9 @@ IMAGE_TYPES += "cpio.gz.u-boot.tf"
 #
 do_image_squashfs[postfuncs] += "${@oe.utils.vartrue('TRUSTFENCE_SIGN_ARTIFACTS', 'rootfs_sign', '', d)}"
 rootfs_sign() {
+	# Skip on platforms that don't support signing of rootfs
+	[ "${TF_SIGN_RO_ROOTFS}" = "0" ] && return 0
+
 	# Set environment variables for trustfence configuration
 	export CONFIG_SIGN_KEYS_PATH="${TRUSTFENCE_KEYS_PATH}"
 	[ -n "${CONFIG_KEY_INDEX}" ] && export CONFIG_KEY_INDEX="${TRUSTFENCE_KEY_INDEX}"
