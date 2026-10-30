@@ -399,7 +399,7 @@ PREFERRED_VERSION_optee-test:imx-nxp-bsp   ??= "4.10.0.imx"
 PREFERRED_VERSION_optee-os-tadevkit:imx-nxp-bsp   ??= "4.10.0.imx"
 
 # Optee runtime packages to install
-OPTEE_PKGS ??= "optee-client optee-os"
+OPTEE_PKGS ??= "optee-client optee-os optee-os-tadevkit"
 
 # Use i.MX opencv Version
 PREFERRED_VERSION_opencv:mx8-nxp-bsp ??= "4.13.0.imx"

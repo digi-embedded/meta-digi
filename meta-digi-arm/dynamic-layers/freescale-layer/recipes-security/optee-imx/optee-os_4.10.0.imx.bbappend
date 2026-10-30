@@ -1,8 +1,6 @@
 # Copyright (C) 2024-2026, Digi International Inc.
 FILESEXTRAPATHS:prepend := "${THISDIR}/${BPN}:"
 
-SRC_URI += "file://environment.d-optee-sdk.sh"
-
 SRC_URI:append:dey = " \
     file://0001-plat-imx-add-support-for-ConnectCore-8M-Mini.patch \
     file://0002-core-imx-support-ccimx91-dvk.patch \
@@ -31,9 +29,6 @@ OPTEE_KEY_FILE ??= "${S}/keys/default.pem"
 OPTEE_TA_SIGNING_DIR = "/sysroot-only/optee-ta-signing"
 
 do_install:append() {
-    mkdir -p ${D}/environment-setup.d
-    sed -e "s,#OPTEE_ARCH#,${OPTEE_ARCH},g" ${UNPACKDIR}/environment.d-optee-sdk.sh >${D}/environment-setup.d/optee-sdk.sh
-
     install -d ${D}${OPTEE_TA_SIGNING_DIR}
 
     # install signing script
@@ -49,6 +44,3 @@ do_install:append() {
 
 # Add Optee sign key
 EXTRA_OEMAKE:append = " TA_SIGN_KEY=${OPTEE_KEY_FILE}"
-
-FILES:${PN}-staticdev += "/environment-setup.d/"
-INSANE_SKIP:${PN}-staticdev += "buildpaths"

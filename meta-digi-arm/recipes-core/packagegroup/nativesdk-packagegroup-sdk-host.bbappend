@@ -4,7 +4,7 @@
 OVERRIDES:append = ":${DIGI_FAMILY}:${DIGI_SOM}"
 
 IMX_OPTEE_SDK_RDEPENDS ?= "${@bb.utils.contains('SDK_MACHINE_FEATURES', 'optee', \
-					        'nativesdk-python3-cryptography nativesdk-python3-pyelftools', \
+					        'nativesdk-optee-os-tadevkit nativesdk-python3-cryptography nativesdk-python3-pyelftools', \
 					        '', d)}"
 
 IMX_TRUSTFENCE_SDK_TOOLS ?= " \
