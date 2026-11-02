@@ -10,16 +10,10 @@ kernel_prepare_logo() {
     install -m 0644 "${KERNEL_LOGO_PPM}" "${S}/drivers/video/logo/logo_custom_clut224.ppm"
 }
 
-SRCBRANCH = "v6.6/nxp/dey-5.0/maint"
 SRCBRANCH:stm32mpcommon = "v6.6/stm/dey-5.0/maint"
-SRCREV = "${AUTOREV}"
 SRCREV:stm32mpcommon = "${AUTOREV}"
 
 # Define RT patches per machine
-RT_FILES:use-nxp-bsp = " \
-    file://0001-add-RT-support-based-on-latest-linux_6.6.36.patch \
-    file://fragment-nxp-rt.config \
-"
 RT_FILES:stm32mpcommon = " \
     file://0010-Rebase-on-v6.6.116-rt66.patch \
     file://0011-v6.6-stm32mp-rt-r3.patch \
@@ -39,7 +33,6 @@ SRC_URI:append:ccmp25 = " \
 "
 
 # Define RT config fragments per machine
-RT_CONFIG_FRAGS:use-nxp-bsp = " ${UNPACKDIR}/fragment-nxp-rt.config"
 RT_CONFIG_FRAGS:stm32mpcommon = " \
     ${S}/arch/arm64/configs/fragment-07-rt.config \
     ${UNPACKDIR}/fragment-08-deactivate-rng.config \
@@ -56,13 +49,7 @@ KERNEL_CONFIG_FRAGMENTS:append = " \
 "
 
 # Blacklist BT driver (as module). They will be managed by the bluetooth-init script
-KERNEL_MODULE_PROBECONF:ccimx91 += "btnxpuart"
-KERNEL_MODULE_PROBECONF:ccimx93 += "btnxpuart"
-KERNEL_MODULE_PROBECONF:ccimx95 += "hci_uart"
 KERNEL_MODULE_PROBECONF:ccmp1 += "hci_uart"
-module_conf_btnxpuart:ccimx91 = "blacklist btnxpuart"
-module_conf_btnxpuart:ccimx93 = "blacklist btnxpuart"
-module_conf_hci_uart:ccimx95 = "blacklist hci_uart"
 module_conf_hci_uart:ccmp1 = "blacklist hci_uart"
 
 # ---------------------------------------------------------------------
@@ -85,4 +72,4 @@ do_install:append:stm32mpcommon() {
 
 FILES:${KERNEL_PACKAGE_NAME}-modules:stm32mpcommon += "${sysconfdir}/modprobe.d"
 
-COMPATIBLE_MACHINE = "(ccimx6$|ccimx6ul|ccimx8m|ccimx8x|ccimx9|ccmp2|ccmp1)"
+COMPATIBLE_MACHINE = "(ccmp2|ccmp1)"
