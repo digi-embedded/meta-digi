@@ -11,7 +11,7 @@ kernel_prepare_logo() {
 }
 
 SRCBRANCH = "v6.18/nxp/dey-6.0/maint"
-SRCREV = "${AUTOREV}"
+SRCREV = "fc984035033a7fa41b2ef64deb0e5fa7e1b61b9f"
 
 # Blacklist BT driver (as module). They will be managed by the bluetooth-init script
 KERNEL_MODULE_PROBECONF:ccimx91 += "btnxpuart"

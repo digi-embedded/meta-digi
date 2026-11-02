@@ -10,7 +10,7 @@ UBOOT_URI_GITHUB = "${DIGI_GITHUB_GIT}/u-boot.git;protocol=https"
 UBOOT_GIT_URI ?= "${@oe.utils.conditional('DIGI_INTERNAL_GIT', '1' , '${UBOOT_URI_STASH}', '${UBOOT_URI_GITHUB}', d)}"
 
 SRC_URI = "\
-    ${@oe.utils.conditional('DEY_SOC_VENDOR', 'NXP', '${UBOOT_GIT_URI};branch=${SRCBRANCH}', '', d)} \
+    ${@oe.utils.conditional('DEY_SOC_VENDOR', 'NXP', '${UBOOT_GIT_URI};nobranch=1', '', d)} \
     file://trustfence-sign-artifact-nxp.sh \
     file://trustfence-sign-artifact-spsdk.sh \
     file://trustfence-sign-artifact-stm.sh \
@@ -23,7 +23,7 @@ SRC_URI = "\
     file://sign_hab \
 "
 SRCBRANCH = "v2026.04/maint"
-SRCREV = "${AUTOREV}"
+SRCREV = "4774058efcae9b4c6a145660359953a23e2161d6"
 
 S = "${UNPACKDIR}"
 
