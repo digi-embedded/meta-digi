@@ -48,7 +48,7 @@ do_install:append() {
     # script
     install -d ${D}${sbindir}
     install -m 0755 ${UNPACKDIR}/secure-storage-init.sh \
-        ${D}${sbindir}/secure-storage-inith
+        ${D}${sbindir}/secure-storage-init.sh
 
     # environment
     install -d ${D}${sysconfdir}/default/
