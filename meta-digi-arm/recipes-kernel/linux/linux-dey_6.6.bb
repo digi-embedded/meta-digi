@@ -12,7 +12,7 @@ kernel_prepare_logo() {
 
 SRCBRANCH = "v6.6/nxp/dey-5.0/maint"
 SRCBRANCH:stm32mpcommon = "v6.6/stm/dey-5.0/maint"
-SRCREV = "e7c82eab6fe779b075fb57652b929aae8194d263"
+SRCREV = "eaa3aee12340a82fcb341cb7f1737d6441c79e5c"
 SRCREV:stm32mpcommon = "85ca552261a1296a7609b02c835f11d241f9633d"
 
 # Define RT patches per machine
